@@ -18,7 +18,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
-// The Anubis seam (owner order, Nov 22). In HUMAN_CHECK=anubis mode the
+// The Anubis seam (owner order, Nov 22). In CAPTCHA=anubis mode the
 // worker hands every HTML document navigation to anubisGate() before the
 // static assets answer, and forwards /.within.website/** to Anubis through
 // anubisProxy() so its challenge pages, assets and pass endpoint stay
@@ -249,7 +249,7 @@ function unavailable(status, message) {
 
 // anubisApiGateApplies(request) -> true for a GET/HEAD under /api/ that is
 // not one of the exempt bootstrap or machine endpoints. Writes are guarded by
-// requireHumanCheck instead.
+// requireCAPTCHA instead.
 export function anubisApiGateApplies(request) {
   if (!GATED_METHODS.has(String(request.method).toUpperCase())) return false;
   const { pathname } = new URL(request.url);
