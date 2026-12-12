@@ -1,0 +1,28 @@
+name: Semgrep
+
+# Security-focused static analysis with Semgrep (LGPL-2.1). Uses public
+# registry rule packs only: no Semgrep account, no token, no uploads.
+# Skipped paths live in .semgrepignore.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep@v1.189.0 # v1.189.0
+    steps:
+      - uses: actions/checkout@v7.0.1 # v7.0.1
+      - run: >-
+          semgrep scan
+          --config p/javascript
+          --config p/nodejs
+          --config p/secrets
+          --metrics=off
+          --error
