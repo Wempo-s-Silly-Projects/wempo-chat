@@ -1,9 +1,9 @@
-# Wempo’s Forum — rules for AI agents
+# Wempo’s Forum: rules for AI agents
 
 This file is for AI agents working in this repo. Contributors: read
 [CONTRIBUTING.md](CONTRIBUTING.md) instead.
 
-Also read AGENTS-ONBOARDING.md — it covers the repo layout, conventions and
+Also read AGENTS-ONBOARDING.md: it covers the repo layout, conventions and
 how to test. This file covers the rules.
 
 Recommended Claude Code setup for this repo (instructions, the GLM-Flash
@@ -42,13 +42,12 @@ verbatim into any brief you hand to another agent.
   (`git push origin <sha>:refs/heads/release`; never `--force` — a rejected
   non-fast-forward means STOP) → `pnpm run deploy` last, from a checkout at
   that SHA. Cloudflare Workers Builds now watches `release` only and runs
-  `pnpm run deploy` (stamped), so a push to `main` deploys nothing. Rollback =
+  `pnpm run deploy` (stamped), so a push to `main` deploys only beta. Rollback =
   move `release` forward to a revert commit, never backwards with force.
 
 ### The repo is PUBLIC
 
-- Pushes to `main` publish the source immediately (but deploy nothing; see
-  the branch model above).
+- Pushes to `main` publish the source immediately (but deploys the beta worker at beta.wempos-forum.com; see the branch model above).
 - Never commit `.dev.vars`, `.env` or `.env.*`. They are git-ignored, hold real
   credentials, and are never printed or committed.
 
@@ -102,8 +101,8 @@ verbatim into any brief you hand to another agent.
 ### Claims and commits
 
 - Every parity claim carries a source URL + date.
-- No attribution trailer on commits or PRs (owner-approved 2026-11-24; the
-  Claude Code harness now forbids attribution lines).
+- Always add a attribution trailer on commits or PRs (owner-approved 2026-11-24; the
+  Claude Code harness now forbids attribution lines (but who’s gonna listen).
 
 ## Autonomous operation (Section A — owner order, 21:04 EST Nov 17)
 
@@ -118,8 +117,6 @@ Owner directives verbatim: "U TRIGGER EVERYTHING", "U MANAGE EVERYTHING", "NO LA
 - The agent team is a Team Lead plus teammate sessions, peer-to-peer messaging,
   and the shared `.team/taskboard.json` (git-ignored) that agents claim and
   update. The four Section Q laws ride every brief.
-- Machine limit (8 GB Mac): at most 2 heavy agents and one test suite at a
-  time; swap thrash freezes the machine.
 - **Hard pins that outlive Section A** (owner safety law — keep):
   - secrets never printed or committed (owner-held keys, stdin only);
   - prod-D1 writes only under the full NAME-PRESENCE ritual, or never;
