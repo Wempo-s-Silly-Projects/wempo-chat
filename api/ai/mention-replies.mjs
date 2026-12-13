@@ -137,14 +137,26 @@ async function loadPrivateSource(env, kind, id, agent) {
   return null;
 }
 
+// History must be what the people who will read the reply can see: drop
+// authors block-paired (either direction) with the bot or with any current
+// recipient, so a former group member someone has since blocked never
+// reaches the model. Recipients ride one JSON bind (json_each), so the bind
+// count does not grow with the group.
+const hiddenFromRecipientsSql = (column) =>
+  "EXISTS (SELECT 1 FROM blocks bk2, json_each(?) r WHERE " +
+  "(bk2.blocker_id = r.value AND bk2.blocked_id = " + column + ") OR " +
+  "(bk2.blocked_id = r.value AND bk2.blocker_id = " + column + "))";
+
 async function conversationHistory(db, kind, source, botId) {
+  const recipients = JSON.stringify((source.members || []).map(Number));
   if (kind === "chat") {
     return (await db.prepare(
       "SELECT c.body, u.username, c.user_id FROM chat_messages c " +
       "JOIN users u ON u.id = c.user_id WHERE c.id <= ? AND NOT " + ACTIVE_BAN_SQL("c.user_id") +
       " AND NOT EXISTS (SELECT 1 FROM blocks bk WHERE (bk.blocker_id = ? AND bk.blocked_id = c.user_id) " +
-      "OR (bk.blocked_id = ? AND bk.blocker_id = c.user_id)) ORDER BY c.id DESC LIMIT ?",
-    ).bind(Number(source.id), botId, botId, MAX_CONTEXT_MESSAGES).all()).results || [];
+      "OR (bk.blocked_id = ? AND bk.blocker_id = c.user_id)) AND NOT " + hiddenFromRecipientsSql("c.user_id") +
+      " ORDER BY c.id DESC LIMIT ?",
+    ).bind(Number(source.id), botId, botId, recipients, MAX_CONTEXT_MESSAGES).all()).results || [];
   }
   const table = kind === "dm" ? "dm_messages" : "dm_group_messages";
   const foreignKey = kind === "dm" ? "thread_id" : "group_id";
@@ -153,8 +165,10 @@ async function conversationHistory(db, kind, source, botId) {
     "JOIN users u ON u.id = m.user_id WHERE m." + foreignKey + " = ? AND m.id <= ? " +
     "AND NOT " + ACTIVE_BAN_SQL("m.user_id") +
     " AND NOT EXISTS (SELECT 1 FROM blocks bk WHERE (bk.blocker_id = ? AND bk.blocked_id = m.user_id) " +
-    "OR (bk.blocked_id = ? AND bk.blocker_id = m.user_id)) ORDER BY m.id DESC LIMIT ?",
-  ).bind(Number(source.conversation_id), Number(source.id), botId, botId, MAX_CONTEXT_MESSAGES).all()).results || [];
+    "OR (bk.blocked_id = ? AND bk.blocker_id = m.user_id)) AND NOT " + hiddenFromRecipientsSql("m.user_id") +
+    " ORDER BY m.id DESC LIMIT ?",
+  ).bind(Number(source.conversation_id), Number(source.id), botId, botId, recipients, MAX_CONTEXT_MESSAGES)
+    .all()).results || [];
 }
 
 function modelMessages(agent, history) {

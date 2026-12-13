@@ -234,3 +234,25 @@ test("a group DM reply is cancelled if the inviter leaves during inference", asy
     .get(group, claude).n, 0);
   assert.equal(ai.calls.length, 1);
 });
+
+test("group transcript drops history from a former member that a current member has blocked", async () => {
+  const { env, db, ai, alice, bob } = await setup();
+  const dana = await seedUser(db, { username: "dana" });
+  const group = Number(db.prepare("INSERT INTO dm_groups (creator_id, name, created_at) VALUES (?, ?, ?)")
+    .run(alice, "Left group", now()).lastInsertRowid);
+  for (const userId of [alice, bob]) {
+    db.prepare("INSERT INTO dm_group_members (group_id, user_id, joined_at) VALUES (?, ?, ?)").run(group, userId, now());
+  }
+  db.prepare("INSERT INTO dm_group_messages (group_id, user_id, body, created_at) VALUES (?, ?, ?, ?)")
+    .run(group, dana, "DANASECRET from before she left", now());
+  db.prepare("INSERT INTO dm_group_messages (group_id, user_id, body, created_at) VALUES (?, ?, ?, ?)")
+    .run(group, bob, "BOBLINE still visible", now());
+  db.prepare("INSERT INTO blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)").run(alice, dana, now());
+  const source = Number(db.prepare("INSERT INTO dm_group_messages (group_id, user_id, body, created_at) VALUES (?, ?, ?, ?)")
+    .run(group, alice, "@WempoGPT summarize", now()).lastInsertRowid);
+  const results = await runAiMentionReplies(env, request(), { kind: "group_dm", id: source, body: "@WempoGPT summarize" });
+  assert.deepEqual(results, [{ agent: "wempogpt", status: "replied" }]);
+  const sent = JSON.stringify(ai.calls[0].input);
+  assert.doesNotMatch(sent, /DANASECRET/);
+  assert.match(sent, /BOBLINE/);
+});
