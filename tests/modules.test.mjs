@@ -100,7 +100,7 @@ test("each existing switch is wired: legacy env names and owned API paths", () =
   const byId = Object.fromEntries(MODULES.map((m) => [m.id, m]));
   assert.equal(byId.automod.envKill, "AUTOMOD_ENABLED");
   assert.equal(byId.analytics.envKill, "ANALYTICS_ENABLED");
-  assert.equal(byId["captcha"].envKill, "HUMAN_CHECK");
+  assert.equal(byId["captcha"].envKill, "CAPTCHA");
   assert.equal(byId["captcha"].readOnly, true);
   assert.equal(byId["saturday-fools"].envKill, "SATURDAY_FOOLS");
   assert.deepEqual([...byId["saturday-fools"].deps], ["fun"]);
@@ -176,9 +176,9 @@ test("resolution: missing setup keeps AutoMod off even with the env and a row on
   assert.equal(enabled({ ...env, AUTOMOD_KEY: "k" }, { automod: false }).automod, false);
 });
 
-test("human check is read-only: HUMAN_CHECK decides, a D1 row is ignored", () => {
-  assert.equal(enabled({ HUMAN_CHECK: "off" }, { "captcha": true })["captcha"], false);
-  assert.equal(enabled({ HUMAN_CHECK: "altcha" }, { "captcha": false })["captcha"], true);
+test("CAPTCHA is read-only: CAPTCHA decides, a D1 row is ignored", () => {
+  assert.equal(enabled({ CAPTCHA: "off" }, { "captcha": true })["captcha"], false);
+  assert.equal(enabled({ CAPTCHA: "altcha" }, { "captcha": false })["captcha"], true);
   assert.equal(enabled({}, { "captcha": false })["captcha"], true);
 });
 
@@ -352,7 +352,7 @@ const shell = async (env) => (await worker.fetch(new Request("https://wempos-for
 
 test("shell: only the default-off modules ride the meta by default; off browser modules join it", async () => {
   // SEARCH_DB present (any binding object): the search module's setup is done.
-  const env = makeEnv({ HUMAN_CHECK: "off", SEARCH_DB: {} });
+  const env = makeEnv({ CAPTCHA: "off", SEARCH_DB: {} });
   assert.match(await shell(env), /<meta name="site-modules-off" content="search">/);
   storeRow(env, "search", true);
   assert.doesNotMatch(await shell(env), /site-modules-off/);
@@ -470,7 +470,7 @@ test("desk: the Modules section is owner-only and lazy (never on the first-load 
 
 test("docs/modules.md names the env switches and the default-off rule for new modules", () => {
   const doc = read("docs/modules.md");
-  for (const needle of ["MODULE_<ID>=off", "AUTOMOD_ENABLED", "ANALYTICS_ENABLED", "HUMAN_CHECK", "SATURDAY_FOOLS",
+  for (const needle of ["MODULE_<ID>=off", "AUTOMOD_ENABLED", "ANALYTICS_ENABLED", "CAPTCHA", "SATURDAY_FOOLS",
     "/api/admin/modules", "/api/site", "default \"off\""]) {
     assert.ok(doc.includes(needle), needle);
   }

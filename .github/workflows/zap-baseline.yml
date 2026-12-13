@@ -41,7 +41,7 @@ jobs:
       # Local-only settings, written at job runtime and never committed. The
       # pepper is a fixed, public test value (not a secret: this throwaway
       # database holds no real accounts). No ALTCHA_HMAC_KEY (and no legacy
-      # TURNSTILE_SECRET to derive one from), so the human check is off for
+      # TURNSTILE_SECRET to derive one from), so the CAPTCHA is off for
       # the scan. SITE_ORIGIN points documents at the local copy.
       - name: Write local-only .dev.vars
         run: |

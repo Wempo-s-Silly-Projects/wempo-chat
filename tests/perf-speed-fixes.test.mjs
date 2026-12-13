@@ -170,10 +170,13 @@ test("GET /api/posts/:id: an author's own view schedules no increment; a failed 
   assert.ok(logged.some((line) => /view count/i.test(line)), "the failure is logged");
 });
 
-test("wrangler.toml and the example both turn on Smart Placement (top level, before [vars])", () => {
-  for (const file of ["wrangler.toml", "wrangler.example.toml"]) {
+test("wrangler.toml turns on Smart Placement; the example offers it opt-in (top level, before [vars])", () => {
+  // The self-hosting example keeps it commented out (owner call): a fresh
+  // instance opts in once its D1 setup is known.
+  for (const [file, pattern] of [["wrangler.toml", /^\[placement\]\nmode = "smart"$/m],
+    ["wrangler.example.toml", /^# \[placement\]\n# mode = "smart"$/m]]) {
     const toml = readFileSync(new URL("../" + file, import.meta.url), "utf8");
-    assert.match(toml, /^\[placement\]\nmode = "smart"$/m, file);
+    assert.match(toml, pattern, file);
     assert.ok(toml.indexOf("[placement]") < toml.indexOf("[vars]"), file + ": a top-level table, not inside an env block");
   }
 });

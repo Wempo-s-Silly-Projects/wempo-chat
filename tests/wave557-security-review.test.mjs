@@ -31,7 +31,7 @@ import { readFileSync } from "node:fs";
 import { makeEnv } from "./helpers/d1.mjs";
 import { call, forgeSession, now, seedPost, seedUser, sha256 } from "./helpers/seed.mjs";
 import { makeFakeDocument } from "./helpers/fake-dom.mjs";
-import { SLOW_MODE_CHECK_SQL, SLOW_MODE_REFUSAL } from "../api/staff-tools.mjs";
+import { SLOW_MODE_CHECK_SQL, SLOW_MODE_REFUSAL } from "../api/admin-tools.mjs";
 import { D1_MAX_BOUND_PARAMS, REPLY_BUMP_SQL } from "../constants.mjs";
 
 // Read aloud only renders where a speech engine exists.

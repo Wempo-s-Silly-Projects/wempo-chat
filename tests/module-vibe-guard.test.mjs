@@ -32,7 +32,7 @@ import assert from "node:assert/strict";
 import { MODULES, MODULE_ON, MODULE_OFF } from "../api/core/modules.mjs";
 
 const CLASSIC_DEFAULT_ON = Object.freeze([
-  "analytics", "automod", "chat", "embeds", "fun", "human-check",
+  "analytics", "automod", "chat", "embeds", "fun", "captcha",
   "link-previews", "polls", "saturday-fools", "wall", "web-vitals",
 ]);
 

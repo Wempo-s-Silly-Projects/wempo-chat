@@ -166,7 +166,7 @@ export const POST_LOCK_REASON_MAX_CHARS = 200;
 export const EXPORT_SECTION_CAPS = Object.freeze({
   posts: 2000,
   bookmarks: 1000,
-  followedPosts: 1000,
+  followedThreads: 1000,
   blocks: 1000,
   wallPosts: 1000,
   directMessages: 2000,

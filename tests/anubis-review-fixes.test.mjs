@@ -57,7 +57,7 @@ async function passToken() {
 }
 
 const ANUBIS_ENV = {
-  HUMAN_CHECK: "anubis", ANUBIS_URL, ANUBIS_PUBLIC_KEY_HEX: PUBLIC_HEX, SITE_ORIGIN: "https://wempos-forum.com",
+  CAPTCHA: "anubis", ANUBIS_URL, ANUBIS_PUBLIC_KEY_HEX: PUBLIC_HEX, SITE_ORIGIN: "https://wempos-forum.com",
   ANUBIS_ACCESS_CLIENT_ID: "test-client-id.access", ANUBIS_ACCESS_CLIENT_SECRET: "test-access-secret",
 };
 const anubisEnv = (extra = {}) => makeEnv({ ALTCHA_HMAC_KEY: KEY, ...ANUBIS_ENV, ...extra });
@@ -100,7 +100,7 @@ test("api gate: an anonymous GET without a pass is asked of Anubis; a challenge 
     const res = await worker.fetch(apiGet("/api/posts?limit=5"), anubisEnv(), {});
     assert.equal(res.status, 401);
     assert.equal(res.headers.get("Location"), null);
-    assert.deepEqual(await res.json(), { error: "human check required" });
+    assert.deepEqual(await res.json(), { error: "captcha required" });
     assert.equal(calls.length, 1);
     const h = calls[0].headers;
     assert.equal(calls[0].url, CHECK_URL);
@@ -174,7 +174,7 @@ test("api gate: exempt endpoints and writes never ask Anubis", async () => {
 
 test("api gate: altcha, off and unconfigured anubis modes never ask Anubis", async () => {
   await withFetch(() => { throw new Error("Anubis must not be called"); }, async (calls) => {
-    for (const extra of [{ HUMAN_CHECK: "altcha" }, { HUMAN_CHECK: "off" }, { ANUBIS_URL: undefined }]) {
+    for (const extra of [{ CAPTCHA: "altcha" }, { CAPTCHA: "off" }, { ANUBIS_URL: undefined }]) {
       assert.equal((await worker.fetch(apiGet("/api/posts"), anubisEnv(extra), {})).status, 200);
     }
     assert.equal(calls.length, 0);

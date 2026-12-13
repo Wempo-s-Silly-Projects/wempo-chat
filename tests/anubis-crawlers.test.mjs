@@ -34,7 +34,7 @@ import { anubisApiGate, anubisGate, isTrustedCrawler } from "../api/core/anubis-
 const hexOf = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const keyPair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
 const env = () => makeEnv({
-  HUMAN_CHECK: "anubis", ANUBIS_URL: "https://anubis.test", SITE_ORIGIN: "https://wempos-forum.com",
+  CAPTCHA: "anubis", ANUBIS_URL: "https://anubis.test", SITE_ORIGIN: "https://wempos-forum.com",
   ANUBIS_PUBLIC_KEY_HEX: hexOf(await_pub), ANUBIS_ACCESS_CLIENT_ID: "id.access", ANUBIS_ACCESS_CLIENT_SECRET: "s".repeat(24),
   ALTCHA_HMAC_KEY: "k".repeat(32),
 });
