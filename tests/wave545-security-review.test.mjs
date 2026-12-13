@@ -28,7 +28,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { makeEnv } from "./helpers/d1.mjs";
 import { call, forgeSession, now, seedPost, seedUser } from "./helpers/seed.mjs";
 import { D1_MAX_BOUND_PARAMS, FEED_PAGE_SIZE } from "../constants.mjs";
-import { SLOW_MODE_CHECK_SQL } from "../api/staff-tools.mjs";
+import { SLOW_MODE_CHECK_SQL } from "../api/admin-tools.mjs";
 
 const NOTE_MARKER = "W545NOTEMARKER";
 
@@ -71,10 +71,10 @@ const sourceFiles = (dir) => readdirSync(new URL(dir, import.meta.url), { recurs
 
 const count = (db, sql) => Number(db.prepare("SELECT COUNT(*) AS n FROM " + sql).get().n);
 
-test("staff notes: member_notes is read only by api/staff-tools.mjs (no member-facing join)", () => {
+test("staff notes: member_notes is read only by api/admin-tools.mjs (no member-facing join)", () => {
   const files = [...sourceFiles("../api/"), ...sourceFiles("../public/js/"), "../worker.mjs", "../constants.mjs"];
   const readers = files.filter((file) => readFileSync(new URL(file, import.meta.url), "utf8").includes("member_notes"));
-  assert.deepEqual(readers, ["../api/staff-tools.mjs"]);
+  assert.deepEqual(readers, ["../api/admin-tools.mjs"]);
 });
 
 test("staff notes never reach the member's profile, their export or the noting staff member's export", async () => {

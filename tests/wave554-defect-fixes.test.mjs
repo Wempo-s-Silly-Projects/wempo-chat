@@ -31,7 +31,7 @@ import { call, forgeSession, now, seedPost, seedUser, sha256 } from "./helpers/s
 import { makeFakeDocument } from "./helpers/fake-dom.mjs";
 import { bestOf } from "./helpers/timing.mjs";
 import { D1_MAX_BOUND_PARAMS, THREAD_REPLY_INSERT_SQL, THREAD_REPLY_INSERT_STAGED_SQL } from "../constants.mjs";
-import { SLOW_MODE_CHECK_SQL, SLOW_MODE_INSERT_GUARD_SQL } from "../api/staff-tools.mjs";
+import { SLOW_MODE_CHECK_SQL, SLOW_MODE_INSERT_GUARD_SQL } from "../api/admin-tools.mjs";
 import { DIFF_MAX_WORDS } from "../public/js/word-diff.js";
 import { renderEditHistoryPanel } from "../public/js/render.js";
 

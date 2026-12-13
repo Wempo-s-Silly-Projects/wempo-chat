@@ -35,7 +35,7 @@ import {
   formatSlowModeDuration,
   slowModePath,
 } from "../public/js/slow-mode.js";
-import { SLOW_MODE_CHOICES as SERVER_CHOICES } from "../api/staff-tools.mjs";
+import { SLOW_MODE_CHOICES as SERVER_CHOICES } from "../api/admin-tools.mjs";
 import { currentLocale, t } from "../public/js/i18n.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
