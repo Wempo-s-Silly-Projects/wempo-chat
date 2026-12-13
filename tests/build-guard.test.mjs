@@ -69,9 +69,11 @@ test("route rendering checks the served build before importing lazy modules", ()
   const context = app.slice(app.indexOf("async function prepareRouteContext"), app.indexOf("async function renderRoute"));
   assert.ok(context.indexOf("reloadIfStaleBuild") >= 0, "the route context checks the served build");
   const route = app.slice(app.indexOf("async function renderRoute"), app.indexOf("function readForm"));
-  assert.ok(route.indexOf("prepareRouteContext(") >= 0, "route rendering checks the served build");
-  assert.ok(route.indexOf("prepareRouteContext(") < route.indexOf("loadRouteModule(owner)"),
-    "the stale-build check runs before importing a lazy route module");
+  // renderRoute hands both steps to prepareRouteModule, which awaits the
+  // context before it starts the import (pinned by the behaviour tests below).
+  assert.ok(route.indexOf("prepareContext: prepareRouteContext") >= 0, "route rendering checks the served build");
+  assert.ok(route.indexOf("prepareContext: prepareRouteContext") < route.indexOf("loadRouteModule(owner)"),
+    "the stale-build check is wired in before the lazy route import");
 });
 test("a current route context loads its lazy module", async () => {
   let imports = 0;
