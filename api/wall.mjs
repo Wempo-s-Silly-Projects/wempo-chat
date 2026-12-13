@@ -26,7 +26,7 @@
 // background (a trip deletes the row; the action is appealable), and rows by
 // actively banned authors vanish at read time — read-time only, so an unban
 // restores the wall without any write.
-import { assertNotBanned, readSession, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, readSession, requireUser } from "./core/auth.mjs";
 import { blockPairExists } from "./core/blocks.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson } from "./core/http.mjs";
@@ -103,7 +103,7 @@ async function handleWallCreateRoute(request, env, url, path, method) {
   if (!match || method !== "POST") return null;
   const ownerId = Number(match[1]);
   const session = await requireUser(request, env);
-  await assertNotBanned(env, session.user.id);
+  await assertCanPublish(env, session.user.id);
   await rateLimit(request, env, "write");
   const owner = await env.FORUM_DB.prepare(
     "SELECT id FROM users WHERE id = ? LIMIT 1",

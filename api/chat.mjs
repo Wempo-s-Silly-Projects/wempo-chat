@@ -27,7 +27,7 @@
 // word-filtered at intake, ban-hidden at read time, block-pair gated both
 // directions, and the unread counters are the canonical thread row's own —
 // a send bumps the OTHER side, a read zeroes the viewer's own.
-import { assertNotBanned, readSession, requireSignedInRead, requireStaff, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, assertNoUnackedWarning, assertNotBanned, readSession, requireSignedInRead, requireStaff, requireUser } from "./core/auth.mjs";
 import { blockPairExists, viewerBlockFilterSql } from "./core/blocks.mjs";
 import { ACTIVE_BAN_SQL } from "./core/visibility.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
@@ -424,7 +424,7 @@ async function handleThreadSendRoute(request, env, url, path, method) {
   if (!threadParticipant(row, viewerId)) {
     throw new HttpError(403, "That conversation is not available.");
   }
-  await assertNotBanned(env, viewerId);
+  await assertCanPublish(env, viewerId);
   await rateLimit(request, env, "write");
   if (await blockPairExists(env, viewerId,
     Number(row.user_a) === Number(viewerId) ? Number(row.user_b) : Number(row.user_a))) {
@@ -477,6 +477,7 @@ async function handleThreadOpenRoute(request, env, url, path, method) {
   if (path !== "/api/dm/threads" || method !== "POST") return null;
   const session = await requireUser(request, env);
   const viewerId = session.user.id;
+  await assertNoUnackedWarning(env, viewerId);
   await rateLimit(request, env, "write");
   const body = await readJson(request);
   // Accept EITHER {userId} OR {username}: the username resolves through the
@@ -582,7 +583,7 @@ async function handleLobbyChatReadRoute(request, env, url, path, method) {
 async function handleLobbyChatCreateRoute(request, env, url, path, method) {
   if (path !== "/api/chat" || method !== "POST") return null;
   const session = await requireUser(request, env);
-  await assertNotBanned(env, session.user.id);
+  await assertCanPublish(env, session.user.id);
   await rateLimit(request, env, "write");
   const body = await readJson(request);
   const row = await insertLobbyMessage(env, session.user, body.body);

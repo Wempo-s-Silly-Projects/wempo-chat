@@ -23,7 +23,7 @@
 // (handleAvatarReadRoute), and the moderation queue lives
 // here (queue + resolve + approve/reject routes, from moderation.mjs). All
 // bodies moved verbatim; sources re-import through this module.
-import { assertNotBanned, readSession, requireStaff, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, assertNotBanned, readSession, requireStaff, requireUser } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, isMultipartRequest, json, rateLimit, readJson, readLimitedBody, requireMutationApplied } from "./core/http.mjs";
 import { blobToUint8Array, createAvatarVersion, imageResponse, inspectImageUpload, sniffImageMime } from "./core/images.mjs";
@@ -75,7 +75,7 @@ async function handleAvatarUploadRoute(request, env, url, path, method) {
   const db = env.FORUM_DB;
   if (path === "/api/me/avatar" && method === "POST") {
     const session = await requireUser(request, env);
-    await assertNotBanned(env, session.user.id);
+    await assertCanPublish(env, session.user.id);
     await rateLimit(request, env, "avatar-upload", String(session.user.id));
     if (!isMultipartRequest(request)) {
       throw new HttpError(415, "Upload a JPEG, PNG, or WebP image.");

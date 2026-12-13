@@ -25,6 +25,7 @@
 // composer re-exports createUserBan — worker.mjs imports it from moderation
 // .mjs and that surface does not change.
 import { UNBAN_ACTIVE_UPDATE_SQL } from "../constants.mjs";
+import { overturnCase } from "./cases.mjs";
 import { applyWordFilter } from "./filter.mjs";
 import { filterWords } from "./filterstore.mjs";
 import { requireStaff } from "./core/auth.mjs";
@@ -126,10 +127,19 @@ async function revokeUserBan(db, targetId, modId, request, env) {
   const body = await readJson(request);
   const reason = applyWordFilter(requiredText(body.reason, "unban reason", 500), filterWords(env));
   const active = await db.prepare(
-    "SELECT id FROM bans WHERE user_id = ? AND revoked_at IS NULL " +
+    "SELECT id, case_id FROM bans WHERE user_id = ? AND revoked_at IS NULL " +
       "AND (expires_at IS NULL OR expires_at > ?) ORDER BY created_at DESC LIMIT 1",
   ).bind(targetId, nowSeconds()).first();
   if (!active) throw new HttpError(404, "No active ban was found for this member.");
+  // Moderation v4: Unban on a case-linked ban goes through the case overturn,
+  // so case and ban row never drift (and only that case's effects revert).
+  if (active.case_id !== null && active.case_id !== undefined) {
+    const kase = await db.prepare("SELECT public_id FROM mod_cases WHERE id = ?").bind(Number(active.case_id)).first();
+    if (kase) {
+      await overturnCase(env, kase.public_id, { actorId: modId, reason, request });
+      return json({ ok: true, caseId: kase.public_id });
+    }
+  }
   const now = nowSeconds();
   const result = await db.prepare(UNBAN_ACTIVE_UPDATE_SQL)
     .bind(now, modId, reason, Number(active.id), targetId, now).run();

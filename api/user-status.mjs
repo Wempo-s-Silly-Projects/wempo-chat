@@ -26,7 +26,7 @@
 // a hit is refused, never masked into storage. Reads (readStatus) drop expired
 // rows and actively banned members in SQL, with "now" bound at read time — no
 // cron. The profile payload, which already refuses block pairs, carries it.
-import { assertNotBanned, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, requireUser } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson } from "./core/http.mjs";
 import { ACTIVE_BAN_SQL } from "./core/visibility.mjs";
@@ -136,7 +136,7 @@ export async function handleStatusRoutes(request, env, url, path, method) {
   if (path !== "/api/me/status" || (method !== "PUT" && method !== "DELETE")) return null;
   const session = await requireUser(request, env);
   const userId = Number(session.user.id);
-  await assertNotBanned(env, userId);
+  await assertCanPublish(env, userId);
   await rateLimit(request, env, "write", String(userId));
   const db = env.FORUM_DB;
   if (method === "DELETE") {

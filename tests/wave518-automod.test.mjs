@@ -270,10 +270,15 @@ test("hide: hides via the moderation path, logs AutoMod, idempotent, reversed by
   assert.equal(repeat.status, 200);
   assert.equal((await repeat.json()).already, true);
   assert.equal(logRows().length, 1);
-  // The normal mod unhide (desk Restore) reverses it.
+  // Moderation v4: the hide is a removal case that holds the post, so the
+  // desk's Restore can't release it; overturning the case reverses it.
   const session = forgeSession(db, admin);
   const restore = await call(env, "/api/admin/posts/unhide", { method: "POST", body: { ids: [postId] }, session });
-  assert.equal(restore.status, 200);
+  assert.equal(restore.status, 409);
+  const caseId = (await res.json()).caseId;
+  assert.match(caseId, /^[0-9A-F]{10}$/);
+  const overturn = await call(env, `/api/admin/cases/${caseId}/overturn`, { method: "POST", body: { reason: "false positive" }, session });
+  assert.equal(overturn.status, 200);
   assert.equal(db.prepare("SELECT visibility FROM posts WHERE id = ?").get(postId).visibility, "public");
   // Staff see it labeled on the hidden desk while hidden.
   await act({ type: "post", id: postId, action: "hide", reason: "again" });

@@ -37,7 +37,7 @@ import { boardField, isStaffOnlyBoard } from "./boards.mjs";
 import { mentionFanOutStatements } from "./mentions.mjs";
 import { followerFanOutStatements } from "./follows.mjs";
 import { archivePostRowsStatement } from "./core/archive.mjs";
-import { assertNotBanned, readSession, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, assertNotBanned, readSession, requireUser } from "./core/auth.mjs";
 import { nowSeconds, sha256Hex } from "./core/crypto.mjs";
 import { HttpError, isMultipartRequest, json, rateLimit, readJson, requireMutationApplied, requiredText } from "./core/http.mjs";
 import { normalizeBodyText } from "./core/text.mjs";
@@ -270,7 +270,7 @@ export async function handlePostCreateRoute(request, env, url, path, method) {
   const db = env.FORUM_DB;
   if (path === "/api/posts" && method === "POST") {
     const session = await requireUser(request, env);
-    await assertNotBanned(env, session.user.id);
+    await assertCanPublish(env, session.user.id);
     const idempotencyKey = getPostIdempotencyKey(request);
     const priorIdempotent = await existingIdempotentPost(db, session.user.id, idempotencyKey);
     if (priorIdempotent?.archived) {
@@ -393,7 +393,7 @@ export async function handlePostEditRoute(request, env, url, path, method) {
   const editMatch = path.match(/^\/api\/posts\/([0-9]+)$/);
   if (editMatch && method === "PATCH") {
     const session = await requireUser(request, env);
-    await assertNotBanned(env, session.user.id);
+    await assertCanPublish(env, session.user.id);
     await rateLimit(request, env, "write");
     await rateLimit(request, env, "post-write", String(session.user.id));
     const postId = Number(editMatch[1]);

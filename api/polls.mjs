@@ -22,7 +22,7 @@
 // changeable vote per member per poll, and the detail payload's poll shape —
 // question, options with counts (ALWAYS visible), total, and the viewer's own
 // option. Polls are display-only: nothing here ever touches feed sorting.
-import { assertNotBanned, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, assertNotBanned, requireUser } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson, requiredText } from "./core/http.mjs";
 import { postById } from "./core/shapers.mjs";
@@ -177,7 +177,7 @@ async function handlePollCreateRoute(request, env, url, path, method) {
   const match = path.match(/^\/api\/posts\/([0-9]+)\/poll$/);
   if (match && method === "POST") {
     const session = await requireUser(request, env);
-    await assertNotBanned(env, session.user.id);
+    await assertCanPublish(env, session.user.id);
     await rateLimit(request, env, "write", String(session.user.id));
     await rateLimit(request, env, "post-write", String(session.user.id));
     const postId = Number(match[1]);

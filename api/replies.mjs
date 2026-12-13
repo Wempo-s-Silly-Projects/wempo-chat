@@ -45,7 +45,7 @@ import {
   replayIdempotentPost,
   throwIfArchivedIdempotencyKey,
 } from "./posts-write.mjs";
-import { assertNotBanned, readSession, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, readSession, requireUser } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, isMultipartRequest, json, rateLimit, requiredText } from "./core/http.mjs";
 import { normalizeBodyText } from "./core/text.mjs";
@@ -101,7 +101,7 @@ export async function handleReplyCreateRoute(request, env, url, path, method) {
   const replyMatch = path.match(/^\/api\/posts\/([0-9]+)\/replies$/);
   if (replyMatch && method === "POST") {
     const session = await requireUser(request, env);
-    await assertNotBanned(env, session.user.id);
+    await assertCanPublish(env, session.user.id);
     const idempotencyKey = getPostIdempotencyKey(request);
     const priorIdempotent = await existingIdempotentPost(db, session.user.id, idempotencyKey);
     if (priorIdempotent?.archived) {

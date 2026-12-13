@@ -25,7 +25,7 @@
 // via the per-hash UNIQUE index, a duplicate of already-approved bytes
 // returns the EXISTING gif instead of new storage). Posts attach approved
 // gifs by reference — no byte copies; use_count tracks popularity.
-import { assertNotBanned, readSession, requireStaff, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, assertNotBanned, readSession, requireStaff, requireUser } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, isMultipartRequest, json, rateLimit, readLimitedBody } from "./core/http.mjs";
 import {
@@ -98,7 +98,7 @@ export async function handleGifUploadRoute(request, env, path, method) {
   const db = env.FORUM_DB;
   if (path !== "/api/gifs" || method !== "POST") return null;
   const session = await requireUser(request, env);
-  await assertNotBanned(env, session.user.id);
+  await assertCanPublish(env, session.user.id);
   await rateLimit(request, env, "write");
   await rateLimit(request, env, "image-upload", String(session.user.id));
   const multipart = isMultipartRequest(request);

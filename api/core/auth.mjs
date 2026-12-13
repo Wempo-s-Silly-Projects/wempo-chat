@@ -306,3 +306,25 @@ export async function assertNotBanned(env, userId) {
   ).bind(userId, nowSeconds()).first();
   if (activeBan) throw new HttpError(403, "This account is currently banned.");
 }
+
+// Moderation v4: an active, unacknowledged warning blocks publishing and
+// contacting others (posts, replies, polls, lobby, DMs, group DMs, wall,
+// profile text and media, invites, MCP writes). Ordinary interaction
+// (reactions, poll votes, follows), safety tools and reading stay allowed.
+// Lifted by "I understand" or an approved appeal (which overturns the case).
+export const WARNING_UNACKNOWLEDGED_MESSAGE =
+  "You have a warning to read first. Open it and tap \"I understand\" to keep posting.";
+
+export async function assertNoUnackedWarning(env, userId) {
+  const warning = await env.FORUM_DB.prepare(
+    "SELECT public_id FROM mod_cases WHERE user_id = ? AND outcome = 'warning' AND status = 'active' " +
+      "AND acknowledged_at IS NULL LIMIT 1",
+  ).bind(userId).first();
+  if (warning) throw new HttpError(403, WARNING_UNACKNOWLEDGED_MESSAGE);
+}
+
+// The publishing gate: not banned AND no unread warning.
+export async function assertCanPublish(env, userId) {
+  await assertNotBanned(env, userId);
+  await assertNoUnackedWarning(env, userId);
+}

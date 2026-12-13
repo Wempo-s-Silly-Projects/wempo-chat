@@ -34,6 +34,7 @@ import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson } from "./core/http.mjs";
 import { publicRole } from "./core/roles.mjs";
 import { syncSearchPosts } from "./search-index.mjs";
+import { liveHoldsForPost, postHoldStatement, releaseHoldStatement, restoreIfUnheldStatement } from "./core/holds.mjs";
 
 export const PEEK_LIMIT = 10;
 export const HIDE_RECENT_MAX = 50;
@@ -115,6 +116,9 @@ export async function hidePostsBatch(db, ids, authorId, resolverId) {
     db.prepare(
       `UPDATE posts SET visibility = 'hidden' WHERE id IN (${inList}) AND author_id = ? AND visibility = 'public'`,
     ).bind(...ids, authorId),
+    // Moderation v4: each hide writes its owner's hold in the same batch
+    // (staff = the resolver; AutoMod outside a case when resolverId is null).
+    ...ids.map((id) => postHoldStatement(db, id, resolverId === null ? "automod" : "staff", resolverId, nowSeconds())),
     db.prepare(
       `UPDATE reports SET status = 'actioned', resolved_at = ?, resolved_by = ? WHERE post_id IN (${inList}) AND status = 'open'`,
     ).bind(nowSeconds(), resolverId, ...ids),
@@ -159,20 +163,68 @@ function readIds(body) {
   return [...new Set(ids)];
 }
 
+// Moderation v4 Restore, following "who releases which hold": the acting
+// staff member's own hold is released by default; any other non-case hold
+// (another moderator's, AutoMod's, WemposClaude's, a legacy pre-v4 hide) only
+// when ticked individually in `release` with a reason, logged before/after.
+// A case hold is never released here (overturn or appeal only). A post comes
+// back only when no live hold remains on it.
 async function handleRestoreRoute(request, env, path, method) {
   if (path !== RESTORE_ROUTE || method !== "POST") return null;
   const session = await requireStaff(request, env);
   await assertNotBanned(env, session.user.id);
   await rateLimit(request, env, "write", String(session.user.id));
-  const ids = readIds(await readJson(request));
-  const result = await env.FORUM_DB.prepare(
-    `UPDATE posts SET visibility = 'public' WHERE id IN (${placeholders(ids.length)}) ` +
-      "AND visibility = 'hidden' AND staged_at IS NULL",
-  ).bind(...ids).run();
-  const restored = Number(result.meta?.changes) || 0;
-  if (!restored) throw new HttpError(409, "Nothing there is waiting to be restored.");
+  const body = await readJson(request);
+  const ids = readIds(body);
+  const release = body?.release === undefined ? [] : body.release;
+  if (!Array.isArray(release) || release.length > RESTORE_MAX || !release.every(isPositiveId)) {
+    throw new HttpError(400, "Choose the holds to release.");
+  }
+  const reason = typeof body?.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+  if (release.length && !reason) throw new HttpError(400, "Give a reason for releasing someone else's hold.");
+  const db = env.FORUM_DB;
+  const now = nowSeconds();
+  const me = Number(session.user.id);
+  const statements = [];
+  const stillHeld = [];
+  for (const id of ids) {
+    const holds = await liveHoldsForPost(db, id);
+    const remaining = [];
+    for (const hold of holds) {
+      const own = hold.holderKind === "staff" && hold.holderId === me;
+      const ticked = release.includes(hold.id) && hold.holderKind !== "case";
+      if (own || ticked) {
+        statements.push(releaseHoldStatement(db, hold.id, me, own && !ticked ? "restore" : reason, now));
+        statements.push(db.prepare(
+          "INSERT INTO mod_case_events (case_id, actor_id, actor_kind, action, reason, before_json, after_json, created_at) " +
+            "VALUES (NULL, ?, 'staff', 'restore', ?, ?, ?, ?)",
+        ).bind(me, own && !ticked ? null : reason,
+          JSON.stringify({ postId: id, hold: { id: hold.id, holderKind: hold.holderKind, holderId: hold.holderId }, released: false }),
+          JSON.stringify({ postId: id, hold: { id: hold.id }, released: true }), now));
+      } else {
+        remaining.push(hold);
+      }
+    }
+    if (remaining.length) stillHeld.push({ postId: id, holds: remaining });
+    statements.push(restoreIfUnheldStatement(db, id));
+  }
+  const before = await db.prepare(
+    `SELECT count(*) AS n FROM posts WHERE id IN (${placeholders(ids.length)}) AND visibility = 'public'`,
+  ).bind(...ids).first();
+  await db.batch(statements);
+  // Restored = ids that are public now and weren't before.
+  const publicRows = await db.prepare(
+    `SELECT count(*) AS n FROM posts WHERE id IN (${placeholders(ids.length)}) AND visibility = 'public'`,
+  ).bind(...ids).first();
+  const restored = (Number(publicRows?.n) || 0) - (Number(before?.n) || 0);
+  if (!restored) {
+    if (stillHeld.length) {
+      return json({ error: "Someone else still holds that content. Tick their holds and give a reason to release them.", stillHeld }, 409);
+    }
+    throw new HttpError(409, "Nothing there is waiting to be restored.");
+  }
   syncSearchPosts(env, request, ids);
-  return json({ ok: true, restored });
+  return json({ ok: true, restored, stillHeld });
 }
 
 export async function handleModToolRoutes(request, env, url, path, method) {

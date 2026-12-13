@@ -279,8 +279,9 @@ async function handleLoginRoute(request, env, url, path, method) {
     // the session step, so a ban landing after this point still blocks it).
     const bannedMessage = "This account is currently banned.";
     const activeBan = await db.prepare(
-      "SELECT reason, expires_at FROM bans WHERE user_id = ? AND revoked_at IS NULL " +
-        "AND (expires_at IS NULL OR expires_at > ?) LIMIT 1",
+      "SELECT b.reason, b.expires_at, c.public_id AS case_public_id FROM bans b " +
+        "LEFT JOIN mod_cases c ON c.id = b.case_id WHERE b.user_id = ? AND b.revoked_at IS NULL " +
+        "AND (b.expires_at IS NULL OR b.expires_at > ?) LIMIT 1",
     ).bind(Number(user.id), nowSeconds()).first();
     if (activeBan) {
       throw new HttpError(403, bannedMessage, {}, {
@@ -290,6 +291,8 @@ async function handleLoginRoute(request, env, url, path, method) {
         expiresAt: activeBan.expires_at === null || activeBan.expires_at === undefined
           ? null
           : Number(activeBan.expires_at),
+        // Moderation v4: the case behind the ban, so the ban screen can name it.
+        caseId: activeBan.case_public_id || null,
       });
     }
     await assertMaintenanceLoginAllowed(env, Number(user.id));

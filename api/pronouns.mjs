@@ -24,7 +24,7 @@
 // on the shared write tier — and an empty value deletes the row. Reads ride
 // the profile payload (api/profiles.mjs), which already refuses block pairs,
 // and the Download-my-data export (api/export.mjs).
-import { assertNotBanned, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, requireUser } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson } from "./core/http.mjs";
 import { applyWordFilter, containsFilteredWord, normalizeUsernameForFilter } from "./filter.mjs";
@@ -65,7 +65,7 @@ export async function handlePronounsRoutes(request, env, url, path, method) {
   if (path !== "/api/me/pronouns" || method !== "PUT") return null;
   const session = await requireUser(request, env);
   const userId = Number(session.user.id);
-  await assertNotBanned(env, userId);
+  await assertCanPublish(env, userId);
   await rateLimit(request, env, "write", String(userId));
   const body = await readJson(request);
   const pronouns = normalizePronouns(body?.pronouns);

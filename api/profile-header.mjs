@@ -26,7 +26,7 @@
 // deletes the row. The value is one key from PROFILE_HEADER_STYLES, never
 // free text; reads ride the profile payload (api/profiles.mjs).
 import { PROFILE_HEADER_STYLES } from "../constants.mjs";
-import { assertNotBanned, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, requireUser } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson } from "./core/http.mjs";
 
@@ -44,7 +44,7 @@ export async function handleProfileHeaderRoutes(request, env, url, path, method)
   if (path !== "/api/me/profile-header" || method !== "PUT") return null;
   const session = await requireUser(request, env);
   const userId = Number(session.user.id);
-  await assertNotBanned(env, userId);
+  await assertCanPublish(env, userId);
   await rateLimit(request, env, "write", String(userId));
   const body = await readJson(request);
   const style = body ? body.style : undefined;
