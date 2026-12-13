@@ -28,7 +28,7 @@ pnpm check          # lint + the test suite, the same checks CI runs
 ```
 
 `pnpm setup:local` creates `.dev.vars` with random local-only secrets and
-`HUMAN_CHECK=off` (which switches the CAPTCHA off locally), but only if the file doesn't exist yet: it never
+`CAPTCHA=off` (which switches the CAPTCHA off locally), but only if the file doesn't exist yet: it never
 overwrites yours and never prints the values. Then it applies every
 migration to both local databases. Rerun `pnpm run db:migrate:local` after
 pulling new migrations. `.dev.vars` is git-ignored: never commit it, or any
