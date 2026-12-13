@@ -18,10 +18,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
-// Embeds (v5.76): the lazy, same-origin loader for the vendored players.
-// Every path is a file under /js/vendor/ (script-src 'self'); each module is
-// imported at most once per page and a failure is not retried (the embed
-// keeps its native fallback). Stylesheets are <link> tags (style-src 'self').
+import { pinVendorElement } from "../vendor-cdn.js";
+
+// Embeds (v5.76): the lazy loader for the vendored players. Every path is a
+// /js/vendor/ file; the import map sends modules to their pinned, SRI-checked
+// jsDelivr copies (vendor-cdn.js). Each module is imported at most once per
+// page and a failure is not retried (the embed keeps its native fallback).
+// Stylesheets are <link> tags pinned the same way.
 const imports = new Map();
 
 export function createVendorLoader(document) {
@@ -37,7 +40,7 @@ export function createVendorLoader(document) {
       if (present) return;
       const link = document.createElement("link");
       link.setAttribute("rel", "stylesheet");
-      link.setAttribute("href", href);
+      pinVendorElement(link, "href", href);
       link.dataset.embedStylesheet = href;
       head.append(link);
     },

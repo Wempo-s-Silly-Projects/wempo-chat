@@ -21,9 +21,10 @@
 // Batch H: the emoji picker for the post composer and both chat inputs. The
 // vendored picmo (native emoji, no sprite sheets) loads only on the first
 // press of an emoji button; its data is the vendored emojibase-data set for
-// the reader's language (search speaks that language), fetched same-origin
-// through api(), never from a CDN. picmo's own <style> injection is switched
-// off (CSP style-src 'self'); its stylesheet is linked from /js/vendor/ once.
+// the reader's language (search speaks that language), fetched through api()
+// from its pinned jsDelivr copy with an SRI hash and no cookies (vendor-cdn.js).
+// picmo's own <style> injection is switched off (no inline styles in the CSP);
+// its stylesheet is self-hosted under /js/vendor/ and linked once.
 // Data stays in memory (no IndexedDB copy); picmo keeps its recently-used
 // list in this browser's localStorage only, and the sign-out wipe clears it
 // (clearAllEmojiRecents, v5.82.1 review L1). The pick goes in through

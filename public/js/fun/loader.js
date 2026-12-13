@@ -18,10 +18,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
+import { pinVendorElement } from "../vendor-cdn.js";
+
 // Lazy loader for the fun extras' vendored libraries (public/js/vendor/,
 // byte-for-byte, licenses in REUSE.toml). Like code-highlight.js: one classic
-// same-origin <script> per library, built with createElement (CSP 'self'
-// unchanged), added only the first time an enabled effect asks, never retried
+// <script> per library from its pinned, SRI-checked jsDelivr copy
+// (vendor-cdn.js), built with createElement, added only the first time an enabled effect asks, never retried
 // after a failure (the effect just does not run).
 export const FUN_VENDOR = Object.freeze({
   confetti: Object.freeze({ src: "/js/vendor/confetti.browser.js", global: "confetti" }),
@@ -34,12 +36,11 @@ export const FUN_VENDOR = Object.freeze({
   matter: Object.freeze({ src: "/js/vendor/matter.min.js", global: "Matter" }), // i18n-ignore
   signaturePad: Object.freeze({ src: "/js/vendor/signature_pad.umd.min.js", global: "SignaturePad" }),
 });
-export const ZZFX_MODULE = "https://cdn.jsdelivr.net/npm/zzfx/ZzFX.js";
+export const ZZFX_MODULE = "/js/vendor/zzfx.js";
 
 function appendScript(doc, src) {
   return new Promise((resolve, reject) => {
-    const script = doc.createElement("script");
-    script.setAttribute("src", src);
+    const script = pinVendorElement(doc.createElement("script"), "src", src);
     script.addEventListener("load", () => resolve(), { once: true });
     script.addEventListener("error", () => reject(new Error(src)), { once: true });
     doc.head.append(script);

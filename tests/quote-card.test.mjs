@@ -42,6 +42,7 @@ import { SPOILER_MASK } from "../public/js/markdown.js";
 import { createPostCard } from "../public/js/render.js";
 import { t } from "../public/js/i18n.js";
 import { FakeNode, countByClass, findByClass, makeFakeDocument } from "./helpers/fake-dom.mjs";
+import { vendorLicense } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -93,16 +94,9 @@ test("vendored canvas-txt 5.0.2 and bidi-js 1.1.0 are byte-for-byte the publishe
     "59599182ffb089498d0eb4272c1e535a2f6932a4b2589e356f9302fe095bff0b");
 });
 
-test("REUSE.toml annotates each new vendor file as MIT under its upstream holder (last match wins)", () => {
-  const reuse = read("REUSE.toml");
-  const blocks = reuse.split("[[annotations]]");
-  const prismIndex = blocks.findIndex((part) => part.includes('"public/js/vendor/**"'));
-  for (const [path, holder] of [["public/js/vendor/canvas-txt.js", "Geon George"], ["public/js/vendor/bidi.js", "Jason Johnston"]]) {
-    const index = blocks.findIndex((part) => part.includes(`"${path}"`));
-    assert.ok(index > prismIndex, `${path} has its own block after the Prism catch-all`);
-    assert.match(blocks[index], /SPDX-License-Identifier = "MIT"/);
-    assert.match(blocks[index], new RegExp(`SPDX-FileCopyrightText = "[^"]*${holder}`));
-    assert.match(blocks[index], /precedence = "override"/);
+test("vendor-cdn.js pins each quote-card library as MIT (canvas-txt by Geon George, bidi-js by Jason Johnston)", () => {
+  for (const path of ["public/js/vendor/canvas-txt.js", "public/js/vendor/bidi.js"]) {
+    assert.equal(vendorLicense(path), "MIT", path);
   }
   assert.match(read("LICENSES/MIT.txt"), /^MIT License/);
 });

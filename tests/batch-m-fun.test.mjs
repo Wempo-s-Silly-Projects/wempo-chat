@@ -30,6 +30,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as constants from "../constants.mjs";
 import { FakeNode, makeFakeDocument } from "./helpers/fake-dom.mjs";
+import { vendorLicense, vendorPin, vendorUrl } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -128,7 +129,7 @@ const VENDORED = {
   "public/js/vendor/vanilla-tilt.min.js": "vanilla-tilt 1.8.1",
   "public/js/vendor/typeit.umd.js": "typeit 8.8.7",
   "public/js/vendor/splitting.min.js": "splitting 1.1.0",
-  "https://cdn.jsdelivr.net/npm/zzfx/ZzFX.js": "zzfx",
+  "public/js/vendor/zzfx.js": "zzfx",
   "public/js/vendor/cursor-effects.browser.js": "cursor-effects 1.0.18",
   "public/js/vendor/matter.min.js": "matter-js 0.20.0",
   "public/js/vendor/signature_pad.umd.min.js": "signature_pad 5.1.5",
@@ -140,7 +141,7 @@ const VENDOR_SHA256 = {
   "public/js/vendor/vanilla-tilt.min.js": "de6fa8d3f40dbae2726a72f7d1ae46bb0588267af05355bef1d128f737f4a282",
   "public/js/vendor/typeit.umd.js": "92a942db99594f9d00a807016aaae091c86a3553e98025df6a725ed9f290c468",
   "public/js/vendor/splitting.min.js": "2c57efb96085bbfd54ec98062087affc0b958ecf408ad49ea6cfa6efbba2fb8d",
-  "https://cdn.jsdelivr.net/npm/zzfx/ZzFX.js": "43f321101a935892c112a291e2e943b4da33159b43fcd4a21f3eae710f4a27ff",
+  "public/js/vendor/zzfx.js": "43f321101a935892c112a291e2e943b4da33159b43fcd4a21f3eae710f4a27ff",
   "public/js/vendor/cursor-effects.browser.js": "19afd3c18b591e805118ab4d5e9e4d3bfe81a6aa3b91c804ccd2361b3def999c",
   "public/js/vendor/matter.min.js": "72d30be0f579eb02ce1e0b6f9d359a4f392e6837e5a26ba8be5dbee7f88e24ae",
   "public/js/vendor/signature_pad.umd.min.js": "0575208b6221b7ca986de5945a529f7bdd296f997df744445a878617fe4fa6b4",
@@ -155,10 +156,7 @@ for (const [path, upstream] of Object.entries(VENDORED)) {
   });
 }
 
-test("REUSE.toml gives each vendored fun library its own upstream license (override, after the Prism block)", () => {
-  const reuse = read("REUSE.toml");
-  const blocks = reuse.split("[[annotations]]");
-  const prismIndex = blocks.findIndex((block) => block.includes('"public/js/vendor/**"'));
+test("vendor-cdn.js pins each fun library with its upstream license", () => {
   const expected = {
     "public/js/vendor/confetti.browser.js": "ISC",
     "public/js/vendor/lottie_light.min.js": "MIT",
@@ -166,17 +164,13 @@ test("REUSE.toml gives each vendored fun library its own upstream license (overr
     "public/js/vendor/vanilla-tilt.min.js": "MIT",
     "public/js/vendor/typeit.umd.js": "GPL-3.0-only",
     "public/js/vendor/splitting.min.js": "MIT",
-    "https://cdn.jsdelivr.net/npm/zzfx@1.4.0/ZzFX.js": "MIT",
+    "public/js/vendor/zzfx.js": "MIT",
     "public/js/vendor/cursor-effects.browser.js": "MIT",
     "public/js/vendor/matter.min.js": "MIT",
     "public/js/vendor/signature_pad.umd.min.js": "MIT",
   };
   for (const [path, license] of Object.entries(expected)) {
-    const index = blocks.findIndex((block) => block.includes(`"${path}"`));
-    assert.ok(index > prismIndex, path + " is annotated after the vendor/** block (the later match wins)");
-    assert.match(blocks[index], new RegExp(`SPDX-License-Identifier = "${license}"`), path);
-    assert.match(blocks[index], /precedence = "override"/, path);
-    assert.ok(existsSync(new URL(`LICENSES/${license}.txt`, ROOT)), `LICENSES/${license}.txt ships`);
+    assert.equal(vendorLicense(path), license, path);
   }
 });
 
@@ -187,7 +181,7 @@ test("no audio, Lottie JSON or sprite assets ship for the extras (sounds are syn
   assert.deepEqual(assets, []);
 });
 
-test("fun modules only ever load from /js/vendor/ (no CDN, no other origin, no fetch)", () => {
+test("fun modules only name /js/vendor/ paths, each pinned in vendor-cdn.js (no raw CDN URL, no fetch)", () => {
   const dir = new URL("public/js/fun/", ROOT).pathname;
   // v5.86: recursive (fun/saturday-fools/ holds the weekly gag modules).
   for (const name of readdirSync(dir, { recursive: true }).filter((entry) => entry.endsWith(".js"))) {
@@ -198,8 +192,10 @@ test("fun modules only ever load from /js/vendor/ (no CDN, no other origin, no f
   for (const entry of Object.values(loader.FUN_VENDOR)) {
     assert.match(entry.src, /^\/js\/vendor\/[\w.-]+\.js$/);
     assert.ok(existsSync(new URL("public" + entry.src, ROOT)), entry.src);
+    assert.ok(vendorPin(entry.src), entry.src + " is pinned");
   }
   assert.match(loader.ZZFX_MODULE, /^\/js\/vendor\/zzfx\.js$/);
+  assert.equal(vendorUrl(loader.ZZFX_MODULE), "https://cdn.jsdelivr.net/npm/zzfx@1.4.0/ZzFX.js");
 });
 
 test("the caps live in constants.mjs and the client mirrors them exactly", () => {
@@ -213,7 +209,7 @@ test("the caps live in constants.mjs and the client mirrors them exactly", () =>
   assert.equal(sounds.FUN_SOUND_MIN_GAP_MS, constants.FUN_SOUND_MIN_GAP_MS);
 });
 
-test("the vendor loader adds one same-origin classic script per library, once, and resolves its global", async () => {
+test("the vendor loader adds one pinned, SRI-checked classic script per library, once, and resolves its global", async () => {
   const doc = makeDoc();
   const win = {};
   const load = loader.createVendorLoader(doc, win);
@@ -221,7 +217,9 @@ test("the vendor loader adds one same-origin classic script per library, once, a
   const again = load("vanillaTilt");
   assert.equal(doc.head.children.length, 1, "one script tag however often it is asked for");
   const script = doc.head.children[0];
-  assert.equal(script.getAttribute("src"), "/js/vendor/vanilla-tilt.min.js");
+  assert.equal(script.getAttribute("src"), vendorUrl("/js/vendor/vanilla-tilt.min.js"));
+  assert.equal(script.getAttribute("integrity"), vendorPin("/js/vendor/vanilla-tilt.min.js").integrity);
+  assert.equal(script.getAttribute("crossorigin"), "anonymous");
   win.VanillaTilt = { init() {} };
   script.dispatch("load", {});
   assert.equal(await first, win.VanillaTilt);

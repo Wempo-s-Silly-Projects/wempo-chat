@@ -232,6 +232,11 @@ export const JSON_TREE_MIN_LINES = 20;
 export const EMBED_URL_MAX_CHARS = 2048;
 export const YOUTUBE_EMBED_ORIGIN = "https://www.youtube-nocookie.com";
 export const WAVESURFER_STYLE_HASH = "sha256-/wNXXQM7c2ofBcjrAABoSS5Ibbo1K6dLnomtT2ZNGIA=";
+// The vendor libraries' jsDelivr origin (public/js/vendor-cdn.js), limited to
+// its /npm/ path, and the hash of the inline import map in public/index.html
+// (rewritten by scripts/vendor-importmap.mjs, pinned by tests/vendor-cdn.test.mjs).
+export const VENDOR_CDN_SOURCE = "https://cdn.jsdelivr.net/npm/";
+export const VENDOR_IMPORT_MAP_HASH = "sha256-wsWlxK9g5h1jzFT8plDx+RSbY9AJdlTDOMbpxBLSwuI=";
 
 export const STATIC_HTML_PAGES = Object.freeze(["/offline.html", "/maintenance.html"]);
 

@@ -42,8 +42,8 @@ export function pickPassphrase(words, count, getRandomValues) {
 
 let wordlist = null;
 function loadWordlist() {
-  // A same-origin static asset through the one api() wrapper; it carries no
-  // member data (the passphrase is picked locally afterwards).
+  // The pinned jsDelivr copy (api() swaps in its URL and SRI hash); the
+  // request carries no member data (the passphrase is picked locally).
   wordlist ??= api("/js/vendor/eff-wordlist/wordlist.json");
   wordlist.catch(() => { wordlist = null; });
   return wordlist;

@@ -21,8 +21,9 @@ How the design meets these requirements is argued in the
   backup codes, and sign out your other devices.
 - Sign-in, sign-up and other abuse-prone routes are rate-limited. A CAPTCHA chosen by `CAPTCHA` (`anubis`, the code default; `altcha`; or
   `off`) guards sign-up, sign-in, posts and replies. Production runs
-  `altcha`: a self-hosted proof-of-work check with no third-party script or
-  frame. Anubis (free software, MIT) is being rolled out as a whole-site
+  `altcha`: a proof-of-work check the forum verifies itself, with no
+  third-party frame or service (its solver library, like the other browser
+  libraries, loads pinned and SRI-checked from jsDelivr). Anubis (free software, MIT) is being rolled out as a whole-site
   gate, falling back to ALTCHA when it cannot be reached. Cloudflare
   Turnstile was retired in v5.80.0.
 
@@ -53,7 +54,10 @@ How the design meets these requirements is argued in the
 
 - You can export your data and delete your account.
 - The forum collects only what it needs. Nothing that sends your data to a
-  third party is turned on by default.
+  third party is turned on by default, with one exception: browsers download
+  the forum's pinned, SRI-checked JavaScript libraries from jsDelivr, which
+  sees the visitor's IP address and browser, but no cookies, no page address
+  and no forum data (see [vendor-libraries.md](vendor-libraries.md)).
 
 **The project**
 

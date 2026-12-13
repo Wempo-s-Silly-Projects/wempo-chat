@@ -112,7 +112,10 @@ test("package scripts expose the local-dev flow", () => {
   assert.equal(scripts["setup:local"], "node scripts/setup-local.mjs");
   assert.equal(scripts["db:migrate:local"], "node scripts/migrate-local.mjs");
   assert.equal(scripts.check, "pnpm run lint && pnpm test");
-  assert.equal(scripts["test:watch"], "node --test --watch");
+  assert.equal(scripts.test, "node scripts/vendor-fetch.mjs && node --test");
+  assert.equal(scripts["test:watch"], "node scripts/vendor-fetch.mjs && node --test --watch");
+  assert.equal(scripts["vendor:fetch"], "node scripts/vendor-fetch.mjs");
+  assert.equal(scripts["vendor:importmap"], "node scripts/vendor-importmap.mjs");
   assert.equal(scripts["i18n:add"], "node scripts/i18n-key.mjs add");
   assert.equal(scripts["i18n:remove"], "node scripts/i18n-key.mjs remove");
 });

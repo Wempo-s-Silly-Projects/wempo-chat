@@ -18,7 +18,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
-// Lazy same-origin loading for the vendored browser libraries (Batch C).
+import { pinVendorElement } from "./vendor-cdn.js";
+
+// Lazy loading for the vendored browser libraries (Batch C), each from its
+// pinned, SRI-checked jsDelivr copy (vendor-cdn.js).
 // Each script or stylesheet is requested at most once per document, built
 // with createElement (never markup), and only when a rendered body needs it.
 // The load promise is kept, success or failure: a failure is not retried and
@@ -50,8 +53,7 @@ function appendToHead(document, element) {
 // A classic script; resolves with readGlobal() once it has run.
 export function loadScriptOnce(document, src, readGlobal) {
   return remember(document, "script:" + src, () => {
-    const script = document.createElement("script");
-    script.setAttribute("src", src);
+    const script = pinVendorElement(document.createElement("script"), "src", src);
     return appendToHead(document, script);
   }).then(() => {
     const value = readGlobal();
@@ -60,12 +62,12 @@ export function loadScriptOnce(document, src, readGlobal) {
   });
 }
 
-// A same-origin stylesheet (style-src 'self' allows it).
+// A stylesheet, pinned and SRI-checked like the scripts.
 export function loadStylesheetOnce(document, href) {
   return remember(document, "style:" + href, () => {
     const link = document.createElement("link");
     link.setAttribute("rel", "stylesheet");
-    link.setAttribute("href", href);
+    pinVendorElement(link, "href", href);
     return appendToHead(document, link);
   });
 }

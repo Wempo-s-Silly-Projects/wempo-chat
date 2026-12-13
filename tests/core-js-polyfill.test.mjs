@@ -30,7 +30,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import vm from "node:vm";
 import { forumDocumentSecurityHeaders, secureResponse } from "../api/core/http.mjs";
-import { BROWSER_FLOOR } from "../constants.mjs";
+import { BROWSER_FLOOR, VENDOR_CDN_SOURCE, VENDOR_IMPORT_MAP_HASH } from "../constants.mjs";
 import { CORE_JS_MODULES, CORE_JS_VERSION } from "../scripts/build-core-js.mjs";
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
@@ -77,13 +77,13 @@ test("index.html loads no third-party script and never mentions cdnjs", () => {
   assert.deepEqual(offSite, [], "every script src is same-origin");
 });
 
-test("document CSP: script-src is exactly 'self' and names no CDN", () => {
+test("document CSP: script-src is 'self', the import map hash and the pinned jsDelivr path; no polyfill CDN", () => {
+  const expected = ["'self'", "'" + VENDOR_IMPORT_MAP_HASH + "'", VENDOR_CDN_SOURCE];
   const csp = forumDocumentSecurityHeaders(new Headers()).get("Content-Security-Policy");
-  assert.deepEqual(scriptSrc(csp), ["'self'"]);
-  assert.match(csp, /(?:^|; )script-src 'self';/);
+  assert.deepEqual(scriptSrc(csp), expected);
   assert.doesNotMatch(csp, /cdnjs|polyfill/);
   const shell = secureResponse(new Response("x")).headers.get("Content-Security-Policy");
-  assert.deepEqual(scriptSrc(shell), ["'self'"]);
+  assert.deepEqual(scriptSrc(shell), expected);
   assert.doesNotMatch(shell, /cdnjs|polyfill/);
 });
 

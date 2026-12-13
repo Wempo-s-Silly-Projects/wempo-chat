@@ -18,6 +18,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
+import { pinVendorElement } from "./vendor-cdn.js";
+
 // Batch I items 5 + 6: the profile header decoration the member picks
 // (PUT /api/me/profile-header; "" = plain).
 //   - "tint": node-vibrant (MIT, vendored verbatim, loaded lazily only when a
@@ -73,8 +75,7 @@ let vibrantLoading = null;
 
 function loadVibrant(document) {
   vibrantLoading ??= new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.setAttribute("src", VIBRANT_SRC);
+    const script = pinVendorElement(document.createElement("script"), "src", VIBRANT_SRC);
     script.addEventListener("load", () => resolve(document.defaultView?.Vibrant), { once: true });
     script.addEventListener("error", () => reject(new Error(VIBRANT_SRC)), { once: true });
     document.head.append(script);

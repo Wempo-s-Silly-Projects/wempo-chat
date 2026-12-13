@@ -27,10 +27,11 @@
 // A failing colour shows a warning (never a block: the member decides) with
 // a one-click suggestion — the same hue darkened or lightened just enough to
 // pass the failing theme. Coloris (MIT, vendored verbatim) is the picker on
-// both fields; it loads lazily, same-origin, only on the member's own editor.
+// both fields; it loads lazily (pinned jsDelivr copy), only on the member's own editor.
 import { colord, extend } from "./vendor/colord.mjs";
 import a11yPlugin from "./vendor/colord-a11y.mjs";
 import { t } from "./i18n.js";
+import { pinVendorElement } from "./vendor-cdn.js";
 
 extend([a11yPlugin]);
 
@@ -144,13 +145,13 @@ export function attachContrastWarning(input, kind) {
 
 let colorisLoading = null;
 
-// Coloris loads once per page: its stylesheet as a same-origin <link>
-// (style-src 'self'), its module by dynamic import (script-src 'self').
+// Coloris loads once per page: its stylesheet as a pinned, SRI-checked <link>,
+// its module by dynamic import through the vendor import map.
 function loadColoris(document) {
   colorisLoading ??= (async () => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = COLORIS_STYLESHEET;
+    pinVendorElement(link, "href", COLORIS_STYLESHEET);
     document.head.append(link);
     const module = await import(COLORIS_SCRIPT);
     return module.default;

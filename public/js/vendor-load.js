@@ -18,16 +18,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
+import { pinVendorElement } from "./vendor-cdn.js";
+
 // Batch J: lazy loading for the vendored classic (UMD) scripts under
-// /js/vendor/. Each script is added once per page, same-origin, built with
-// createElement (so the CSP stays 'self'); the promise is kept, success or
-// failure, so a missing file is fetched once and never retried.
+// /js/vendor/. Each script is added once per page from its pinned,
+// SRI-checked jsDelivr copy (vendor-cdn.js), built with createElement; the
+// promise is kept, success or failure, so a missing file is fetched once and
+// never retried.
 const loads = new Map();
 
 function appendScript(document, src) {
   return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.setAttribute("src", src);
+    const script = pinVendorElement(document.createElement("script"), "src", src);
     script.addEventListener("load", () => resolve(), { once: true });
     script.addEventListener("error", () => reject(new Error(src)), { once: true });
     document.head.append(script);

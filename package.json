@@ -13,12 +13,14 @@
     "deploy": "wrangler deploy --keep-vars --var COMMIT_SHA:$(git rev-parse --short HEAD)",
     "db:migrate:local": "node scripts/migrate-local.mjs",
     "db:migrate:remote": "wrangler d1 migrations apply ${D1_DATABASE:-wempo-forum-data} --remote",
-    "test": "node --test",
-    "test:watch": "node --test --watch",
+    "test": "node scripts/vendor-fetch.mjs && node --test",
+    "test:watch": "node scripts/vendor-fetch.mjs && node --test --watch",
     "lint": "eslint .",
     "check": "pnpm run lint && pnpm test",
     "i18n:add": "node scripts/i18n-key.mjs add",
-    "i18n:remove": "node scripts/i18n-key.mjs remove"
+    "i18n:remove": "node scripts/i18n-key.mjs remove",
+    "vendor:fetch": "node scripts/vendor-fetch.mjs",
+    "vendor:importmap": "node scripts/vendor-importmap.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

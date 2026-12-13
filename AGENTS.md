@@ -64,6 +64,10 @@ verbatim into any brief you hand to another agent.
 - Vendored-verbatim files (`public/js/vendor/**`, when present) are exempt from
   the template: they keep their own VENDORED VERBATIM banner, and swapping in
   the template would break that banner contract.
+- Browser libraries load from jsDelivr at pinned versions with SRI hashes
+  (owner decision 2026-12-13): add or bump one only through a row in
+  `public/js/vendor-cdn.js`, then `pnpm vendor:importmap`. Never a bare CDN
+  URL, a version range or `latest` (see `docs/vendor-libraries.md`).
 
 ### Never-touch files
 

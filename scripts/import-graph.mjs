@@ -31,6 +31,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { vendorImportMap } from "../public/js/vendor-cdn.js";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const PUBLIC_DIR = join(ROOT, "public");
@@ -65,8 +66,13 @@ export function moduleEntries(html = readFileSync(join(PUBLIC_DIR, "index.html")
   return [...html.matchAll(/<script\s+type="module"\s+src="([^"]+)"/g)].map((match) => match[1]);
 }
 
+// A hint for a pinned vendor module names its jsDelivr URL; the graph walks
+// the same file through its /js/vendor/ path (the import map's key).
+const VENDOR_PATH_BY_URL = new Map(Object.entries(vendorImportMap().imports).map(([path, url]) => [url, path]));
+
 export function modulePreloads(html = readFileSync(join(PUBLIC_DIR, "index.html"), "utf8")) {
-  return [...html.matchAll(/<link\s+rel="modulepreload"\s+href="([^"]+)"/g)].map((match) => match[1]);
+  return [...html.matchAll(/<link\s+rel="modulepreload"\s+href="([^"]+)"/g)]
+    .map((match) => VENDOR_PATH_BY_URL.get(match[1]) ?? match[1]);
 }
 
 // Breadth-first walk; depth = the shortest import chain from an entry, which
