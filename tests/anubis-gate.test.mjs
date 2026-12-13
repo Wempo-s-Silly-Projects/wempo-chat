@@ -18,7 +18,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
-// Owner order (Nov 22): HUMAN_CHECK picks the human/bot gate. Pins the one
+// Owner order (Nov 22): CAPTCHA picks the human/bot gate. Pins the one
 // mode resolver (default anubis), each mode's behaviour (anubis: per-form
 // ALTCHA skipped, HTML navigations through the anubisGate seam; altcha:
 // Batch F unchanged; off: nothing), and the gate's exempt-path table.
@@ -28,8 +28,8 @@ import assert from "node:assert/strict";
 import worker from "../worker.mjs";
 import { makeEnv } from "./helpers/d1.mjs";
 import { call, makeRequest } from "./helpers/seed.mjs";
-import { DEFAULT_HUMAN_CHECK_MODE, HUMAN_CHECK_MODES, STATIC_HTML_PAGES } from "../constants.mjs";
-import { humanCheckMode, requireHumanCheck } from "../api/core/human-check.mjs";
+import { DEFAULT_CAPTCHA_MODE, CAPTCHA_MODES, STATIC_HTML_PAGES } from "../constants.mjs";
+import { captchaMode, requireCAPTCHA } from "../api/core/captcha.mjs";
 import { anubisGate, anubisGateApplies, isAnubisExemptPath } from "../api/core/anubis-gate.mjs";
 
 const KEY = "altcha-test-hmac-key-0123456789abcdef";
@@ -41,32 +41,32 @@ const shell = async (env) =>
   (await worker.fetch(makeRequest("/", { headers: { Accept: "text/html" } }), env, {})).text();
 
 test("modes live in constants.mjs; the default is anubis", () => {
-  assert.deepEqual({ ...HUMAN_CHECK_MODES }, { ANUBIS: "anubis", ALTCHA: "altcha", OFF: "off" });
-  assert.ok(Object.isFrozen(HUMAN_CHECK_MODES));
-  assert.equal(DEFAULT_HUMAN_CHECK_MODE, "anubis");
+  assert.deepEqual({ ...CAPTCHA_MODES }, { ANUBIS: "anubis", ALTCHA: "altcha", OFF: "off" });
+  assert.ok(Object.isFrozen(CAPTCHA_MODES));
+  assert.equal(DEFAULT_CAPTCHA_MODE, "anubis");
 });
 
-test("humanCheckMode: unset, empty or unknown is anubis; values are trimmed and case-folded", () => {
-  assert.equal(humanCheckMode({}), "anubis");
-  assert.equal(humanCheckMode(undefined), "anubis");
-  assert.equal(humanCheckMode({ HUMAN_CHECK: "" }), "anubis");
-  assert.equal(humanCheckMode({ HUMAN_CHECK: "turnstile" }), "anubis");
-  assert.equal(humanCheckMode({ HUMAN_CHECK: 7 }), "anubis");
-  assert.equal(humanCheckMode({ HUMAN_CHECK: "anubis" }), "anubis");
-  assert.equal(humanCheckMode({ HUMAN_CHECK: " ALTCHA " }), "altcha");
-  assert.equal(humanCheckMode({ HUMAN_CHECK: "Off" }), "off");
+test("captchaMode: unset, empty or unknown is anubis; values are trimmed and case-folded", () => {
+  assert.equal(captchaMode({}), "anubis");
+  assert.equal(captchaMode(undefined), "anubis");
+  assert.equal(captchaMode({ CAPTCHA: "" }), "anubis");
+  assert.equal(captchaMode({ CAPTCHA: "turnstile" }), "anubis");
+  assert.equal(captchaMode({ CAPTCHA: 7 }), "anubis");
+  assert.equal(captchaMode({ CAPTCHA: "anubis" }), "anubis");
+  assert.equal(captchaMode({ CAPTCHA: " ALTCHA " }), "altcha");
+  assert.equal(captchaMode({ CAPTCHA: "Off" }), "off");
 });
 
 test("anubis mode with no Anubis configured: the ALTCHA check stands in (security review: writes stay guarded)", async () => {
-  for (const extra of [{}, { HUMAN_CHECK: "anubis" }]) {
+  for (const extra of [{}, { CAPTCHA: "anubis" }]) {
     const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, ...extra });
-    await assert.rejects(requireHumanCheck(post(), env, {}), (error) => error.status === 403);
+    await assert.rejects(requireCAPTCHA(post(), env, {}), (error) => error.status === 403);
     assert.equal((await call(env, "/api/altcha/challenge")).status, 200);
-    assert.match(await shell(env), /<meta name="human-check" content="altcha">/);
+    assert.match(await shell(env), /<meta name="captcha" content="altcha">/);
   }
   const keyless = makeEnv({});
-  await requireHumanCheck(post(), keyless, {});
-  assert.doesNotMatch(await shell(keyless), /name="human-check"/);
+  await requireCAPTCHA(post(), keyless, {});
+  assert.doesNotMatch(await shell(keyless), /name="captcha"/);
 });
 
 test("anubis mode: HTML navigations still reach the shell while no Anubis is configured", async () => {
@@ -77,16 +77,16 @@ test("anubis mode: HTML navigations still reach the shell while no Anubis is con
 });
 
 test("altcha mode: today's Batch F behaviour, unchanged", async () => {
-  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, HUMAN_CHECK: "altcha" });
-  await assert.rejects(requireHumanCheck(post(), env, {}),
-    (error) => error.status === 403 && /Human verification is required/.test(error.message));
+  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, CAPTCHA: "altcha" });
+  await assert.rejects(requireCAPTCHA(post(), env, {}),
+    (error) => error.status === 403 && /CAPTCHA is required/.test(error.message));
   assert.equal((await call(env, "/api/altcha/challenge")).status, 200);
-  assert.match(await shell(env), /<meta name="human-check" content="altcha">/);
-  const legacy = makeEnv({ TURNSTILE_SECRET: "legacy-owner-secret", HUMAN_CHECK: "altcha" });
-  await assert.rejects(requireHumanCheck(post(), legacy, {}), (error) => error.status === 403);
-  const keyless = makeEnv({ HUMAN_CHECK: "altcha" });
-  await requireHumanCheck(post(), keyless, {});
-  assert.doesNotMatch(await shell(keyless), /name="human-check"/);
+  assert.match(await shell(env), /<meta name="captcha" content="altcha">/);
+  const legacy = makeEnv({ TURNSTILE_SECRET: "legacy-owner-secret", CAPTCHA: "altcha" });
+  await assert.rejects(requireCAPTCHA(post(), legacy, {}), (error) => error.status === 403);
+  const keyless = makeEnv({ CAPTCHA: "altcha" });
+  await requireCAPTCHA(post(), keyless, {});
+  assert.doesNotMatch(await shell(keyless), /name="captcha"/);
 });
 
 test("off mode: no per-form proof, no challenge endpoint, no gate", async () => {
@@ -94,14 +94,14 @@ test("off mode: no per-form proof, no challenge endpoint, no gate", async () => 
   const original = globalThis.fetch;
   globalThis.fetch = async () => { gateCalls += 1; return new Response("", { status: 200 }); };
   const env = makeEnv({
-    ALTCHA_HMAC_KEY: KEY, HUMAN_CHECK: "off", ANUBIS_URL: "https://anubis.test", ANUBIS_PUBLIC_KEY_HEX: "ab".repeat(32),
+    ALTCHA_HMAC_KEY: KEY, CAPTCHA: "off", ANUBIS_URL: "https://anubis.test", ANUBIS_PUBLIC_KEY_HEX: "ab".repeat(32),
     ANUBIS_ACCESS_CLIENT_ID: "id", ANUBIS_ACCESS_CLIENT_SECRET: "secret",
   });
   try {
-  await requireHumanCheck(post(), env, {});
+  await requireCAPTCHA(post(), env, {});
   assert.equal((await call(env, "/api/altcha/challenge")).status, 404);
   const html = await shell(env);
-  assert.doesNotMatch(html, /name="human-check"/);
+  assert.doesNotMatch(html, /name="captcha"/);
   assert.match(html, /shell/);
   assert.equal(gateCalls, 0);
   } finally {
@@ -164,31 +164,31 @@ test("anubisGate: Anubis not configured passes through without a network call", 
   }
 });
 
-// The guard: production may say HUMAN_CHECK = "anubis" only when the top
+// The guard: production may say CAPTCHA = "anubis" only when the top
 // [vars] table also carries a valid ANUBIS_URL (https origin) and a 64-hex
 // ANUBIS_PUBLIC_KEY_HEX. Returns the violation text, or "" when fine.
 function productionPinViolation(toml) {
   const topVars = (toml.split(/^\[vars\]$/m)[1] ?? "").split(/^\[/m)[0];
   const value = (name) => (topVars.match(new RegExp(`^${name}\\s*=\\s*"([^"]*)"`, "m")) ?? [])[1];
-  const mode = value("HUMAN_CHECK");
+  const mode = value("CAPTCHA");
   if (mode === "altcha" || mode === "off") return "";
   const url = value("ANUBIS_URL") ?? "";
   const key = value("ANUBIS_PUBLIC_KEY_HEX") ?? "";
   if (mode === "anubis" && /^https:\/\/[a-z0-9.-]+\/?$/i.test(url) && /^[0-9a-f]{64}$/i.test(key)) return "";
-  return `HUMAN_CHECK=${mode ?? "(unset)"} needs ANUBIS_URL + ANUBIS_PUBLIC_KEY_HEX in [vars], else pin "altcha"`;
+  return `CAPTCHA=${mode ?? "(unset)"} needs ANUBIS_URL + ANUBIS_PUBLIC_KEY_HEX in [vars], else pin "altcha"`;
 }
 
 test("production pin guard is red-capable (fixtures)", () => {
   const vars = (body) => `name = "x"\n[vars]\n${body}\n[assets]\ndirectory = "./public"\n`;
   const okKey = `ANUBIS_PUBLIC_KEY_HEX = "${"ab".repeat(32)}"`;
-  assert.equal(productionPinViolation(vars('HUMAN_CHECK = "altcha"')), "");
-  assert.equal(productionPinViolation(vars(`HUMAN_CHECK = "anubis"\nANUBIS_URL = "https://a.example"\n${okKey}`)), "");
-  assert.notEqual(productionPinViolation(vars('HUMAN_CHECK = "anubis"')), "");
-  assert.notEqual(productionPinViolation(vars(`HUMAN_CHECK = "anubis"\n${okKey}`)), "");
-  assert.notEqual(productionPinViolation(vars(`HUMAN_CHECK = "anubis"\nANUBIS_URL = "http://a.example"\n${okKey}`)), "");
-  assert.notEqual(productionPinViolation(vars('HUMAN_CHECK = "anubis"\nANUBIS_URL = "https://a.example"\nANUBIS_PUBLIC_KEY_HEX = "abc"')), "");
+  assert.equal(productionPinViolation(vars('CAPTCHA = "altcha"')), "");
+  assert.equal(productionPinViolation(vars(`CAPTCHA = "anubis"\nANUBIS_URL = "https://a.example"\n${okKey}`)), "");
+  assert.notEqual(productionPinViolation(vars('CAPTCHA = "anubis"')), "");
+  assert.notEqual(productionPinViolation(vars(`CAPTCHA = "anubis"\n${okKey}`)), "");
+  assert.notEqual(productionPinViolation(vars(`CAPTCHA = "anubis"\nANUBIS_URL = "http://a.example"\n${okKey}`)), "");
+  assert.notEqual(productionPinViolation(vars('CAPTCHA = "anubis"\nANUBIS_URL = "https://a.example"\nANUBIS_PUBLIC_KEY_HEX = "abc"')), "");
   assert.notEqual(productionPinViolation(vars("")), "", "unset mode defaults to anubis");
-  assert.notEqual(productionPinViolation(`[vars]\nHUMAN_CHECK = "altcha"\n[env.preview.vars]\n`.replace("altcha", "anubis")), "");
+  assert.notEqual(productionPinViolation(`[vars]\nCAPTCHA = "altcha"\n[env.preview.vars]\n`.replace("altcha", "anubis")), "");
 });
 
 test("production wrangler.toml: anubis only with ANUBIS_URL + ANUBIS_PUBLIC_KEY_HEX in [vars]", () => {

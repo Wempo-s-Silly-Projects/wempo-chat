@@ -18,7 +18,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
-// HUMAN_CHECK=anubis with a real Anubis (v1.28.2, subrequest/forward-auth
+// CAPTCHA=anubis with a real Anubis (v1.28.2, subrequest/forward-auth
 // mode) behind ANUBIS_URL. Every Anubis call goes through a stubbed fetch;
 // test JWTs are signed with a throwaway Ed25519 key generated here (never the
 // production key). Pins: the check request (true client IP only), the gate's
@@ -30,9 +30,9 @@ import worker from "../worker.mjs";
 import { makeEnv } from "./helpers/d1.mjs";
 import { call, makeRequest } from "./helpers/seed.mjs";
 import { ANUBIS_CHECK_TIMEOUT_MS } from "../constants.mjs";
-import { requireHumanCheck } from "../api/core/human-check.mjs";
+import { requireCAPTCHA } from "../api/core/captcha.mjs";
 import { anubisConfig, hasAnubisPass, verifyAnubisToken } from "../api/core/anubis-pass.mjs";
-import { humanCheckEnabled, solveHumanChallenge } from "../public/js/human-check.js";
+import { captchaEnabled, solveCAPTCHAChallenge } from "../public/js/captcha.js";
 
 const KEY = "altcha-test-hmac-key-0123456789abcdef";
 const ANUBIS_URL = "https://anubis.test";
@@ -75,7 +75,7 @@ const validToken = async (overrides) => signToken(await passClaims(overrides));
 const ACCESS_ID = "test-client-id.access";
 const ACCESS_SECRET = "test-access-secret-0123456789";
 const ANUBIS_ENV = {
-  HUMAN_CHECK: "anubis", ANUBIS_URL, ANUBIS_PUBLIC_KEY_HEX: PUBLIC_HEX, SITE_ORIGIN: "https://wempos-forum.com",
+  CAPTCHA: "anubis", ANUBIS_URL, ANUBIS_PUBLIC_KEY_HEX: PUBLIC_HEX, SITE_ORIGIN: "https://wempos-forum.com",
   ANUBIS_ACCESS_CLIENT_ID: ACCESS_ID, ANUBIS_ACCESS_CLIENT_SECRET: ACCESS_SECRET,
 };
 const ANUBIS_DENY_PAGE = '<html><link rel="stylesheet" href="/.within.website/x/xess/xess.min.css">Access Denied: rule abc</html>';
@@ -101,12 +101,12 @@ const page = (path, headers = {}) => makeRequest(path, { headers: { Accept: "tex
 const write = (cookie, ip = CLIENT_IP) => new Request("https://wempos-forum.com/api/posts", {
   method: "POST", headers: { ...(cookie ? { Cookie: cookie } : {}), ...(ip ? { "CF-Connecting-IP": ip } : {}) },
 });
-const required = (error) => error.status === 403 && /Human verification/.test(error.message);
+const required = (error) => error.status === 403 && /CAPTCHA/.test(error.message);
 
 async function solvedPayload(env) {
   const res = await call(env, "/api/altcha/challenge");
   assert.equal(res.status, 200, "the ALTCHA fallback challenge is served in anubis mode");
-  return solveHumanChallenge(await res.json());
+  return solveCAPTCHAChallenge(await res.json());
 }
 
 test("anubisConfig: both vars valid, https origin only, 64-hex key", () => {
@@ -136,8 +136,8 @@ test("anubisConfig: both Access secrets are required unless ANUBIS_ACCESS=none o
 test("missing Access secrets: unconfigured, no Anubis call, ALTCHA stands in", async () => {
   await withFetch(() => { throw new Error("Anubis must not be called"); }, async (calls) => {
     const env = anubisEnv({ ANUBIS_ACCESS_CLIENT_SECRET: undefined });
-    assert.match(await (await worker.fetch(page("/"), env, {})).text(), /<meta name="human-check" content="altcha">/);
-    await assert.rejects(requireHumanCheck(write(`${COOKIE_NAME}=${await validToken()}`), env, {}), required);
+    assert.match(await (await worker.fetch(page("/"), env, {})).text(), /<meta name="captcha" content="altcha">/);
+    await assert.rejects(requireCAPTCHA(write(`${COOKIE_NAME}=${await validToken()}`), env, {}), required);
     assert.equal(calls.length, 0);
   });
 });
@@ -172,7 +172,7 @@ test("Access answering instead of Anubis: the gate fails open to ALTCHA, the pro
     await withFetch(handler, async () => {
       const res = await worker.fetch(page("/"), anubisEnv(), {});
       assert.equal(res.status, 200);
-      assert.match(await res.text(), /<meta name="human-check" content="altcha">/);
+      assert.match(await res.text(), /<meta name="captcha" content="altcha">/);
       const proxied = await worker.fetch(makeRequest("/.within.website/?redir=%2F"), anubisEnv(), {});
       assert.equal(proxied.status, 503);
       assert.equal(proxied.headers.get("Location"), null);
@@ -265,7 +265,7 @@ test("gate 30x to a foreign or non-Anubis Location is refused: fail open to ALTC
     await withFetch(() => new Response(null, { status: 307, headers: { Location: location } }), async () => {
       const res = await worker.fetch(page("/"), anubisEnv(), {});
       assert.equal(res.status, 200, location);
-      assert.match(await res.text(), /<meta name="human-check" content="altcha">/, location);
+      assert.match(await res.text(), /<meta name="captcha" content="altcha">/, location);
     });
   }
 });
@@ -280,7 +280,7 @@ test("gate network error, 5xx or unexpected status: the page with the ALTCHA met
     await withFetch(handler, async () => {
       const res = await worker.fetch(page("/"), anubisEnv(), {});
       assert.equal(res.status, 200);
-      assert.match(await res.text(), /<meta name="human-check" content="altcha">/);
+      assert.match(await res.text(), /<meta name="captcha" content="altcha">/);
     });
   }
 });
@@ -296,7 +296,7 @@ test("gate timeout: aborted after ANUBIS_CHECK_TIMEOUT_MS, the page is served wi
     const res = await worker.fetch(page("/"), anubisEnv(), {}).finally(() => clearTimeout(keepAlive));
     assert.ok(Date.now() - started < ANUBIS_CHECK_TIMEOUT_MS + 1000);
     assert.equal(res.status, 200);
-    assert.match(await res.text(), /<meta name="human-check" content="altcha">/);
+    assert.match(await res.text(), /<meta name="captcha" content="altcha">/);
   });
 });
 
@@ -396,8 +396,8 @@ test("unconfigured anubis mode: no Anubis call, no proxy, ALTCHA stands in", asy
     for (const extra of [{ ANUBIS_URL: undefined }, { ANUBIS_PUBLIC_KEY_HEX: undefined }, { ANUBIS_URL: "http://anubis.test" }]) {
       const env = anubisEnv(extra);
       const res = await worker.fetch(page("/"), env, {});
-      assert.match(await res.text(), /<meta name="human-check" content="altcha">/);
-      await assert.rejects(requireHumanCheck(write(), env, {}), required);
+      assert.match(await res.text(), /<meta name="captcha" content="altcha">/);
+      await assert.rejects(requireCAPTCHA(write(), env, {}), required);
       const proxied = await worker.fetch(makeRequest("/.within.website/?redir=%2F"), env, {});
       assert.notEqual(proxied.status, 503);
     }
@@ -465,7 +465,7 @@ test("hasAnubisPass: reads the auth cookie (any prefix, optional suffix) and bin
 
 test("writes in anubis mode: valid pass cookie ok; deny, expired, wrong key, tampered refused", async () => {
   const env = anubisEnv();
-  await requireHumanCheck(write(`${COOKIE_NAME}=${await validToken()}`), env, {});
+  await requireCAPTCHA(write(`${COOKIE_NAME}=${await validToken()}`), env, {});
   const otherSigned = await signToken(await passClaims(), { privateKey: otherPair.privateKey });
   const good = await validToken();
   const cut = good.lastIndexOf(".") + 10;
@@ -477,41 +477,41 @@ test("writes in anubis mode: valid pass cookie ok; deny, expired, wrong key, tam
     `${COOKIE_NAME}=${otherSigned}`,
     `${COOKIE_NAME}=${tampered}`,
   ]) {
-    await assert.rejects(requireHumanCheck(write(cookie), env, {}), required, cookie.slice(0, 60));
+    await assert.rejects(requireCAPTCHA(write(cookie), env, {}), required, cookie.slice(0, 60));
   }
 });
 
 test("writes in anubis mode: no cookie + valid ALTCHA ok; nothing at all is 403 required", async () => {
   const env = anubisEnv();
-  await requireHumanCheck(write(), env, { altcha: await solvedPayload(env) });
-  await assert.rejects(requireHumanCheck(write(), env, {}),
-    (error) => error.status === 403 && /Human verification is required/.test(error.message));
+  await requireCAPTCHA(write(), env, { altcha: await solvedPayload(env) });
+  await assert.rejects(requireCAPTCHA(write(), env, {}),
+    (error) => error.status === 403 && /CAPTCHA is required/.test(error.message));
   const noAltchaKey = makeEnv({ ...ANUBIS_ENV });
-  await assert.rejects(requireHumanCheck(write(), noAltchaKey, {}), required, "configured Anubis, no ALTCHA key: still refused");
-  await requireHumanCheck(write(`${COOKIE_NAME}=${await validToken()}`), noAltchaKey, {});
+  await assert.rejects(requireCAPTCHA(write(), noAltchaKey, {}), required, "configured Anubis, no ALTCHA key: still refused");
+  await requireCAPTCHA(write(`${COOKIE_NAME}=${await validToken()}`), noAltchaKey, {});
 });
 
 test("shell meta per request: anubis with a valid pass cookie, altcha otherwise", async () => {
   await withFetch(() => new Response("", { status: 200 }), async () => {
     const env = anubisEnv();
     const passed = await (await worker.fetch(page("/", { Cookie: `${COOKIE_NAME}=${await validToken()}` }), env, {})).text();
-    assert.match(passed, /<meta name="human-check" content="anubis">/);
+    assert.match(passed, /<meta name="captcha" content="anubis">/);
     const fresh = await (await worker.fetch(page("/"), env, {})).text();
-    assert.match(fresh, /<meta name="human-check" content="altcha">/);
+    assert.match(fresh, /<meta name="captcha" content="altcha">/);
     const denied = await (await worker.fetch(page("/", { Cookie: `${COOKIE_NAME}=${await validToken({ action: "DENY" })}` }), env, {})).text();
-    assert.match(denied, /<meta name="human-check" content="altcha">/);
+    assert.match(denied, /<meta name="captcha" content="altcha">/);
   });
 });
 
 test("altcha and off modes ignore Anubis entirely, even when it is configured", async () => {
   await withFetch(() => { throw new Error("Anubis must not be called"); }, async (calls) => {
-    const altcha = anubisEnv({ HUMAN_CHECK: "altcha" });
-    await assert.rejects(requireHumanCheck(write(`${COOKIE_NAME}=${await validToken()}`), altcha, {}), required,
+    const altcha = anubisEnv({ CAPTCHA: "altcha" });
+    await assert.rejects(requireCAPTCHA(write(`${COOKIE_NAME}=${await validToken()}`), altcha, {}), required,
       "altcha mode never accepts an Anubis cookie in place of ALTCHA");
-    assert.match(await (await worker.fetch(page("/"), altcha, {})).text(), /<meta name="human-check" content="altcha">/);
-    const off = anubisEnv({ HUMAN_CHECK: "off" });
-    await requireHumanCheck(write(), off, {});
-    assert.doesNotMatch(await (await worker.fetch(page("/"), off, {})).text(), /name="human-check"/);
+    assert.match(await (await worker.fetch(page("/"), altcha, {})).text(), /<meta name="captcha" content="altcha">/);
+    const off = anubisEnv({ CAPTCHA: "off" });
+    await requireCAPTCHA(write(), off, {});
+    assert.doesNotMatch(await (await worker.fetch(page("/"), off, {})).text(), /name="captcha"/);
     for (const env of [altcha, off]) {
       const res = await worker.fetch(makeRequest("/.within.website/?redir=%2F"), env, {});
       assert.notEqual(res.status, 503);
@@ -525,7 +525,7 @@ test("client: only content=altcha renders the widget; anubis and unknown mean no
   try {
     for (const [content, expected] of [["altcha", true], ["anubis", false], ["", false], ["other", false]]) {
       globalThis.document = { querySelector: () => ({ content }) };
-      assert.equal(humanCheckEnabled(), expected, content);
+      assert.equal(captchaEnabled(), expected, content);
     }
   } finally {
     globalThis.document = original;
