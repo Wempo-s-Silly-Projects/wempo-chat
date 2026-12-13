@@ -38,7 +38,7 @@ import { applyWordFilter } from "./filter.mjs";
 import { filterWords } from "./filterstore.mjs";
 import { mentionFanOutStatements } from "./mentions.mjs";
 import { chatMentionLabel, unreadCount } from "./notifications.mjs";
-import { activeBanSql, listViewerGroups, parseGroupCursor, readDmMessageBody, viewerGroupUnread } from "./dm-groups.mjs";
+import { listViewerGroups, parseGroupCursor, readDmMessageBody, viewerGroupUnread } from "./dm-groups.mjs";
 import { DM_THREAD_LIST_LIMIT } from "../constants.mjs";
 import { dmReactionsForPage } from "./dm-reactions.mjs";
 import { scheduleAiMentionReplies } from "./ai/mention-replies.mjs";
@@ -169,6 +169,26 @@ const DM_BLOCK_FILTER_SQL =
   "OR (bk.blocked_id = ? AND bk.blocker_id = m.user_id))";
 const DM_VISIBLE_MESSAGE_SQL = DM_BAN_FILTER_SQL + " AND " + DM_BLOCK_FILTER_SQL;
 
+// Visible unread per 1:1 thread (the visibility law on the counters, as
+// group DMs do it): the stored counter says how many of the newest messages
+// by anyone but the viewer are unread, which includes an invited assistant's
+// replies; only those the viewer may see count. Threads with a zero counter
+// are skipped. Binds the viewer id six times.
+const DM_VISIBLE_UNREAD_SQL =
+  "SELECT r.thread_id, SUM(r.visible) AS unread FROM (" +
+  "SELECT m.thread_id, (" + DM_VISIBLE_MESSAGE_SQL + ") AS visible, " +
+  "ROW_NUMBER() OVER (PARTITION BY m.thread_id ORDER BY m.id DESC) AS rn " +
+  "FROM dm_messages m WHERE m.user_id <> ? AND m.thread_id IN (SELECT id FROM dm_threads WHERE " +
+  "(user_a = ? AND unread_a > 0) OR (user_b = ? AND unread_b > 0))) r " +
+  "JOIN dm_threads t ON t.id = r.thread_id " +
+  "WHERE r.rn <= (CASE WHEN t.user_a = ? THEN t.unread_a ELSE t.unread_b END) " +
+  "GROUP BY r.thread_id";
+
+async function visibleDmUnreadMap(db, viewerId) {
+  const rows = (await db.prepare(DM_VISIBLE_UNREAD_SQL).bind(...Array(6).fill(viewerId)).all()).results || [];
+  return new Map(rows.map((row) => [Number(row.thread_id), Number(row.unread)]));
+}
+
 // Bind order: thread id, viewer, viewer.
 const DM_MESSAGES_SELECT_SQL =
   "SELECT m.id, m.body, m.user_id, m.created_at, u.username AS author_username " +
@@ -210,10 +230,6 @@ function otherMember(row, viewerId) {
   return Number(row.user_a) === Number(viewerId)
     ? { id: Number(row.user_b), username: row.b_username, role: publicRole(row.b_role) }
     : { id: Number(row.user_a), username: row.a_username, role: publicRole(row.a_role) };
-}
-
-function viewerUnread(row, viewerId) {
-  return Number(row.user_a) === Number(viewerId) ? Number(row.unread_a) : Number(row.unread_b);
 }
 
 function dmMessageShape(row, viewerId) {
@@ -280,29 +296,15 @@ async function handlePresenceReadRoute(request, env, url, path, method) {
   });
 }
 
-// A 1:1 thread whose other member is actively banned or in a block pair
-// with the viewer shows zero unread: every unread message there is that
-// member's, and all of them are hidden at read time (the visibility law on
-// the counters). Binds the viewer id twice. A function, not a constant:
-// dm-groups.mjs imports this module back, so its export is read at call time.
-const dmOtherHiddenSql = () =>
-  "(" + activeBanSql("u.id") + " OR EXISTS (SELECT 1 FROM blocks bk WHERE " +
-  "(bk.blocker_id = ? AND bk.blocked_id = u.id) OR (bk.blocked_id = ? AND bk.blocker_id = u.id)))";
-
 // The viewer's whole DM unread total (every 1:1 thread and every group, not
-// just the listed pages), under the visibility law: block pairs and actively
-// banned peers count zero. The lobby read and the thread list both carry it
+// just the listed pages), under the visibility law: a message whose author
+// is actively banned or block-paired with the viewer (the other member or an
+// invited assistant) counts zero. The lobby read and the thread list both carry it
 // as dmUnread, so the widget badge never depends on which pages are loaded.
 async function viewerDmUnread(db, viewerId) {
-  const dmRow = await db.prepare(
-    "SELECT COALESCE(SUM(CASE WHEN user_a = ? THEN unread_a ELSE unread_b END), 0) AS unread " +
-    "FROM dm_threads WHERE (user_a = ? OR user_b = ?) " +
-    "AND NOT EXISTS (SELECT 1 FROM blocks bk WHERE (bk.blocker_id = ? AND " +
-    "bk.blocked_id IN (user_a, user_b)) OR (bk.blocked_id = ? AND " +
-    "bk.blocker_id IN (user_a, user_b))) " +
-    "AND NOT " + activeBanSql("(CASE WHEN user_a = ? THEN user_b ELSE user_a END)"),
-  ).bind(viewerId, viewerId, viewerId, viewerId, viewerId, viewerId).first();
-  return Number(dmRow?.unread || 0) + await viewerGroupUnread(db, viewerId);
+  let total = 0;
+  for (const unread of (await visibleDmUnreadMap(db, viewerId)).values()) total += unread;
+  return total + await viewerGroupUnread(db, viewerId);
 }
 
 // GET /api/dm/threads — the signed-in member's thread list, newest activity
@@ -323,7 +325,6 @@ async function handleThreadListRoute(request, env, url, path, method) {
   const rows = (await env.FORUM_DB.prepare(
     "SELECT t.id, t.user_a, t.user_b, t.unread_a, t.unread_b, " +
     "u.username AS other_username, u.role AS other_role, " +
-    dmOtherHiddenSql() + " AS other_hidden, " +
     "(SELECT m.body FROM dm_messages m WHERE m.thread_id = t.id AND " + DM_VISIBLE_MESSAGE_SQL +
     " ORDER BY m.id DESC LIMIT 1) AS last_body, " +
     "(SELECT m.created_at FROM dm_messages m WHERE m.thread_id = t.id AND " + DM_VISIBLE_MESSAGE_SQL +
@@ -333,10 +334,11 @@ async function handleThreadListRoute(request, env, url, path, method) {
     "WHERE t.user_a = ? OR t.user_b = ? " +
     "ORDER BY (SELECT m.id FROM dm_messages m WHERE m.thread_id = t.id AND " + DM_VISIBLE_MESSAGE_SQL +
     " ORDER BY m.id DESC LIMIT 1) DESC LIMIT " + DM_THREAD_LIST_LIMIT,
-  ).bind(...Array(11).fill(viewerId)).all()).results || [];
+  ).bind(...Array(9).fill(viewerId)).all()).results || [];
   // v4.7: the viewer's group DMs ride the same response (additive key), so
   // the widget's one probe paints both kinds of conversation.
   const page = await listViewerGroups(env, viewerId);
+  const unreadByThread = await visibleDmUnreadMap(env.FORUM_DB, viewerId);
   return json({
     dmUnread: await viewerDmUnread(env.FORUM_DB, viewerId),
     groups: page.groups,
@@ -349,7 +351,7 @@ async function handleThreadListRoute(request, env, url, path, method) {
         other: viewerIsUserA
           ? { id: Number(row.user_b), username: row.other_username, role: publicRole(row.other_role) }
           : { id: Number(row.user_a), username: row.other_username, role: publicRole(row.other_role) },
-        unread: Number(row.other_hidden) ? 0 : viewerUnread(row, viewerId),
+        unread: unreadByThread.get(Number(row.id)) ?? 0,
         lastMessageAt: row.last_at ? isoTime(row.last_at) : null,
         lastMessagePreview: preview.length > DM_PREVIEW_MAX_CHARS
           ? preview.slice(0, DM_PREVIEW_MAX_CHARS) : preview,
@@ -379,8 +381,9 @@ async function handleThreadReadRoute(request, env, url, path, method) {
     ? env.FORUM_DB.prepare(statement).bind(threadId, viewerId, viewerId, after)
     : env.FORUM_DB.prepare(statement).bind(threadId, viewerId, viewerId);
   const rows = (await bound.all()).results || [];
-  // Wave 40: unread matches the thread list — zero while the other member is
-  // actively banned or block-paired (all their messages are hidden).
+  // Wave 40: the other member is actively banned or block-paired, so all
+  // their messages (and reactions) are hidden. Unread uses the same visible
+  // count as the thread list.
   const otherId = otherMember(row, viewerId).id;
   const otherHidden = await env.FORUM_DB.prepare(
     "SELECT 1 AS hidden WHERE " + ACTIVE_BAN_SQL("?") + " OR EXISTS (SELECT 1 FROM blocks bk WHERE " +
@@ -394,7 +397,7 @@ async function handleThreadReadRoute(request, env, url, path, method) {
   return json({
     id: Number(row.id),
     other: otherMember(row, viewerId),
-    unread: otherHidden ? 0 : viewerUnread(row, viewerId),
+    unread: (await visibleDmUnreadMap(env.FORUM_DB, viewerId)).get(threadId) ?? 0,
     messages: rows.map((message) => ({ ...dmMessageShape(message, viewerId), reactions: reactions.get(Number(message.id)) })),
   });
 }

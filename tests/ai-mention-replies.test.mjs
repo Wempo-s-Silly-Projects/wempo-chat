@@ -21,7 +21,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeEnv } from "./helpers/d1.mjs";
-import { now, seedUser } from "./helpers/seed.mjs";
+import { call, forgeSession, now, seedUser } from "./helpers/seed.mjs";
 import { WEMPOGPT_USERNAME, WEMPOSCLAUDE_USERNAME } from "../constants.mjs";
 import { runAiMentionReplies } from "../api/ai/mention-replies.mjs";
 
@@ -255,4 +255,24 @@ test("group transcript drops history from a former member that a current member 
   const sent = JSON.stringify(ai.calls[0].input);
   assert.doesNotMatch(sent, /DANASECRET/);
   assert.match(sent, /BOBLINE/);
+});
+
+test("a 1:1 DM unread total stops counting an assistant reply once the viewer blocks the assistant", async () => {
+  const { env, db, alice, bob, gpt } = await setup();
+  const [userA, userB] = [Math.min(alice, bob), Math.max(alice, bob)];
+  const thread = Number(db.prepare("INSERT INTO dm_threads (user_a, user_b, created_at) VALUES (?, ?, ?)")
+    .run(userA, userB, now()).lastInsertRowid);
+  const source = Number(db.prepare("INSERT INTO dm_messages (thread_id, user_id, body, created_at) VALUES (?, ?, ?, ?)")
+    .run(thread, alice, "@WempoGPT what's up", now()).lastInsertRowid);
+  db.prepare("UPDATE dm_threads SET " + (bob === userA ? "unread_a" : "unread_b") + " = 1 WHERE id = ?").run(thread);
+  await runAiMentionReplies(env, request(), { kind: "dm", id: source, body: "@WempoGPT what's up" });
+  db.prepare("INSERT INTO blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)").run(bob, gpt, now());
+  const unreadFor = async (userId) => {
+    const session = forgeSession(db, userId);
+    const list = await (await call(env, "/api/dm/threads", { session })).json();
+    const read = await (await call(env, "/api/dm/threads/" + thread, { session })).json();
+    return { total: list.dmUnread, listed: list.threads.find((row) => row.id === thread).unread, read: read.unread };
+  };
+  assert.deepEqual(await unreadFor(bob), { total: 1, listed: 1, read: 1 }, "the hidden assistant reply is not unread");
+  assert.deepEqual(await unreadFor(alice), { total: 1, listed: 1, read: 1 }, "the other participant still sees it");
 });
