@@ -42,6 +42,7 @@ import { nowSeconds } from "./core/crypto.mjs";
 import { maskedExcerpt } from "./core/spoilers.mjs";
 import { HttpError, json, rateLimit, readJson, requiredText } from "./core/http.mjs";
 import { isModuleOn } from "./core/modules.mjs";
+import { ACTIVE_BAN_SQL, publicChainSql } from "./core/visibility.mjs";
 import { executionContextFor } from "./search-index.mjs";
 import { runAiProfile } from "./ai/engine.mjs";
 import {
@@ -340,6 +341,14 @@ const AI_REVIEW_CLAIM_SQL =
   "((SELECT COUNT(*) FROM wemposclaude_replies WHERE day = ? AND requester_id = ?) + " +
   "(SELECT COUNT(*) FROM ai_dm_replies WHERE day = ? AND requester_id = ? AND agent_key = 'wemposclaude')) < ?";
 
+// A review that fails after its claim (model error, report write error)
+// moves its marker from -id to -(id + offset): the row keeps counting toward
+// the day's caps, the -id slot frees up so the nightly sweep retries it once,
+// and a second failure finds the retry slot taken and stays terminal.
+export const AI_REVIEW_RETRY_OFFSET = 2 ** 50;
+const AI_REVIEW_RETRY_SQL =
+  "UPDATE OR IGNORE wemposclaude_replies SET source_id = ? WHERE source_kind = ? AND source_id = ?";
+
 const AI_REVIEW_SYSTEM =
   "You are WemposClaude performing one of your additional AutoMod duties. " +
   "Review this public forum post or lobby message for a clear, actionable community-rules concern. " +
@@ -368,13 +377,15 @@ function parseAiReview(result) {
 async function loadAiReviewTarget(env, kind, id) {
   if (kind === "post") {
     return env.FORUM_DB.prepare(
-      "SELECT p.id, p.body, p.visibility, p.author_id, u.username, u.role FROM posts p " +
+      "SELECT p.id, p.body, p.author_id, u.username, u.role, " +
+      "CASE WHEN " + publicChainSql("p") + " THEN 1 ELSE 0 END AS publicly_visible FROM posts p " +
       "JOIN users u ON u.id = p.author_id WHERE p.id = ? LIMIT 1",
     ).bind(id).first();
   }
   if (kind === "chat") {
     return env.FORUM_DB.prepare(
-      "SELECT c.id, c.body, c.user_id AS author_id, u.username, u.role FROM chat_messages c " +
+      "SELECT c.id, c.body, c.user_id AS author_id, u.username, u.role, " +
+      "CASE WHEN " + ACTIVE_BAN_SQL("c.user_id") + " THEN 0 ELSE 1 END AS publicly_visible FROM chat_messages c " +
       "JOIN users u ON u.id = c.user_id WHERE c.id = ? LIMIT 1",
     ).bind(id).first();
   }
@@ -395,7 +406,9 @@ export async function runWemposClaudeAutoModReview(env, request, source) {
   const row = await loadAiReviewTarget(env, kind, id);
   if (!row || isStaffRole(row.role) ||
     AI_AGENT_USERNAMES.has(String(row.username ?? "").toLowerCase()) ||
-    (kind === "post" && row.visibility !== "public")) return "not-eligible";
+    // Visibility law: only what an anonymous reader can see (row, parent and
+    // root public; no active ban on any of their authors) is reviewed.
+    Number(row.publicly_visible) !== 1) return "not-eligible";
   const authorId = Number(row.author_id);
   const day = Math.floor(nowSeconds() / 86400);
   // Negative source ids reserve a separate idempotency namespace in the
@@ -406,6 +419,16 @@ export async function runWemposClaudeAutoModReview(env, request, source) {
     day, authorId, day, authorId, WEMPOSCLAUDE_DAILY_MEMBER_CAP,
   ).run();
   if (Number(claim?.meta?.changes) !== 1) return "capped-or-seen";
+  try {
+    return await reviewClaimedTarget(env, kind, id, row, authorId);
+  } catch (error) {
+    await env.FORUM_DB.prepare(AI_REVIEW_RETRY_SQL).bind(-(id + AI_REVIEW_RETRY_OFFSET), kind, -id).run()
+      .catch(() => {});
+    throw error;
+  }
+}
+
+async function reviewClaimedTarget(env, kind, id, row, authorId) {
   const excerpt = maskedExcerpt(String(row.body ?? ""), WEMPOSCLAUDE_MAX_INPUT_CHARS)
     .replace(/</g, "‹").replace(/>/g, "›");
   const result = await runAiProfile(env, "wemposclaude-automod", [
@@ -449,8 +472,9 @@ export function scheduleWemposClaudeAutoModReview(env, request, source) {
 
 // A bounded nightly sweep catches public items whose write-time review was
 // skipped while the module/model was unavailable. The existing negative-id
-// claim marker makes each source idempotent. Only public posts/replies and
-// Chatroom messages are eligible; DMs and group DMs never enter this query.
+// claim marker makes each source idempotent. Only posts/replies an anonymous
+// reader can see (publicChainSql) and Chatroom messages by members without an
+// active ban are eligible; DMs and group DMs never enter this query.
 export async function runWemposClaudeNightlyAutoMod(env) {
   if (env?.AUTOMOD_ENABLED !== "true" || typeof env.AI?.run !== "function" ||
     !(await isModuleOn(env, "wemposclaude"))) {
@@ -470,7 +494,7 @@ export async function runWemposClaudeNightlyAutoMod(env) {
   const [posts, chats] = await Promise.all([
     env.FORUM_DB.prepare(
       "SELECT p.id, p.created_at FROM posts p JOIN users u ON u.id = p.author_id " +
-      "WHERE p.visibility = 'public' AND p.created_at >= ? AND " + NOT_STAFF_SQL + " " +
+      "WHERE " + publicChainSql("p") + " AND p.created_at >= ? AND " + NOT_STAFF_SQL + " " +
       "AND u.username_key NOT IN (?, ?) " +
       "AND ((SELECT COUNT(*) FROM wemposclaude_replies r2 WHERE r2.day = ? AND r2.requester_id = p.author_id) + " +
       "(SELECT COUNT(*) FROM ai_dm_replies r3 WHERE r3.day = ? AND r3.requester_id = p.author_id AND r3.agent_key = 'wemposclaude')) < ? " +
@@ -481,7 +505,7 @@ export async function runWemposClaudeNightlyAutoMod(env) {
       day, day, WEMPOSCLAUDE_DAILY_MEMBER_CAP, AUTOMOD_NIGHTLY_BATCH_SIZE).all(),
     env.FORUM_DB.prepare(
       "SELECT c.id, c.created_at FROM chat_messages c JOIN users u ON u.id = c.user_id " +
-      "WHERE c.created_at >= ? AND " + NOT_STAFF_SQL + " " +
+      "WHERE c.created_at >= ? AND NOT " + ACTIVE_BAN_SQL("c.user_id") + " AND " + NOT_STAFF_SQL + " " +
       "AND u.username_key NOT IN (?, ?) " +
       "AND ((SELECT COUNT(*) FROM wemposclaude_replies r2 WHERE r2.day = ? AND r2.requester_id = c.user_id) + " +
       "(SELECT COUNT(*) FROM ai_dm_replies r3 WHERE r3.day = ? AND r3.requester_id = c.user_id AND r3.agent_key = 'wemposclaude')) < ? " +

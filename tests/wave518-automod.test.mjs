@@ -26,7 +26,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { makeEnv } from "./helpers/d1.mjs";
-import { call, forgeSession, now, seedPost, seedUser } from "./helpers/seed.mjs";
+import { call, forgeSession, now, seedBan, seedPost, seedUser } from "./helpers/seed.mjs";
 import {
   AUTOMOD_MAX_BAN_HOURS, AUTOMOD_NIGHTLY_BATCH_SIZE, AUTOMOD_QUEUE_MAX,
   runWemposClaudeAutoModReview, runWemposClaudeNightlyAutoMod,
@@ -521,4 +521,63 @@ test("nightly sweep skips a member already at the daily cap without starving oth
   const markers = db.prepare("SELECT source_id FROM wemposclaude_replies WHERE source_id < 0").all();
   assert.ok(markers.some((row) => Number(row.source_id) === -eligiblePost));
   assert.equal(markers.some((row) => Number(row.source_id) === -cappedPost), false);
+});
+
+test("AutoMod review obeys the visibility law: hidden ancestors and banned authors stay out", async () => {
+  const calls = [];
+  env.AI = { run: async (model, input) => {
+    calls.push({ model, input });
+    return { response: JSON.stringify({
+      decision: "allow", confidence: 0.99, category: "none", reason: "No clear issue",
+    }) };
+  } };
+  db.prepare("INSERT INTO instance_modules (id, enabled, updated_at, updated_by) VALUES ('wemposclaude', 1, ?, NULL)").run(now());
+  const banned = await seedUser(db, { username: "banned1" });
+  const hiddenRoot = seedPost(db, { authorId: other, body: "HIDDENROOT", visibility: "hidden" });
+  const orphanReply = seedPost(db, { authorId: member, body: "UNDERHIDDEN reply", parentId: hiddenRoot });
+  seedPost(db, { authorId: banned, body: "BANNEDPOST" });
+  db.prepare("INSERT INTO chat_messages (user_id, body, created_at) VALUES (?, ?, ?)").run(banned, "BANNEDCHAT", now());
+  seedBan(db, banned);
+  const visible = seedPost(db, { authorId: member, body: "VISIBLEPOST" });
+
+  const result = await runWemposClaudeNightlyAutoMod(env);
+  assert.equal(result.candidates, 1);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].input.messages[1].content, /VISIBLEPOST/);
+  const markers = db.prepare("SELECT source_id FROM wemposclaude_replies WHERE source_id < 0").all();
+  assert.deepEqual(markers.map((row) => -Number(row.source_id)), [visible]);
+  assert.equal(await runWemposClaudeAutoModReview(env, null, { kind: "post", id: orphanReply }), "not-eligible");
+  const bannedChat = db.prepare("SELECT id FROM chat_messages WHERE body = 'BANNEDCHAT'").get().id;
+  assert.equal(await runWemposClaudeAutoModReview(env, null, { kind: "chat", id: Number(bannedChat) }), "not-eligible");
+  assert.equal(calls.length, 1);
+});
+
+test("a failed AutoMod review stays retryable once, keeps its quota row, then goes terminal", async () => {
+  let fail = 2;
+  let calls = 0;
+  env.AI = { run: async () => {
+    calls += 1;
+    if (fail > 0) { fail -= 1; throw new Error("model unavailable"); }
+    return { response: JSON.stringify({ decision: "allow", confidence: 0.99, category: "none", reason: "ok" }) };
+  } };
+  db.prepare("INSERT INTO instance_modules (id, enabled, updated_at, updated_by) VALUES ('wemposclaude', 1, ?, NULL)").run(now());
+  const postId = seedPost(db, { authorId: member, body: "RETRYME" });
+  const quota = () => db.prepare("SELECT COUNT(*) AS n FROM wemposclaude_replies WHERE requester_id = ?").get(member).n;
+
+  const first = await runWemposClaudeNightlyAutoMod(env);
+  assert.equal(first.failed, 1);
+  assert.equal(quota(), 1, "the model call stays counted");
+  const second = await runWemposClaudeNightlyAutoMod(env);
+  assert.equal(second.candidates, 1, "one retry after a failure");
+  assert.equal(second.failed, 1);
+  assert.equal(quota(), 2);
+  const third = await runWemposClaudeNightlyAutoMod(env);
+  assert.equal(third.candidates, 0, "a second failure is terminal");
+  assert.equal(calls, 2);
+
+  fail = 0;
+  const other2 = seedPost(db, { authorId: other, body: "OKAY" });
+  assert.equal(await runWemposClaudeAutoModReview(env, null, { kind: "post", id: other2 }), "clear-or-uncertain");
+  assert.equal((await runWemposClaudeNightlyAutoMod(env)).candidates, 0, "a finished review is never re-run");
+  assert.ok(postId > 0);
 });
