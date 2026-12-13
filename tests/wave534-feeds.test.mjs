@@ -71,6 +71,8 @@ test("/feed.xml is RSS 2.0 of public topics with the right type, cache and ETag"
   const again = await call(w.env, "/feed.xml", { headers: { "If-None-Match": etag } });
   assert.equal(again.status, 304);
   assert.equal(await again.text(), "");
+  const reload = await call(w.env, "/feed.xml", { headers: { "If-None-Match": etag, "Cache-Control": "no-cache" } });
+  assert.equal(reload.status, 200, "a no-cache reload never 304s");
 });
 
 test("/c/<board>/feed.xml lists only that board; an unknown board is a 404", async () => {

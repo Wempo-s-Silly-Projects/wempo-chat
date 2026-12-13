@@ -35,7 +35,7 @@
 //
 // llms.txt is static: branding (name/tagline), the boards and the public
 // documents. It never reads a post or a member.
-import fresh from "fresh";
+import { fresh } from "fresh";
 import { FEED_PAGE_SIZE } from "../constants.mjs";
 import { BOARD_VALUES } from "./boards.mjs";
 import { readBranding } from "./branding.mjs";
@@ -86,7 +86,11 @@ async function cachedDocument(request, documentText, contentType, cache) {
     "if-none-match": request.headers.get("If-None-Match") || undefined,
     "cache-control": request.headers.get("Cache-Control") || undefined,
   };
-  if (fresh(conditional, { etag })) return new Response(null, { status: 304, headers });
+  // fresh v3 reads response headers through getHeader() and no longer
+  // treats a no-cache reload as stale, so that rule lives here now.
+  const reload = /(?:^|,)\s*no-cache\s*(?:,|$)/i.test(conditional["cache-control"] ?? "");
+  const response = { getHeader: (name) => (name.toLowerCase() === "etag" ? etag : undefined) };
+  if (!reload && fresh(conditional, response)) return new Response(null, { status: 304, headers });
   const isHead = request.method.toUpperCase() === "HEAD";
   return new Response(isHead ? null : documentText, { status: 200, headers });
 }
