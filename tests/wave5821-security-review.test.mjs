@@ -39,7 +39,7 @@ import { equalConstantTime } from "../api/core/crypto.mjs";
 import { scopeProfileCss } from "../api/profile-css.mjs";
 import { json, secureResponse, securityHeaders } from "../api/core/http.mjs";
 import { anubisGate, anubisGateApplies, isTrustedCrawler } from "../api/core/anubis-gate.mjs";
-import { humanCheckMode } from "../api/core/human-check.mjs";
+import { captchaMode } from "../api/core/captcha.mjs";
 import { clearAllEmojiRecents, PICMO_RECENTS_KEY } from "../public/js/emoji-picker.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -159,19 +159,19 @@ test("anubisGate: no client header bypasses the seam; only allowlisted headers a
   assert.equal(await anubisGate(request, {}), null);
 });
 
-test("human check: production runs altcha, or anubis only when fully configured; altcha mode refuses a missing proof", async () => {
+test("CAPTCHA: production runs altcha, or anubis only when fully configured; altcha mode refuses a missing proof", async () => {
   // v5.84.1 (owner "switch to ANUBIS"): anubis is allowed in production only
   // with a real https origin and a 64-hex public key beside it; anything else
   // must stay altcha. Never "off".
   const toml = read("wrangler.toml");
-  const mode = (toml.match(/^HUMAN_CHECK = "([a-z]+)"$/m) ?? [])[1];
-  assert.ok(mode === "altcha" || mode === "anubis", `production HUMAN_CHECK is ${mode}`);
+  const mode = (toml.match(/^CAPTCHA = "([a-z]+)"$/m) ?? [])[1];
+  assert.ok(mode === "altcha" || mode === "anubis", `production CAPTCHA is ${mode}`);
   if (mode === "anubis") {
     assert.match(toml, /^ANUBIS_URL = "https:\/\/[a-z0-9.-]+"$/m);
     assert.match(toml, /^ANUBIS_PUBLIC_KEY_HEX = "[0-9a-f]{64}"$/m);
   }
-  assert.equal(humanCheckMode({ HUMAN_CHECK: "altcha" }), "altcha");
-  const env = makeEnv({ HUMAN_CHECK: "altcha", ALTCHA_HMAC_KEY: "k".repeat(32) });
+  assert.equal(captchaMode({ CAPTCHA: "altcha" }), "altcha");
+  const env = makeEnv({ CAPTCHA: "altcha", ALTCHA_HMAC_KEY: "k".repeat(32) });
   const res = await call(env, "/api/auth/login", { method: "POST", body: { username: "nobody", password: "x" } });
   assert.equal(res.status, 403);
 });

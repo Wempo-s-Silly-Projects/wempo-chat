@@ -23,7 +23,7 @@
 // — stays in boards.mjs per the Task-2 ledger resolution; this module needs
 // only the board constants.)
 import { GENERAL_BOARD_DEFAULT, SUGGESTIONS_BOARD } from "./boards.mjs";
-import { assertNotBanned, requireStaff } from "./core/auth.mjs";
+import { assertCanPublish, requireStaff } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson, requireMutationApplied } from "./core/http.mjs";
 import { postById } from "./core/shapers.mjs";
@@ -38,7 +38,7 @@ export async function handleSuggestionStatusRoute(request, env, url, path, metho
   if (!match) return null;
   if (method !== "POST") throw new HttpError(405, "That method is not supported.");
   const session = await requireStaff(request, env);
-  await assertNotBanned(env, session.user.id);
+  await assertCanPublish(env, session.user.id);
   await rateLimit(request, env, "write");
   const postId = Number(match[1]);
   if (!Number.isSafeInteger(postId) || postId < 1) throw new HttpError(404, "Post not found.");

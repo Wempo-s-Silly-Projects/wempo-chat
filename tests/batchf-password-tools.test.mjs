@@ -30,6 +30,7 @@ import vm from "node:vm";
 import { BATCHF_VENDOR_PINS } from "./helpers/batchf-vendor-pins.mjs";
 import { ZXCVBN_SCRIPTS, scorePassword } from "../public/js/password-strength.js";
 import { pickPassphrase, PASSPHRASE_WORDS } from "../public/js/passphrase.js";
+import { VENDOR_PINS } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -43,22 +44,19 @@ test("every Batch F vendored file is byte-for-byte upstream", () => {
   }
 });
 
-test("REUSE.toml annotates each vendored library with its upstream licence", () => {
-  const reuse = read("REUSE.toml");
-  for (const [path, licence] of [
-    ["public/js/vendor/qrcode-generator/**", "MIT"],
-    ["public/js/vendor/simplewebauthn-browser/**", "MIT"],
-    ["public/js/vendor/altcha-lib/**", "MIT"],
-    ["public/js/vendor/zxcvbn-ts/**", "MIT"],
-    ["public/js/vendor/eff-wordlist/**", "CC-BY-4.0"],
+test("vendor-cdn.js pins each account-security library with its upstream licence", () => {
+  for (const [folder, licence] of [
+    ["qrcode-generator", "MIT"],
+    ["simplewebauthn-browser", "MIT"],
+    ["altcha-lib", "MIT"],
+    ["zxcvbn-ts", "MIT"],
+    ["eff-wordlist", "CC-BY-4.0"],
   ]) {
-    const block = reuse.split("[[annotations]]").find((part) => part.includes('"' + path + '"'));
-    assert.ok(block, "annotation for " + path);
-    const expression = (block.match(/SPDX-License-Identifier = "([^"]*)"/) ?? [])[1] ?? "";
-    assert.ok(expression.split(/[\s()]+/).includes(licence), path + " licence " + licence + " in " + expression);
-  }
-  for (const text of ["LICENSES/CC-BY-4.0.txt", "LICENSES/ODC-By-1.0.txt", "LICENSES/MIT.txt"]) {
-    assert.ok(read(text).length > 500, text);
+    const rows = VENDOR_PINS.filter(([path]) => path.startsWith(folder + "/"));
+    assert.ok(rows.length > 0, folder);
+    for (const [path, , , expression] of rows) {
+      assert.ok(expression.split(/[\s()]+/).includes(licence), path + " licence " + licence + " in " + expression);
+    }
   }
 });
 
@@ -90,7 +88,8 @@ test("the meter never sends the password anywhere and loads lazily", () => {
   const source = read("public/js/password-strength.js");
   assert.doesNotMatch(source, /\bapi\(|fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage/);
   assert.match(source, /createElement\("script"\)/, "bundles are injected on demand, not on page load");
-  assert.doesNotMatch(read("public/index.html"), /zxcvbn/);
+  // The import map lists every pinned vendor file, but no tag loads zxcvbn up front.
+  assert.doesNotMatch(read("public/index.html"), /<(?:script|link)\b[^>]*zxcvbn/);
 });
 
 test("pickPassphrase: crypto-random EFF words, rejection-sampled (no modulo bias)", () => {

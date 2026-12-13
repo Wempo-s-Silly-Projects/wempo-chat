@@ -217,18 +217,9 @@ export function createTranslator(locale, messages = {}, fallback = {}, brand = {
   const siteName = typeof brand.siteName === "string" && brand.siteName ? brand.siteName : DEFAULT_SITE_NAME;
   const overrides = brandOverrides(siteName, brand);
   const rules = pluralRulesFor(locale);
-  // A couple of module labels got renamed. Keep older translations working
-  // while locale files catch up, instead of showing a raw key to people.
-  const LEGACY_KEYS = {
-    "modules.label.captcha": "modules.label.humanCheck",
-    "modules.desc.captcha": "modules.desc.humanCheck",
-  };
   const lookup = (key) => {
     if (typeof messages[key] === "string") return messages[key];
-    const legacy = LEGACY_KEYS[key];
-    if (legacy && typeof messages[legacy] === "string") return messages[legacy];
     if (typeof fallback[key] === "string") return fallback[key];
-    if (legacy && typeof fallback[legacy] === "string") return fallback[legacy];
     return null;
   };
   const t = (key, vars) => (Object.hasOwn(overrides, key)

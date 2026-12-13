@@ -148,7 +148,7 @@ test("static assets are served unchanged", async () => {
 
 test("dynamic beta routes run through the Worker while static bundles stay at the edge", () => {
   const routes = WRANGLER.match(/run_worker_first\s*=\s*\[([^\]]+)\]/s)?.[1] || "";
-  assert.match(routes, /["']\*["']/);
+  assert.match(routes, /["']\/?\*["']/);
   assert.doesNotMatch(routes, /["']!\/api\/\*["']/);
   for (const path of ["/js/*", "/locales/*", "/icons/*", "/styles.css", "/responsive.css", "/og-image.*", "/favicon.ico"]) {
     assert.ok(routes.includes('"!' + path + '"'), path + " stays at the edge");

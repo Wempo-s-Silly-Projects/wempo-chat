@@ -29,7 +29,7 @@
 // answers only signed-in members of the image's own conversation; every
 // other case (outsider, removed member, block pair with the uploader, banned
 // uploader, revoked hash, unknown id) is the same 404.
-import { assertNotBanned, requireSignedInRead, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, requireSignedInRead, requireUser } from "./core/auth.mjs";
 import { blockPairExists } from "./core/blocks.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readLimitedBody } from "./core/http.mjs";
@@ -124,7 +124,7 @@ async function handleThreadImageRoute(request, env, url, path, method) {
   if (!viewerIsA && Number(thread.user_b) !== viewerId) {
     throw new HttpError(403, "That conversation is not available.");
   }
-  await assertNotBanned(env, viewerId);
+  await assertCanPublish(env, viewerId);
   await rateLimit(request, env, "image-upload");
   if (await blockPairExists(env, viewerId, viewerIsA ? Number(thread.user_b) : Number(thread.user_a))) {
     throw new HttpError(403, "That conversation is not available.");
@@ -155,7 +155,7 @@ async function handleGroupImageRoute(request, env, url, path, method) {
   const session = await requireUser(request, env);
   const viewerId = Number(session.user.id);
   const group = await loadGroupForMember(env, Number(match[1]), viewerId);
-  await assertNotBanned(env, viewerId);
+  await assertCanPublish(env, viewerId);
   await rateLimit(request, env, "image-upload");
   const image = await readDmImage(request, env);
   const db = env.FORUM_DB;

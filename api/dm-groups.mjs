@@ -26,7 +26,7 @@
 // banned authors and by anyone in a block pair with the viewer are hidden at
 // read time (no writes, so an unban or unblock restores them). Membership
 // refuses banned members and any block pair inside the group.
-import { assertNotBanned, requireSignedInRead, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, requireSignedInRead, requireUser } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson } from "./core/http.mjs";
 import { normalizeBodyText } from "./core/text.mjs";
@@ -222,7 +222,7 @@ async function handleGroupCreateRoute(request, env, url, path, method) {
   if (path !== "/api/dm/groups" || method !== "POST") return null;
   const session = await requireUser(request, env);
   const viewerId = session.user.id;
-  await assertNotBanned(env, viewerId);
+  await assertCanPublish(env, viewerId);
   await rateLimit(request, env, "write");
   const body = await readJson(request);
   const name = readGroupName(env, body.name);
@@ -298,7 +298,7 @@ async function handleGroupSendRoute(request, env, url, path, method) {
   const session = await requireUser(request, env);
   const viewerId = session.user.id;
   const group = await loadGroupForMember(env, Number(match[1]), viewerId);
-  await assertNotBanned(env, viewerId);
+  await assertCanPublish(env, viewerId);
   await rateLimit(request, env, "write");
   const message = readDmMessageBody(env, (await readJson(request)).body);
   const now = nowSeconds();
@@ -336,7 +336,7 @@ async function loadManagedGroup(request, env, groupId, refusal = "Only the group
   if (Number(group.creator_id) !== Number(session.user.id)) {
     throw new HttpError(403, refusal);
   }
-  await assertNotBanned(env, session.user.id);
+  await assertCanPublish(env, session.user.id);
   await rateLimit(request, env, "write");
   return { session, group };
 }

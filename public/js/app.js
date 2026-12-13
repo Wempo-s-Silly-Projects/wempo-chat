@@ -144,6 +144,11 @@ async function prepareRouteContext(version) {
   state.unreadNotifications = session.user ? normaliseTabCount(session.unreadNotifications) : 0;
   noteUnreadCount(state.unreadNotifications);
   renderAccountNavigation(session.user, session.unreadNotifications ?? 0);
+  // Moderation v4: an unread warning or removal notice sits above the page.
+  if (session.user && !state.modNoticesShown) {
+    state.modNoticesShown = true;
+    showModNotices();
+  }
   return {
     session,
     setupRequired: setup.required,
@@ -502,10 +507,19 @@ document.addEventListener("submit", async (event) => {
     await submitForm(form);
   } catch (error) {
     setMessage(error.message, true);
+    // A blocked post because of an unread warning: show the warning.
+    if (error && error.code === "warning_unacknowledged") showModNotices();
   } finally {
     form.dataset.submitting = "false";
   }
 });
+
+// Moderation v4 notices load lazily: most visits never need them.
+function showModNotices() {
+  import("./mod-notices.js")
+    .then((module) => module.showModerationNotices(document))
+    .catch((error) => reportClientError("unhandled-rejection", error));
+}
 
 // A banned redeem answers on the forum itself (spec §13): the boot stops
 // into the ban screen — reason, expiry countdown, and the appeal form
@@ -514,7 +528,7 @@ document.addEventListener("submit", async (event) => {
 // fresh tickets.
 function showBootBanScreen(error) {
   main.replaceChildren();
-  renderBannedScreen(main, { reason: error.reason, expiresAt: error.expiresAt });
+  renderBannedScreen(main, { reason: error.reason, expiresAt: error.expiresAt, caseId: error.caseId });
   setMessage();
 }
 

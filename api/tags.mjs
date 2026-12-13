@@ -36,7 +36,7 @@
 // filters) + 1 (tag) + 6 (viewablePostSql) + 2 (root block filter) + 1
 // (cursor) = 14, far under D1_MAX_BOUND_PARAMS. Previews are masked first.
 import { FEED_PAGE_SIZE } from "../constants.mjs";
-import { assertNotBanned, readSession, requireStaff, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, readSession, requireStaff, requireUser } from "./core/auth.mjs";
 import { viewerBlockFilterSql } from "./core/blocks.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson } from "./core/http.mjs";
@@ -69,7 +69,7 @@ async function readViewer(request, env) {
 
 async function memberWrite(request, env, staff = false) {
   const session = staff ? await requireStaff(request, env) : await requireUser(request, env);
-  await assertNotBanned(env, session.user.id);
+  await assertCanPublish(env, session.user.id);
   await rateLimit(request, env, "write", String(session.user.id));
   return session;
 }

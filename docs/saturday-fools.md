@@ -101,7 +101,8 @@ Take the Saturday's date, e.g. `2026-12-05`. Write it as `yyyymmdd`
   posting, replies, moderation, sign-in, settings or any form submit. Never
   add a listener to a form or a submit button.
 - **CSP-safe.** No inline `<style>` text, no `innerHTML`, no new third-party
-  script and no CDN. Put CSS in the delimited block. If CSS needs a
+  script and no raw CDN URL (a library comes only through a pinned row in
+  `public/js/vendor-cdn.js`, see [vendor-libraries.md](vendor-libraries.md)). Put CSS in the delimited block. If CSS needs a
   translated string, pass it through a custom property set with the CSSOM
   (`setCssVar` + `cssString` from `helpers.js`).
 - **Accessible.** Accessible names stay the real labels (use
@@ -110,7 +111,7 @@ Take the Saturday's date, e.g. `2026-12-05`. Write it as `yyyymmdd`
   hides a control. Every moving gag has a reduced-motion still variant, or it
   is skipped.
 - **Sound** only after a direct click by the visitor, never on its own.
-- **Free software only.** Use code that is already vendored, or your own
+- **Free software only.** Use a library that is already pinned, or your own
   AGPLv3 code.
 
 ## (b) How to STRIP a gag (Sunday)

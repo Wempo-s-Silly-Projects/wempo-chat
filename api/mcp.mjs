@@ -56,7 +56,7 @@ import { banFilterSql } from "./posts-feed.mjs";
 import { MAX_COMPOSER_BODY_CHARS, bumpThreadForReply, deleteAuthoredPost, rootPostInsertSql } from "./posts-write.mjs";
 import { runFanOutChunks, subscriptionReplyFanOut } from "./subscriptions.mjs";
 import { agentFromRequest } from "./core/agent-auth.mjs";
-import { assertNotBanned } from "./core/auth.mjs";
+import { assertCanPublish, assertNotBanned } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, parseJsonSafely, rateLimit, readLimitedBody, requireMutationApplied, requiredText } from "./core/http.mjs";
 import { serializeError } from "serialize-error";
@@ -554,7 +554,7 @@ async function runWriteTool(handler, env, args, ctx) {
 // Mirrors posts-write.mjs handlePostCreateRoute / replies.mjs
 // handleReplyCreateRoute: ban gate, then requiredText + word filter.
 async function filteredBody(env, agent, raw, field) {
-  await assertNotBanned(env, agent.id);
+  await assertCanPublish(env, agent.id);
   await ensureFilterWords(env);
   return applyWordFilter(requiredText(normalizeBodyText(raw), field, MAX_COMPOSER_BODY_CHARS), filterWords(env));
 }
@@ -815,7 +815,7 @@ async function lobbyPost(env, args, ctx) {
   const agent = ctx.agent;
   if (!(await isModuleOn(env, "chat", ctx.request))) throw new HttpError(404, CHAT_OFF);
   if (typeof args.body !== "string") throw new HttpError(400, "Write a message first.");
-  await assertNotBanned(env, agent.id);
+  await assertCanPublish(env, agent.id);
   await rateLimit(ctx.request, env, "write");
   await ensureFilterWords(env);
   const row = await insertLobbyMessage(env, agent, args.body);

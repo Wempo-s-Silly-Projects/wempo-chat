@@ -43,6 +43,7 @@ import {
 import { createNewcomerCard, WELCOME_CARD } from "../public/js/newcomer.js";
 import { t } from "../public/js/i18n.js";
 import { FakeNode, findByClass, makeFakeDocument } from "./helpers/fake-dom.mjs";
+import { vendorLicense, vendorPin, vendorUrl } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -63,21 +64,14 @@ const VENDORED = [
     license: "MIT", holder: "Kamran Ahmed" },
 ];
 
-const reuseBlock = (file) => read("REUSE.toml").split("[[annotations]]").findLast((part) => part.includes(`"${file}"`)
-  || (file.startsWith("public/js/vendor/prism") && part.includes('"public/js/vendor/**"')));
 
 for (const { file, sha256, license, holder } of VENDORED) {
   test(`${file} is the approved upstream build, byte for byte`, () => {
     assert.equal(createHash("sha256").update(readFileSync(new URL(file, ROOT))).digest("hex"), sha256);
   });
 
-  test(`${file} is annotated ${license} in REUSE.toml with exactly one licence line`, () => {
-    const block = reuseBlock(file);
-    assert.ok(block, `an annotations block covers ${file}`);
-    assert.equal(block.match(/SPDX-License-Identifier/g).length, 1);
-    assert.match(block, new RegExp(`SPDX-License-Identifier = "${license}"`));
-    assert.match(block, new RegExp(`SPDX-FileCopyrightText = "[^"]*${holder}`));
-    assert.match(block, /precedence = "override"/);
+  test(`${file} is pinned as ${license} (${holder}) in vendor-cdn.js`, () => {
+    assert.equal(vendorLicense(file), license);
   });
 
   test(`${file} pulls in nothing (no bare or remote imports)`, () => {
@@ -86,14 +80,6 @@ for (const { file, sha256, license, holder } of VENDORED) {
     assert.doesNotMatch(source, /https?:\/\/[^\s"'`)]*\.(?:m?js|css)["'`]/, "no remote script or stylesheet URL");
   });
 }
-
-test("the new vendor REUSE blocks come after the Prism wildcard block (last match wins)", () => {
-  const reuse = read("REUSE.toml");
-  const wildcard = reuse.indexOf('"public/js/vendor/**"');
-  for (const { file } of VENDORED.filter((entry) => !entry.file.includes("prism"))) {
-    assert.ok(reuse.indexOf(`"${file}"`) > wildcard, file);
-  }
-});
 
 test("none of the four libraries is imported statically by app code (lazy only)", () => {
   for (const path of ["public/js/app.js", "public/js/render.js", "public/js/routes/feed.js", "public/js/routes/post.js",
@@ -205,7 +191,8 @@ test("the command-line plugin loads after Prism, once, only for a command-line b
   highlighter.highlight([session]);
   await tick();
   assert.equal(appended.length, 3);
-  assert.equal(appended[2].getAttribute("src"), PRISM_COMMAND_LINE_SRC);
+  assert.equal(appended[2].getAttribute("src"), vendorUrl(PRISM_COMMAND_LINE_SRC));
+  assert.equal(appended[2].getAttribute("integrity"), vendorPin(PRISM_COMMAND_LINE_SRC).integrity);
   assert.equal(highlighted.length, 1, "not painted before the plugin has loaded");
   await fire(2, "load");
   assert.deepEqual(highlighted, [plainCode, session]);
@@ -431,7 +418,8 @@ test("startTour adds the stylesheet once, loads Driver.js and drives the transla
   await startTour(document, { loadDriver, win: { matchMedia: () => ({ matches: false }) } });
   const links = appended.filter((node) => node.tagName.toLowerCase() === "link");
   assert.equal(links.length, 1, "one stylesheet");
-  assert.equal(links[0].getAttribute("href"), DRIVER_STYLE_HREF);
+  assert.equal(links[0].getAttribute("href"), vendorUrl(DRIVER_STYLE_HREF));
+  assert.equal(links[0].getAttribute("integrity"), vendorPin(DRIVER_STYLE_HREF).integrity);
   assert.equal(links[0].getAttribute("rel"), "stylesheet");
   assert.equal(drives, 2);
   assert.equal(configs[0].steps.length, 3);

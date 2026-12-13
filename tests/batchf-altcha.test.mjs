@@ -32,8 +32,8 @@ import { createChallenge, solveChallenge } from "altcha-lib/v1";
 import worker from "../worker.mjs";
 import { makeEnv } from "./helpers/d1.mjs";
 import { call, forgeSession, makeRequest, seedUser } from "./helpers/seed.mjs";
-import { humanCheckKey, requireHumanCheck } from "../api/core/human-check.mjs";
-import { solveHumanChallenge } from "../public/js/human-check.js";
+import { captchaKey, requireCAPTCHA } from "../api/core/captcha.mjs";
+import { solveCAPTCHAChallenge } from "../public/js/captcha.js";
 import { ALTCHA_MAX_NUMBER } from "../constants.mjs";
 import { BATCHF_VENDOR_PINS } from "./helpers/batchf-vendor-pins.mjs";
 import { cspHosts } from "./helpers/csp.mjs";
@@ -46,18 +46,18 @@ const request = () => new Request("https://wempos-forum.com/api/posts", { method
 async function solvedPayload(env) {
   const res = await call(env, "/api/altcha/challenge");
   assert.equal(res.status, 200);
-  return solveHumanChallenge(await res.json());
+  return solveCAPTCHAChallenge(await res.json());
 }
 
-test("no key configured: no human check, and no challenge endpoint", async () => {
-  const env = makeEnv({ HUMAN_CHECK: "altcha" });
-  await requireHumanCheck(request(), env, {});
-  assert.equal(await humanCheckKey(env), null);
+test("no key configured: no CAPTCHA, and no challenge endpoint", async () => {
+  const env = makeEnv({ CAPTCHA: "altcha" });
+  await requireCAPTCHA(request(), env, {});
+  assert.equal(await captchaKey(env), null);
   assert.equal((await call(env, "/api/altcha/challenge")).status, 404);
 });
 
 test("challenge endpoint: signed SHA-256 challenge, capped work, no key material", async () => {
-  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, HUMAN_CHECK: "altcha" });
+  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, CAPTCHA: "altcha" });
   const res = await call(env, "/api/altcha/challenge");
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("Cache-Control"), "no-store");
@@ -71,58 +71,58 @@ test("challenge endpoint: signed SHA-256 challenge, capped work, no key material
 });
 
 test("a configured key refuses a missing or oversized payload", async () => {
-  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, HUMAN_CHECK: "altcha" });
-  await assert.rejects(requireHumanCheck(request(), env, {}),
-    (error) => error.status === 403 && /Human verification is required/.test(error.message));
-  await assert.rejects(requireHumanCheck(request(), env, { altcha: "x".repeat(5000) }),
+  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, CAPTCHA: "altcha" });
+  await assert.rejects(requireCAPTCHA(request(), env, {}),
+    (error) => error.status === 403 && /CAPTCHA is required/.test(error.message));
+  await assert.rejects(requireCAPTCHA(request(), env, { altcha: "x".repeat(5000) }),
     (error) => error.status === 403);
 });
 
 test("a solved challenge passes once; the replay is refused", async () => {
-  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, HUMAN_CHECK: "altcha" });
+  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, CAPTCHA: "altcha" });
   const altcha = await solvedPayload(env);
-  await requireHumanCheck(request(), env, { altcha });
-  await assert.rejects(requireHumanCheck(request(), env, { altcha }),
-    (error) => error.status === 403 && /Human verification failed/.test(error.message));
+  await requireCAPTCHA(request(), env, { altcha });
+  await assert.rejects(requireCAPTCHA(request(), env, { altcha }),
+    (error) => error.status === 403 && /CAPTCHA failed/.test(error.message));
 });
 
 test("a tampered number or a foreign signature is refused", async () => {
-  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, HUMAN_CHECK: "altcha" });
+  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, CAPTCHA: "altcha" });
   const altcha = await solvedPayload(env);
   const decoded = JSON.parse(atob(altcha));
   const wrongNumber = btoa(JSON.stringify({ ...decoded, number: decoded.number + 1 }));
-  await assert.rejects(requireHumanCheck(request(), env, { altcha: wrongNumber }), (error) => error.status === 403);
+  await assert.rejects(requireCAPTCHA(request(), env, { altcha: wrongNumber }), (error) => error.status === 403);
   const foreign = await createChallenge({ hmacKey: "someone-else", maxNumber: 50 });
   const solution = await solveChallenge(foreign.challenge, foreign.salt, foreign.algorithm, 50).promise;
   const forged = btoa(JSON.stringify({ ...foreign, number: solution.number }));
-  await assert.rejects(requireHumanCheck(request(), env, { altcha: forged }), (error) => error.status === 403);
+  await assert.rejects(requireCAPTCHA(request(), env, { altcha: forged }), (error) => error.status === 403);
 });
 
 test("an expired challenge is refused", async () => {
-  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, HUMAN_CHECK: "altcha" });
+  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, CAPTCHA: "altcha" });
   const stale = await createChallenge({ hmacKey: KEY, maxNumber: 50, expires: new Date(Date.now() - 1000) });
   const solution = await solveChallenge(stale.challenge, stale.salt, stale.algorithm, 50).promise;
   const altcha = btoa(JSON.stringify({
     algorithm: stale.algorithm, challenge: stale.challenge, number: solution.number,
     salt: stale.salt, signature: stale.signature,
   }));
-  await assert.rejects(requireHumanCheck(request(), env, { altcha }), (error) => error.status === 403);
+  await assert.rejects(requireCAPTCHA(request(), env, { altcha }), (error) => error.status === 403);
 });
 
 test("existing deployments keep a check with no new secret: the key derives from TURNSTILE_SECRET", async () => {
-  const env = makeEnv({ TURNSTILE_SECRET: "legacy-owner-secret", HUMAN_CHECK: "altcha" });
-  const key = await humanCheckKey(env);
+  const env = makeEnv({ TURNSTILE_SECRET: "legacy-owner-secret", CAPTCHA: "altcha" });
+  const key = await captchaKey(env);
   assert.equal(typeof key, "string");
   assert.notEqual(key, "legacy-owner-secret", "the stored secret is never used raw");
   assert.ok(key.length >= 32);
-  assert.equal(key, await humanCheckKey(env), "deterministic across isolates");
-  await assert.rejects(requireHumanCheck(request(), env, {}), (error) => error.status === 403);
-  const explicit = await humanCheckKey(makeEnv({ TURNSTILE_SECRET: "legacy-owner-secret", ALTCHA_HMAC_KEY: KEY }));
+  assert.equal(key, await captchaKey(env), "deterministic across isolates");
+  await assert.rejects(requireCAPTCHA(request(), env, {}), (error) => error.status === 403);
+  const explicit = await captchaKey(makeEnv({ TURNSTILE_SECRET: "legacy-owner-secret", ALTCHA_HMAC_KEY: KEY }));
   assert.equal(explicit, KEY, "an explicit ALTCHA_HMAC_KEY wins");
 });
 
 test("POST /api/posts and replies: refused without a solution, accepted with one", async () => {
-  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, HUMAN_CHECK: "altcha" });
+  const env = makeEnv({ ALTCHA_HMAC_KEY: KEY, CAPTCHA: "altcha" });
   const id = await seedUser(env.__sqlite, { username: "Poster" });
   const session = forgeSession(env.__sqlite, id);
   const refused = await call(env, "/api/posts", { method: "POST", session, body: { body: "no proof", board: "general" } });
@@ -136,14 +136,14 @@ test("POST /api/posts and replies: refused without a solution, accepted with one
   assert.equal(replyRefused.status, 403);
 });
 
-test("the HTML shell announces the human check only when configured; no Turnstile meta", async () => {
-  const on = makeEnv({ ALTCHA_HMAC_KEY: KEY, TURNSTILE_SITEKEY: "0xOLD", HUMAN_CHECK: "altcha" });
+test("the HTML shell announces the CAPTCHA only when configured; no Turnstile meta", async () => {
+  const on = makeEnv({ ALTCHA_HMAC_KEY: KEY, TURNSTILE_SITEKEY: "0xOLD", CAPTCHA: "altcha" });
   const html = await (await worker.fetch(makeRequest("/", { headers: { Accept: "text/html" } }), on, {})).text();
-  assert.match(html, /<meta name="human-check" content="altcha">/);
+  assert.match(html, /<meta name="captcha" content="altcha">/);
   assert.doesNotMatch(html, /turnstile/i);
-  const off = makeEnv({ HUMAN_CHECK: "altcha" });
+  const off = makeEnv({ CAPTCHA: "altcha" });
   const plain = await (await worker.fetch(makeRequest("/", { headers: { Accept: "text/html" } }), off, {})).text();
-  assert.doesNotMatch(plain, /name="human-check"/);
+  assert.doesNotMatch(plain, /name="captcha"/);
 });
 
 test("CSP: challenges.cloudflare.com is gone from documents and JSON", async () => {
@@ -180,10 +180,10 @@ test("Turnstile is gone from first-party code", () => {
   for (const file of files) {
     if (!/\.(mjs|js|css|html)$/.test(file)) continue;
     const text = readFileSync(file, "utf8");
-    // Only human-check.mjs (legacy key derivation) and http.mjs (stripping the
+    // Only captcha.mjs (legacy key derivation) and http.mjs (stripping the
     // origin from the vendor CSP) may still NAME the retired service.
     assert.doesNotMatch(text, /requireTurnstile|cf-turnstile|turnstile-slot|turnstile\.js|TURNSTILE_SITEKEY|TURNSTILE_HOSTNAMES|turnstile\/v0|window\.turnstile/i, file);
-    if (!/core\/(human-check|http)\.mjs$/.test(file)) assert.doesNotMatch(text, /turnstile|challenges\.cloudflare\.com/i, file);
+    if (!/core\/(captcha|http)\.mjs$/.test(file)) assert.doesNotMatch(text, /turnstile|challenges\.cloudflare\.com/i, file);
   }
 });
 
@@ -192,7 +192,7 @@ test("the client solver is the vendored altcha-lib v1, byte for byte, with no ad
     const bytes = readFileSync(new URL(path, ROOT));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), BATCHF_VENDOR_PINS[path], path);
   }
-  assert.match(read("public/js/human-check.js"), /import\("\.\/vendor\/altcha-lib\/v1\/index\.js"\)/);
+  assert.match(read("public/js/captcha.js"), /import\("\.\/vendor\/altcha-lib\/v1\/index\.js"\)/);
   const reuse = read("REUSE.toml");
   assert.match(reuse, /public\/js\/vendor\/altcha-lib\/\*\*/);
 });

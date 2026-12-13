@@ -26,6 +26,7 @@
 // every byte. GIFs skip the cropper (cropping would drop their animation),
 // and if the cropper cannot load the picked file uploads as it is.
 import { t } from "./i18n.js";
+import { pinVendorElement } from "./vendor-cdn.js";
 
 // Mirrors constants.mjs AVATAR_CROP_SIZE (pinned equal by the tests).
 export const AVATAR_CROP_SIZE = 512;
@@ -62,7 +63,7 @@ function loadCropper(document) {
   cropperLoading ??= (async () => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = CROPPER_STYLESHEET;
+    pinVendorElement(link, "href", CROPPER_STYLESHEET);
     document.head.append(link);
     const module = await import(CROPPER_SCRIPT);
     return module.default;

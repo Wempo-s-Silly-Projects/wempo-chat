@@ -30,6 +30,7 @@
 // come for free. Appeal bodies run the word filter like every other stored
 // member-written text.
 import { assertNotBanned, assertSameOrigin, requireStaff } from "./core/auth.mjs";
+import { overturnCase } from "./cases.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson, requiredText } from "./core/http.mjs";
 import { verifyPassword } from "./core/passwords.mjs";
@@ -50,8 +51,11 @@ import { notifyStatement } from "./notifications.mjs";
 export const MAX_APPEAL_BODY_CHARS = 1000;
 const APPEAL_QUEUE_LIMIT = 100;
 
-async function decideAppeal(db, appeal, decision, moderatorId) {
+async function decideAppeal(db, appeal, decision, moderatorId, env = null, request = null) {
   const now = nowSeconds();
+  if (appeal.kind === "case" && appeal.case_id !== null && appeal.case_id !== undefined) {
+    return decideCaseAppeal(db, appeal, decision, moderatorId, env, request, now);
+  }
   if (decision === "deny") {
     const results = await db.batch([
       db.prepare(
@@ -87,6 +91,28 @@ async function decideAppeal(db, appeal, decision, moderatorId) {
   return json({ approved: true, id: appeal.id });
 }
 
+// Moderation v4: a case appeal is decided by a human; approving it IS the
+// case overturn (only that case's effects revert, through the holds rules).
+async function decideCaseAppeal(db, appeal, decision, moderatorId, env, request, now) {
+  const kase = await db.prepare("SELECT public_id FROM mod_cases WHERE id = ?").bind(Number(appeal.case_id)).first();
+  if (!kase) throw new HttpError(404, "Appeal not found.");
+  const claimed = await db.prepare(
+    "UPDATE appeals SET status = ?, decided_at = ?, decided_by = ? WHERE id = ? AND status = 'pending'",
+  ).bind(decision === "deny" ? "denied" : "approved", now, moderatorId, appeal.id).run();
+  if (Number(claimed.meta?.changes) !== 1) throw new HttpError(409, "That appeal was already decided.");
+  if (decision === "deny") {
+    await db.batch([
+      db.prepare(
+        "INSERT INTO mod_case_events (case_id, actor_id, actor_kind, action, created_at) VALUES (?, ?, 'staff', 'appeal_deny', ?)",
+      ).bind(Number(appeal.case_id), moderatorId, now),
+      notifyStatement(db, Number(appeal.user_id), "Your appeal was reviewed and denied."),
+    ]);
+    return json({ denied: true, id: appeal.id });
+  }
+  const result = await overturnCase(env, kase.public_id, { actorId: moderatorId, reason: "Appeal approved", viaAppeal: appeal.id, request });
+  return json({ approved: true, id: appeal.id, caseId: kase.public_id, skipped: result.skipped });
+}
+
 async function handleAppealAdminRoutes(request, env, url, path, method) {
   const db = env.FORUM_DB;
   if (path === "/api/admin/appeals" && method === "GET") {
@@ -94,8 +120,9 @@ async function handleAppealAdminRoutes(request, env, url, path, method) {
     const result = await db.prepare(
       "SELECT a.id, a.user_id, a.kind, a.body, a.status, a.created_at, a.decided_at, " +
         "a.ban_id, u.username, " +
-        "b.reason AS ban_reason, b.expires_at AS ban_expires_at " +
+        "b.reason AS ban_reason, b.expires_at AS ban_expires_at, c.public_id AS case_public_id, c.outcome AS case_outcome " +
         "FROM appeals a " +
+        "LEFT JOIN mod_cases c ON c.id = a.case_id " +
         "LEFT JOIN users u ON u.id = a.user_id " +
         "LEFT JOIN bans b ON b.id = a.ban_id " +
         "ORDER BY CASE a.status WHEN 'pending' THEN 0 ELSE 1 END, a.created_at ASC LIMIT " + APPEAL_QUEUE_LIMIT,
@@ -112,6 +139,8 @@ async function handleAppealAdminRoutes(request, env, url, path, method) {
         // Appeals are ban appeals since the auto-mod removal (v4.2); legacy
         // auto-mod appeal rows were pruned by migration 0039.
         banReason: row.ban_reason,
+        caseId: row.case_public_id || null,
+        caseOutcome: row.case_outcome || null,
         banExpiresAt: row.ban_expires_at === null || row.ban_expires_at === undefined
           ? null
           : Number(row.ban_expires_at),
@@ -128,11 +157,11 @@ async function handleAppealAdminRoutes(request, env, url, path, method) {
       throw new HttpError(404, "Appeal not found.");
     }
     const appeal = await db.prepare(
-      "SELECT a.id, a.user_id, a.kind, a.status, a.ban_id " +
+      "SELECT a.id, a.user_id, a.kind, a.status, a.ban_id, a.case_id " +
         "FROM appeals a WHERE a.id = ? LIMIT 1",
     ).bind(appealId).first();
     if (!appeal) throw new HttpError(404, "Appeal not found.");
-    return decideAppeal(db, appeal, decisionMatch[2], session.user.id);
+    return decideAppeal(db, appeal, decisionMatch[2], session.user.id, env, request);
   }
   return null;
 }
@@ -179,7 +208,7 @@ async function handleBanAppealRoute(request, env, url, path, method) {
   if (!user || !valid) throw new HttpError(401, "The username or password is incorrect.");
   const now = nowSeconds();
   const ban = await db.prepare(
-    "SELECT id FROM bans WHERE user_id = ? AND revoked_at IS NULL " +
+    "SELECT id, case_id FROM bans WHERE user_id = ? AND revoked_at IS NULL " +
       "AND (expires_at IS NULL OR expires_at > ?) ORDER BY id DESC LIMIT 1",
   ).bind(user.id, now).first();
   if (!ban) throw new HttpError(400, "That account has no active ban to appeal.");
@@ -191,10 +220,12 @@ async function handleBanAppealRoute(request, env, url, path, method) {
       ? "An appeal for this ban is already waiting for review."
       : "This ban was already appealed and reviewed.");
   }
+  // Moderation v4: a case-linked ban is appealed as its case (kind 'case').
+  const caseId = ban.case_id === null || ban.case_id === undefined ? null : Number(ban.case_id);
   const result = await db.prepare(
-    "INSERT INTO appeals (user_id, action_id, ban_id, kind, body, status, created_at) " +
-      "VALUES (?, NULL, ?, 'ban', ?, 'pending', ?)",
-  ).bind(user.id, ban.id, appealText, now).run();
+    "INSERT INTO appeals (user_id, action_id, ban_id, case_id, kind, body, status, created_at) " +
+      "VALUES (?, NULL, ?, ?, ?, ?, 'pending', ?)",
+  ).bind(user.id, ban.id, caseId, caseId === null ? "ban" : "case", appealText, now).run();
   return json({ appeal: { id: Number(result.meta?.last_row_id), status: "pending" } }, 201);
 }
 

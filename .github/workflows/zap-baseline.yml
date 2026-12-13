@@ -26,13 +26,13 @@ jobs:
       WRANGLER_SEND_METRICS: "false"
       FORUM_URL: http://localhost:8787
     steps:
-      - uses: actions/checkout@v7.0.1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6.1.1 # v6.1.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12.21.0
-      - uses: actions/setup-node@v7.2.0 # v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
@@ -41,7 +41,7 @@ jobs:
       # Local-only settings, written at job runtime and never committed. The
       # pepper is a fixed, public test value (not a secret: this throwaway
       # database holds no real accounts). No ALTCHA_HMAC_KEY (and no legacy
-      # TURNSTILE_SECRET to derive one from), so the human check is off for
+      # TURNSTILE_SECRET to derive one from), so the CAPTCHA is off for
       # the scan. SITE_ORIGIN points documents at the local copy.
       - name: Write local-only .dev.vars
         run: |
@@ -74,7 +74,7 @@ jobs:
       # The action runs the ZAP container with --network="host", so the
       # scanner reaches the runner's localhost directly.
       - name: ZAP baseline scan of the local forum
-        uses: zaproxy/action-baseline@v0.15.0 # v0.15.0
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
         with:
           target: http://localhost:8787
           # ghcr.io/zaproxy/zaproxy:stable pinned by digest (resolved 2026-11-21);

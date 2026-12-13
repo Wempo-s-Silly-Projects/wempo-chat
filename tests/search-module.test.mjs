@@ -68,7 +68,7 @@ const storeModule = (env, on) => env.__sqlite
 
 function onEnv(overrides = {}) {
   const search = makeSearchDb();
-  const env = makeEnv({ ASSETS: shellAssets(), HUMAN_CHECK: "off", SEARCH_DB: search.db, ...overrides });
+  const env = makeEnv({ ASSETS: shellAssets(), CAPTCHA: "off", SEARCH_DB: search.db, ...overrides });
   env.__search = search.sqlite;
   storeModule(env, true);
   return env;
@@ -123,7 +123,7 @@ const rebuild = async (env, session) => {
 // ------------------------------------------------------------- module off / setup
 
 test("module off (the default): /api/search/full and the backfill answer 404, the classic search stays", async () => {
-  const env = makeEnv({ ASSETS: shellAssets(), HUMAN_CHECK: "off", SEARCH_DB: makeSearchDb().db });
+  const env = makeEnv({ ASSETS: shellAssets(), CAPTCHA: "off", SEARCH_DB: makeSearchDb().db });
   const owner = await member(env, "admin");
   seedPost(env.__sqlite, { authorId: owner.id, body: "zebra crossing" });
   const response = await call(env, "/api/search/full?q=zebra");
@@ -139,7 +139,7 @@ test("module off (the default): /api/search/full and the backfill answer 404, th
 });
 
 test("setup: without the SEARCH_DB binding the module stays off even when the owner stored it on", async () => {
-  const env = makeEnv({ ASSETS: shellAssets(), HUMAN_CHECK: "off" });
+  const env = makeEnv({ ASSETS: shellAssets(), CAPTCHA: "off" });
   storeModule(env, true);
   assert.equal((await call(env, "/api/search/full?q=zebra")).status, 404);
   const page = await worker.fetch(new Request(ORIGIN + "/search?q=zebra"), env, {});
@@ -153,7 +153,7 @@ test("setup: without the SEARCH_DB binding the module stays off even when the ow
 });
 
 test("module off: /search is the honest not-found page and the meta lists search; on, it is a 200 page", async () => {
-  const env = makeEnv({ ASSETS: shellAssets(), HUMAN_CHECK: "off", SEARCH_DB: makeSearchDb().db });
+  const env = makeEnv({ ASSETS: shellAssets(), CAPTCHA: "off", SEARCH_DB: makeSearchDb().db });
   const off = await worker.fetch(new Request(ORIGIN + "/search?q=cats"), env, {});
   assert.equal(off.status, 404);
   assert.match(await off.text(), /<meta name="site-modules-off" content="[^"]*\bsearch\b[^"]*">/);

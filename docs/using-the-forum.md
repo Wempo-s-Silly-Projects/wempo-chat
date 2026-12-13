@@ -372,6 +372,14 @@ forum itself, never to anyone else, and are kept only as daily totals per
 kind of page for 90 days, with no IP address, account, cookie or browser
 details. **Do Not Track** or **Global Privacy Control** turns this off too.
 
+The forum's JavaScript libraries (the emoji picker, math, diagrams, video
+players and so on) load from **jsDelivr**, a free public code CDN, at fixed
+versions that your browser checks byte for byte before using them. That
+means jsDelivr (and the networks that run it) sees your IP address, your
+browser type and the forum's address when your browser fetches them, like
+any website you open. It gets no cookies, no page address and nothing you
+write. Details are in [vendor-libraries.md](vendor-libraries.md).
+
 If the forum runs the **WemposClaude** helper bot (an optional module that
 is off unless the owner turns it on), tagging `@WemposClaude` in a post, a
 reply or a lobby message sends that text (with spoilers hidden, cut to 1,500

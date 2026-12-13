@@ -28,7 +28,7 @@
 // this is the public face), no active ban — so a hide or a ban drops the pin
 // with no write and an unban restores it. Block pairs never reach it: the
 // profile payload refuses the pair before any read runs.
-import { assertNotBanned, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, requireUser } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson } from "./core/http.mjs";
 import { banFilterSql } from "./posts-feed.mjs";
@@ -69,7 +69,7 @@ export async function handleProfilePinRoutes(request, env, url, path, method) {
   if (path !== "/api/me/profile-pin" || (method !== "PUT" && method !== "DELETE")) return null;
   const session = await requireUser(request, env);
   const userId = Number(session.user.id);
-  await assertNotBanned(env, userId);
+  await assertCanPublish(env, userId);
   await rateLimit(request, env, "write", String(userId));
   const db = env.FORUM_DB;
   if (method === "DELETE") {

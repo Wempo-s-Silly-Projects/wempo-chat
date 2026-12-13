@@ -28,7 +28,7 @@ import { readFileSync } from "node:fs";
 import { makeEnv, makeLimiters } from "./helpers/d1.mjs";
 import { call, forgeSession, now, seedPost, seedUser, sha256 } from "./helpers/seed.mjs";
 import { D1_MAX_BOUND_PARAMS } from "../constants.mjs";
-import { MEMBER_NOTE_MAX, MEMBER_NOTES_LIMIT, SLOW_MODE_CHOICES } from "../api/staff-tools.mjs";
+import { MEMBER_NOTE_MAX, MEMBER_NOTES_LIMIT, SLOW_MODE_CHOICES } from "../api/admin-tools.mjs";
 import { ERROR_CODES } from "../api/core/error-codes.mjs";
 
 const AGENT_TOKEN = "w543-agent-token-0123456789abcdefghijklmn";
@@ -359,8 +359,8 @@ test("slow mode on the MCP reply tool: the same boundary, staff agents exempt", 
 });
 
 test("slow mode lookup: one statement, bound params only, served by indexes (no table scan)", async () => {
-  const source = readFileSync(new URL("../api/staff-tools.mjs", import.meta.url), "utf8");
-  const { SLOW_MODE_CHECK_SQL } = await import("../api/staff-tools.mjs");
+  const source = readFileSync(new URL("../api/admin-tools.mjs", import.meta.url), "utf8");
+  const { SLOW_MODE_CHECK_SQL } = await import("../api/admin-tools.mjs");
   assert.ok(source.includes("SLOW_MODE_CHECK_SQL"));
   assert.equal((SLOW_MODE_CHECK_SQL.match(/\?/g) || []).length, 3);
   const w = await world();

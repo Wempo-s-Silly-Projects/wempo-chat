@@ -102,7 +102,7 @@ test("the worker's /api responses carry the code (404 post, 429 limiter)", async
 
 test("worker.mjs routes /api errors through codedErrorReply, /mcp keeps the vendor reply", () => {
   const worker = read("worker.mjs");
-  assert.match(worker, /return codedErrorReply\(error, "Forum request failed:"\)/);
+  assert.match(worker, /return codedErrorReply\(error, "forum request failed:"\)/);
   assert.match(worker, /return errorReply\(error, "MCP request failed:"\)/);
 });
 

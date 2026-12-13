@@ -33,10 +33,9 @@
 // Every applied action writes automod_actions (actor 'AutoMod' + reason);
 // staff read it at GET /api/admin/automod and reverse hides/bans with the
 // normal Restore and Unban controls.
-import { applyUserBan } from "./bans.mjs";
 import { applyWordFilter } from "./filter.mjs";
 import { filterWords } from "./filterstore.mjs";
-import { hidePostsBatch } from "./mod-tools.mjs";
+import { openCase, readInfractions } from "./cases.mjs";
 import { requireStaff } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson, requiredText } from "./core/http.mjs";
@@ -48,12 +47,13 @@ export const AUTOMOD_DM_CONTEXT = 30;
 export const AUTOMOD_REASON_MAX = 480;
 export const AUTOMOD_BAN_PREFIX = "AutoMod: ";
 const ADMIN_LOG_LIMIT = 100;
-const SECONDS_PER_HOUR = 3600;
 const BEARER = /^Bearer ([\x21-\x7e]{1,512})$/;
 const CURSOR = /^p([0-9]{1,15})\.l([0-9]{1,15})\.w([0-9]{1,15})\.u([0-9]{1,15})\.d([0-9]{1,15})$/;
 const LIMIT = /^[0-9]{1,4}$/;
 const TARGET_TYPES = new Set(["post", "reply", "lobby", "wall", "profile", "dm"]);
-const ACTIONS = new Set(["hide", "ban", "report"]);
+const ACTIONS = new Set(["hide", "ban", "report", "warn"]);
+const CATEGORIES = new Set(["spam", "advertising", "harassment", "hate", "nsfw", "personal_info", "ban_evasion", "impersonation", "other"]);
+const SEVERITY_LEVELS = new Set(["light", "moderate", "severe"]);
 // Stored role literals (api/core/roles.mjs): never interpolate user input.
 const NOT_STAFF_SQL = `u.role NOT IN ('${ROLE_OWNER_DB}', '${ROLE_ADMIN_DB}')`;
 
@@ -221,18 +221,19 @@ const TARGET_SQL = {
 function readAction(body) {
   const rawType = typeof body?.type === "string" ? body.type : "";
   if (!TARGET_TYPES.has(rawType)) throw new HttpError(400, "Choose a valid target type.");
-  if (!ACTIONS.has(body.action)) throw new HttpError(400, "Choose hide, ban or report.");
+  if (!ACTIONS.has(body.action)) throw new HttpError(400, "Choose hide, ban, warn or report.");
   const id = body.id;
   if (!Number.isSafeInteger(id) || id < 1) throw new HttpError(400, "That target id is invalid.");
   const reason = requiredText(body.reason, "reason", AUTOMOD_REASON_MAX);
-  return { type: rawType === "reply" ? "post" : rawType, id, action: body.action, reason };
+  return { type: rawType === "reply" ? "post" : rawType, rawType, id, action: body.action, reason };
 }
 
 function readBanHours(raw) {
   const hours = typeof raw === "number" ? raw : NaN;
   if (!Number.isFinite(hours) || hours < 1) throw new HttpError(400, "Ban hours must be a positive number.");
-  // Clamp, never refuse: an over-long request still gets the capped ban.
-  return Math.min(Math.floor(hours), AUTOMOD_MAX_BAN_HOURS);
+  // Clamp, never refuse: an over-long request gets the capped ban now, and
+  // (v4) the longer length waits for staff as a pending_review suggestion.
+  return { enforced: Math.min(Math.floor(hours), AUTOMOD_MAX_BAN_HOURS), requested: Math.floor(hours) };
 }
 
 function logStatement(db, entry) {
@@ -242,29 +243,92 @@ function logStatement(db, entry) {
   ).bind(entry.action, entry.type, entry.id, entry.userId, entry.reason, entry.banId ?? null, entry.banHours ?? null, nowSeconds());
 }
 
-async function runHide(db, target, request) {
-  if (request.type !== "post") throw new HttpError(400, "Only posts and replies can be hidden.");
-  const hidden = await hidePostsBatch(db, [request.id], Number(target.user_id), null);
-  if (!hidden) return { already: true };
-  await logStatement(db, { ...request, userId: Number(target.user_id) }).run();
-  return {};
+// Moderation v4: every AutoMod action except `report` opens a real case.
+// The old runner payload {type, id, action, reason, ban_hours} keeps
+// working; optional category, severity and suggested_hours ride alongside.
+// Missing category -> 'other', and the runner's reason fills BOTH the
+// infraction's details (trimmed to 500) and the moderator note. Missing
+// severity comes from ban_hours (none -> light, <= 24h -> moderate, longer
+// -> severe).
+function automodInfraction(body, parsed, env, hours) {
+  const category = CATEGORIES.has(body.category) ? body.category : "other";
+  const severity = SEVERITY_LEVELS.has(body.severity)
+    ? body.severity
+    : hours === null ? "light" : hours <= AUTOMOD_MAX_BAN_HOURS ? "moderate" : "severe";
+  const content = parsed.action === "hide"
+    ? { contentKind: parsed.rawType === "reply" ? "reply" : "post", contentId: parsed.id }
+    : {};
+  const [infraction] = readInfractions([{
+    reason: category, severity, details: category === "other" ? parsed.reason.slice(0, 500) : null, ...content,
+  }], env);
+  return infraction;
 }
 
-async function runBan(db, env, target, request, rawHours) {
-  const banHours = readBanHours(rawHours);
-  const userId = Number(target.user_id);
-  const reason = applyWordFilter(AUTOMOD_BAN_PREFIX + request.reason, filterWords(env));
-  let banId;
+const moderatorNoteFor = (env, parsed) => applyWordFilter(parsed.reason, filterWords(env)).slice(0, 1000);
+
+async function alreadyRemovedByAutoMod(db, postId) {
+  return db.prepare(
+    "SELECT 1 FROM mod_infractions i JOIN mod_cases c ON c.id = i.case_id WHERE c.source = 'automod' " +
+      "AND c.status <> 'overturned' AND i.content_kind IN ('post', 'reply') AND i.content_id = ? LIMIT 1",
+  ).bind(postId).first();
+}
+
+async function runHide(db, env, request, target, parsed, body) {
+  if (parsed.type !== "post") throw new HttpError(400, "Only posts and replies can be hidden.");
+  if (await alreadyRemovedByAutoMod(db, parsed.id)) return { already: true };
+  const post = await db.prepare("SELECT visibility, staged_at FROM posts WHERE id = ?").bind(parsed.id).first();
+  if (!post || post.visibility !== "public") return { already: true };
+  let kase;
   try {
-    banId = await applyUserBan(db, {
-      targetId: userId, modId: null, reason, expiresAt: nowSeconds() + banHours * SECONDS_PER_HOUR,
+    kase = await openCase(env, request, {
+      targetId: Number(target.user_id), actor: { kind: "automod", id: null }, outcome: "removal",
+      infractions: [automodInfraction(body, parsed, env, null)], moderatorNote: moderatorNoteFor(env, parsed),
+    });
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 409) return { already: true };
+    throw error;
+  }
+  await logStatement(db, { ...parsed, userId: Number(target.user_id) }).run();
+  return { caseId: kase.id };
+}
+
+async function runBan(db, env, request, target, parsed, body) {
+  const { enforced: banHours, requested } = readBanHours(body.ban_hours);
+  const suggested = Number.isInteger(body.suggested_hours) && body.suggested_hours > requested
+    ? Math.min(body.suggested_hours, 366 * 24) : Math.min(requested, 366 * 24);
+  const longer = suggested > AUTOMOD_MAX_BAN_HOURS;
+  const userId = Number(target.user_id);
+  let kase;
+  try {
+    kase = await openCase(env, request, {
+      targetId: userId, actor: { kind: "automod", id: null }, outcome: "ban", hours: banHours,
+      // Anything past 24h waits for staff: a provisional 24h ban, the longer
+      // length stored as a suggestion only, never enforced on its own.
+      status: longer ? "pending_review" : "active",
+      suggestedHours: longer ? suggested : null,
+      infractions: [automodInfraction(body, parsed, env, suggested)], moderatorNote: moderatorNoteFor(env, parsed),
     });
   } catch (error) {
     if (error instanceof HttpError && error.status === 409) return { already: true, banHours };
     throw error;
   }
-  await logStatement(db, { ...request, userId, banId, banHours }).run();
-  return { banHours };
+  const row = await db.prepare("SELECT ban_id FROM mod_cases WHERE public_id = ?").bind(kase.id).first();
+  await logStatement(db, { ...parsed, userId, banId: row?.ban_id ?? null, banHours }).run();
+  return { banHours, caseId: kase.id, pendingReview: longer, ...(longer ? { suggestedHours: suggested } : {}) };
+}
+
+async function runWarn(db, env, request, target, parsed, body) {
+  const userId = Number(target.user_id);
+  const open = await db.prepare(
+    "SELECT 1 FROM mod_cases WHERE user_id = ? AND source = 'automod' AND outcome = 'warning' AND status = 'active' " +
+      "AND acknowledged_at IS NULL LIMIT 1",
+  ).bind(userId).first();
+  if (open) return { already: true };
+  const kase = await openCase(env, request, {
+    targetId: userId, actor: { kind: "automod", id: null }, outcome: "warning",
+    infractions: [automodInfraction(body, parsed, env, null)], moderatorNote: moderatorNoteFor(env, parsed),
+  });
+  return { caseId: kase.id };
 }
 
 async function runReport(db, target, request) {
@@ -285,8 +349,9 @@ async function handleAction(request, env) {
   if (!target) throw new HttpError(404, "Target not found.");
   if (isStaffRole(target.role)) throw new HttpError(403, "AutoMod never acts on staff.");
   let outcome;
-  if (parsed.action === "hide") outcome = await runHide(db, target, parsed);
-  else if (parsed.action === "ban") outcome = await runBan(db, env, target, parsed, body.ban_hours);
+  if (parsed.action === "hide") outcome = await runHide(db, env, request, target, parsed, body);
+  else if (parsed.action === "ban") outcome = await runBan(db, env, request, target, parsed, body);
+  else if (parsed.action === "warn") outcome = await runWarn(db, env, request, target, parsed, body);
   else outcome = await runReport(db, target, parsed);
   return json({ ok: true, action: parsed.action, type: parsed.type, id: parsed.id, ...outcome });
 }

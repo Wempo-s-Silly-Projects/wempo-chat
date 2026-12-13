@@ -25,7 +25,7 @@
 // account deletion — stays here this plan.
 import { archivePostRowsStatement } from "./core/archive.mjs";
 import { blockPairExists } from "./core/blocks.mjs";
-import { assertNotBanned, readSession, requireStaff, requireUser } from "./core/auth.mjs";
+import { assertCanPublish, assertNoUnackedWarning, assertNotBanned, readSession, requireStaff, requireUser } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, parseJsonSafely, rateLimit, readJson, readLimitedBody, requestContentType, requireMutationApplied } from "./core/http.mjs";
 import { normalizeBodyText } from "./core/text.mjs";
@@ -171,6 +171,7 @@ async function handleProfileUpdateRoute(request, env, url, path, method) {
     const session = await requireUser(request, env);
     await assertNotBanned(env, session.user.id);
     await rateLimit(request, env, "write", String(session.user.id));
+    await assertNoUnackedWarning(env, session.user.id);
     const body = await readJson(request, ME_JSON_BYTES);
     // Absent keys never touch their columns; both present together write in
     // one ban-gated UPDATE.
@@ -331,7 +332,7 @@ async function handleProfileUpdateRoute(request, env, url, path, method) {
 async function handleCssSetRoute(request, env, url, path, method) {
   if (path !== "/api/me/css" || method !== "POST") return null;
   const session = await requireUser(request, env);
-  await assertNotBanned(env, session.user.id);
+  await assertCanPublish(env, session.user.id);
   await rateLimit(request, env, "write");
   await rateLimit(request, env, "avatar-upload", String(session.user.id));
   const raw = await readLimitedBody(request, CUSTOM_CSS_MAX_BYTES + 1024);

@@ -166,7 +166,7 @@ test("modules: only the owner may toggle, with CSRF; unknown ids are 400; an off
   });
   assert.equal(noCsrf.status, 403, "no CSRF token");
   assert.equal((await put(owner, { id: "nope", enabled: false })).status, 400);
-  assert.equal((await put(owner, { id: "human-check", enabled: false })).status, 400, "read-only module");
+  assert.equal((await put(owner, { id: "captcha", enabled: false })).status, 400, "read-only module");
   assert.equal((await put(owner, { id: "chat", enabled: false })).status, 200);
   assert.equal((await call(env, "/api/chat")).status, 404);
   assert.equal((await call(env, "/api/dm/threads", { session: owner })).status, 404);

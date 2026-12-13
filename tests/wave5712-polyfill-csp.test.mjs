@@ -31,6 +31,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { secureResponse, securityHeaders } from "../api/core/http.mjs";
+import { VENDOR_CDN_SOURCE, VENDOR_IMPORT_MAP_HASH } from "../constants.mjs";
 import { cspHosts } from "./helpers/csp.mjs";
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
@@ -40,7 +41,8 @@ const scriptSrc = (csp) => (csp.match(/script-src ([^;]+);/) ?? [])[1] ?? "";
 test("the HTML leg's CSP allows no cdnjs source and still forbids inline and eval", () => {
   const csp = secureResponse(new Response("x")).headers.get("Content-Security-Policy");
   const sources = scriptSrc(csp).split(/\s+/);
-  assert.deepEqual(sources, ["'self'"]);
+  // 2026-12-13: the import map's exact hash and jsDelivr's /npm/ path only.
+  assert.deepEqual(sources, ["'self'", "'" + VENDOR_IMPORT_MAP_HASH + "'", VENDOR_CDN_SOURCE]);
   assert.equal(cspHosts(csp).has("cdnjs.cloudflare.com"), false);
   assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|https:\/\/\*|\s\*[\s;]/);
   assert.match(csp, /object-src 'none'/);
@@ -68,8 +70,10 @@ test("index.html loads the polyfill gate once, same-origin, before every module 
   assert.doesNotMatch(polyfill[0], /\b(async|defer|type="module")\b/, "classic blocking script so it runs before modules");
   const firstModule = tags.findIndex((tag) => /type="module"/.test(tag));
   assert.ok(tags.indexOf(polyfill[0]) < firstModule, "polyfill gate precedes the first module script");
-  const external = tags.filter((tag) => srcOrigin(tag) !== "https://wempos-forum.com");
-  assert.deepEqual(external, [], "no external script in the shell");
+  const external = tags.filter((tag) => srcOrigin(tag) !== null && srcOrigin(tag) !== "https://wempos-forum.com");
+  assert.deepEqual(external, [], "no external script tag in the shell (vendor modules ride the import map)");
+  const importMap = tags.findIndex((tag) => tag === '<script type="importmap">');
+  assert.ok(importMap >= 0 && importMap < firstModule, "the vendor import map precedes the first module script");
 });
 
 test("the vendored framework file is untouched (its CSP still lists Turnstile; the app strips it)", () => {

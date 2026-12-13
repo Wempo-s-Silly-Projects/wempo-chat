@@ -66,6 +66,7 @@ import { createAppearanceReset } from "../appearance-reset.js";
 import { createBoardRegulars } from "../board-regulars.js";
 import { createDataExportPanel, downloadMyData } from "../data-export.js";
 import { addSectionAnchors, createSettingsFilter } from "../settings-tools.js";
+import { renderModerationHistory } from "../mod-notices.js";
 import {
   buildSettingsHub,
   createSettingsLinkPanel,
@@ -259,6 +260,8 @@ function renderAccountSettings(session, createFunExtrasPanel = null) {
   // guess; a failed read just leaves both buttons unmarked. No roster wiring
   // rides here: an invisible member drops off the list on its next refresh.
   renderInvisibleToggle(account);
+  // Moderation v4: the member's own cases, with appeals (mod-notices.js).
+  renderModerationHistory(account);
   // Download my data (v4.23): explicit button; nothing is fetched until the
   // member presses it.
   account.append(createDataExportPanel(document));

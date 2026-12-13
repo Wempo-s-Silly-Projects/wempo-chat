@@ -31,6 +31,7 @@
 import { prefersReducedMotion } from "./focus-utils.js";
 import { t } from "./i18n.js";
 import { loadVendorScripts } from "./vendor-load.js";
+import { pinVendorElement } from "./vendor-cdn.js";
 
 export const DRIVER_SCRIPT_SRC = "/js/vendor/driver.js.iife.js";
 export const DRIVER_STYLE_HREF = "/js/vendor/driver.css";
@@ -53,11 +54,15 @@ export function tourSteps(document, translate = t) {
     .map(({ element, key }) => ({ element, popover: { description: escapeHtml(translate(key)) } }));
 }
 
+// Once per document (the link's href is the pinned jsDelivr URL, so it is
+// remembered here rather than looked up by its /js/vendor/ path).
+const styledDocuments = new WeakSet();
 function ensureStylesheet(document) {
-  if (document.querySelector(`link[href="${DRIVER_STYLE_HREF}"]`)) return;
+  if (styledDocuments.has(document)) return;
+  styledDocuments.add(document);
   const link = document.createElement("link");
   link.setAttribute("rel", "stylesheet");
-  link.setAttribute("href", DRIVER_STYLE_HREF);
+  pinVendorElement(link, "href", DRIVER_STYLE_HREF);
   document.head.append(link);
 }
 

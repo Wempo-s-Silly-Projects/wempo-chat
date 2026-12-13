@@ -172,6 +172,8 @@ export class FakeNode {
   }
   appendChild(node) { this.append(node); return node; }
   insertBefore(node, reference) {
+    // DOM spec: inserting a node before itself means before its next sibling.
+    if (reference === node) reference = this._nodes[this._nodes.indexOf(node) + 1] ?? null;
     const child = this._adopt(node);
     const at = reference ? this._nodes.indexOf(reference) : -1;
     this._nodes = at < 0
@@ -193,6 +195,24 @@ export class FakeNode {
     this.append(...nodes);
   }
   remove() { this.parentNode?._release?.(this); }
+  // ChildNode siblings (Moderation v4 desk/notice modules use them).
+  before(...nodes) {
+    const parent = this.parentNode;
+    if (!parent) return;
+    for (const node of nodes) parent.insertBefore(node, this);
+  }
+  after(...nodes) {
+    const parent = this.parentNode;
+    if (!parent) return;
+    const next = parent._nodes[parent._nodes.indexOf(this) + 1] ?? null;
+    for (const node of nodes) parent.insertBefore(node, next);
+  }
+  replaceWith(...nodes) {
+    const parent = this.parentNode;
+    if (!parent) return;
+    this.before(...nodes);
+    parent._release(this);
+  }
   contains(node) {
     for (let cur = node; cur; cur = cur.parentNode) if (cur === this) return true;
     return false;

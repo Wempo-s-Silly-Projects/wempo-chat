@@ -43,6 +43,7 @@ import { SORTABLE_TABLE_SELECTOR, makeTablesSortable } from "../public/js/sortab
 import { countUpStats } from "../public/js/stat-count.js";
 import { HEADROOM_QUERY, initHeadroom } from "../public/js/header-headroom.js";
 import { createLeaderboardTable } from "../public/js/leaderboard-table.js";
+import { vendorLicense } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -70,18 +71,8 @@ test("each Batch J vendor file is the approved upstream build, byte for byte", (
   }
 });
 
-test("REUSE.toml gives each Batch J vendor file its own MIT block after the Prism one", () => {
-  const reuse = read("REUSE.toml");
-  const prismAt = reuse.indexOf('"public/js/vendor/**"');
-  for (const [file, [, holder]] of Object.entries(VENDOR)) {
-    const at = reuse.indexOf('"public/js/vendor/' + file + '"');
-    assert.ok(at > prismAt, file + " annotated after the vendor/** block");
-    const next = reuse.indexOf("[[annotations]]", at);
-    const block = reuse.slice(at, next === -1 ? undefined : next);
-    assert.match(block, /SPDX-License-Identifier = "MIT"/, file);
-    assert.match(block, /precedence = "override"/, file);
-    assert.ok(block.includes(holder), file + " names " + holder);
-  }
+test("vendor-cdn.js pins each Batch J vendor file as MIT", () => {
+  for (const file of Object.keys(VENDOR)) assert.equal(vendorLicense("/js/vendor/" + file), "MIT", file);
 });
 
 // ---------------------------------------------------------------- keys

@@ -57,6 +57,7 @@ import {
   loadSiteHealth,
 } from "../desk/merged-sections.js";
 import { createModulesPanel } from "../desk/modules.js";
+import { createCasesPanel, createReleaseHoldsForm } from "../desk/cases.js";
 import { createStaffPickLog } from "../desk/staff-picks.js";
 import { threadLockPath } from "../thread-lock.js";
 import { focusPageHeading } from "../focus-utils.js";
@@ -72,6 +73,7 @@ const DESK_SECTIONS = [
   { slug: "dashboard", labelKey: "admin.section.dashboard" },
   { slug: "reports", labelKey: "admin.section.allReports" },
   { slug: "appeals", labelKey: "admin.section.appeals" },
+  { slug: "cases", labelKey: "admin.section.cases" },
   { slug: "media", labelKey: "admin.section.media" },
   { slug: "css", labelKey: "admin.section.css" },
   { slug: "hidden", labelKey: "admin.section.hidden" },
@@ -99,6 +101,18 @@ const DESK_BUILDERS = {
     ledeKey: "admin.lede.allReports",
     load: (view) => loadReports(view, api),
     build: (data, user) => buildReports(data, document, user),
+  },
+  // Moderation v4: open, confirm, amend and overturn cases; the mod log.
+  "cases": {
+    ledeKey: "admin.lede.cases",
+    load: async () => {
+      const [pending, events] = await Promise.all([
+        api("/api/admin/cases?status=pending_review"),
+        api("/api/admin/case-events"),
+      ]);
+      return { pending: pending.cases, events: events.events };
+    },
+    build: (data, user) => createCasesPanel(data, document, api, user),
   },
   "appeals": {
     ledeKey: "admin.lede.appeals",
@@ -590,10 +604,22 @@ export const ACTIONS = {
       setMessage(t("desk.notes.deleted"));
     },
     "post-restore": async (button) => {
-      const data = await api("/api/admin/posts/unhide", { method: "POST", body: { ids: [Number(button.dataset.postId)] } });
-      await state.renderRoute(state.activeRoute);
-      focusPageHeading(main);
-      setMessage(tn("admin.msg.restored", data.restored));
+      const ids = [Number(button.dataset.postId)];
+      const restored = async (data) => {
+        await state.renderRoute(state.activeRoute);
+        focusPageHeading(main);
+        setMessage(tn("admin.msg.restored", data.restored));
+      };
+      try {
+        await restored(await api("/api/admin/posts/unhide", { method: "POST", body: { ids } }));
+      } catch (error) {
+        // Moderation v4: someone else still holds it. Offer their holds.
+        if (!Array.isArray(error?.stillHeld) || button.parentNode?.querySelector(".release-holds")) throw error;
+        button.after(createReleaseHoldsForm(document, error.stillHeld, async ({ release, reason }) => {
+          await restored(await api("/api/admin/posts/unhide", { method: "POST", body: { ids, release, reason } }));
+        }));
+        setMessage(error.message, true);
+      }
     },
     // Pinned (C5): the mod desk's pin/unpin — POST to the admin route and
     // re-render; the payload's pinnedAt decides which control each card shows.

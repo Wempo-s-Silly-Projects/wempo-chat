@@ -44,7 +44,7 @@ export const formatBanCountdown = (expiresAt, now = null) => {
   return formatDuration(expiresAt - current, currentLocale());
 };
 
-export function renderBannedScreen(main, { reason, expiresAt, username = "", password = "" }) {
+export function renderBannedScreen(main, { reason, expiresAt, caseId = null, username = "", password = "" }) {
   const document = main.ownerDocument;
   const panel = document.createElement("section");
   panel.className = "panel banned-screen";
@@ -55,6 +55,8 @@ export function renderBannedScreen(main, { reason, expiresAt, username = "", pas
   addText(document, panel, "p",
     typeof reason === "string" && reason ? reason : t("banned.noReason"),
     "banned-reason");
+  // Moderation v4: name the case so an appeal can point at it.
+  if (typeof caseId === "string" && caseId) addText(document, panel, "p", t("banned.caseId", { id: caseId }), "banned-case muted");
   if (typeof expiresAt === "number" && Number.isFinite(expiresAt)) {
     const countdown = addText(document, panel, "p", "", "banned-countdown");
     const tick = () => {

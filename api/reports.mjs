@@ -115,6 +115,12 @@ async function hidePostForOpenReport(db, reportId, modId, now) {
       "UPDATE posts SET visibility = 'hidden' WHERE id = (" +
         "SELECT post_id FROM reports WHERE id = ? AND status = 'open')",
     ).bind(reportId),
+    // Moderation v4: the hiding moderator's hold, in the same batch.
+    db.prepare(
+      "INSERT OR IGNORE INTO mod_holds (target_kind, target_id, target_field, holder_kind, holder_id, created_at) " +
+        "SELECT CASE WHEN p.parent_id IS NULL THEN 'post' ELSE 'reply' END, p.id, NULL, 'staff', ?, ? " +
+        "FROM posts p WHERE p.id = (SELECT post_id FROM reports WHERE id = ? AND status = 'open') AND p.visibility = 'hidden'",
+    ).bind(modId, now, reportId),
     db.prepare(
       "UPDATE reports SET status = 'actioned', resolved_at = ?, resolved_by = ? " +
         "WHERE id = ? AND status = 'open'",
@@ -122,7 +128,7 @@ async function hidePostForOpenReport(db, reportId, modId, now) {
     // v5.43: a resolved report keeps no claim.
     db.prepare("DELETE FROM report_claims WHERE report_id = ?").bind(reportId),
   ]);
-  if (Number(results[1]?.meta?.changes) !== 1) {
+  if (Number(results[2]?.meta?.changes) !== 1) {
     throw new HttpError(409, "This report was already resolved by another mod.");
   }
 }

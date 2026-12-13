@@ -19,18 +19,18 @@
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
 // Self-hosting part 1 (v5.17.0): the instance's public origin, the Wempo
-// Accounts origin and the human-check key come from config. The owner's
+// Accounts origin and the CAPTCHA key come from config. The owner's
 // deployment sets SITE_ORIGIN / ACCOUNTS_ORIGIN / ALTCHA_HMAC_KEY (Batch F;
 // Turnstile retired) and must behave exactly as before; an instance that sets
 // none of them answers on its own request origin with no redirect and no
-// human check (rate limits stay on).
+// CAPTCHA (rate limits stay on).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { requireHumanCheck } from "../worker.mjs";
+import worker, { requireCaptcha } from "../worker.mjs";
 import { makeEnv } from "./helpers/d1.mjs";
 import { forgeSession, makeRequest, seedPost, seedUser } from "./helpers/seed.mjs";
 import { wempoAccountsSignInUrl, wempoAccountsSignOutUrl } from "../public/js/sso.js";
-import { humanCheckEnabled, takeHumanCheckPayload } from "../public/js/human-check.js";
+import { captchaEnabled, takeCAPTCHAPayload } from "../public/js/captcha.js";
 
 const OWNER_ORIGIN = "https://wempos-forum.com";
 // The owner's host must never leak into a self-hosted copy. Checked by
@@ -137,53 +137,53 @@ test("a malformed SITE_ORIGIN is ignored (request origin, no redirect)", async (
   assert.equal(card.transport.endpoint, SELF_HOST + "/mcp");
 });
 
-// ---- human check: skipped only when the instance has no key ---------------
+// ---- CAPTCHA: skipped only when the instance has no key ---------------
 
-test("requireHumanCheck: no key means no check at all", async () => {
+test("requireCaptcha: no key means no check at all", async () => {
   const request = new Request(SELF_HOST + "/api/auth/login", { method: "POST" });
-  await requireHumanCheck(request, makeEnv({ HUMAN_CHECK: "altcha" }), {});
+  await requireCaptcha(request, makeEnv({ CAPTCHA: "altcha" }), {});
 });
 
-test("requireHumanCheck: a configured key still refuses a missing or junk payload", async () => {
+test("requireCaptcha: a configured key still refuses a missing or junk payload", async () => {
   const request = new Request(OWNER_ORIGIN + "/api/auth/login", { method: "POST" });
-  const env = makeEnv({ ALTCHA_HMAC_KEY: "owner-key-0123456789abcdef0123456789", HUMAN_CHECK: "altcha" });
+  const env = makeEnv({ ALTCHA_HMAC_KEY: "owner-key-0123456789abcdef0123456789", CAPTCHA: "altcha" });
   await assert.rejects(
-    requireHumanCheck(request, env, {}),
-    (error) => error.status === 403 && /Human verification is required/.test(error.message),
+    requireCaptcha(request, env, {}),
+    (error) => error.status === 403 && /CAPTCHA is required/.test(error.message),
   );
-  await assert.rejects(requireHumanCheck(request, env, { altcha: "not-base64-json" }), (error) => error.status === 403);
+  await assert.rejects(requireCaptcha(request, env, { altcha: "not-base64-json" }), (error) => error.status === 403);
 });
 
 test("POST /api/posts: no key posts without a proof; with a key the proof is required", async () => {
-  const open = makeEnv({ HUMAN_CHECK: "altcha" });
+  const open = makeEnv({ CAPTCHA: "altcha" });
   const member = await seedUser(open.__sqlite, { username: "NoCaptcha" });
   const session = forgeSession(open.__sqlite, member);
   const ok = await worker.fetch(makeRequest("/api/posts", { method: "POST", session, body: { body: "no captcha here", board: "general" } }), open, {});
   assert.equal(ok.status, 201, await ok.clone().text());
 
-  const guarded = makeEnv({ ALTCHA_HMAC_KEY: "owner-key-0123456789abcdef0123456789", HUMAN_CHECK: "altcha" });
+  const guarded = makeEnv({ ALTCHA_HMAC_KEY: "owner-key-0123456789abcdef0123456789", CAPTCHA: "altcha" });
   const other = await seedUser(guarded.__sqlite, { username: "Captcha" });
   const otherSession = forgeSession(guarded.__sqlite, other);
   const refused = await worker.fetch(makeRequest("/api/posts", { method: "POST", session: otherSession, body: { body: "needs a token", board: "general" } }), guarded, {});
   assert.equal(refused.status, 403);
-  assert.match((await refused.json()).error, /Human verification is required/);
+  assert.match((await refused.json()).error, /CAPTCHA is required/);
   assert.equal(guarded.__sqlite.prepare("SELECT COUNT(*) AS n FROM posts").get().n, 0);
 });
 
-// ---- client config: Accounts origin + human check -------------------------
+// ---- client config: Accounts origin + CAPTCHA -------------------------
 
-test("the HTML shell carries the configured Accounts origin and the human-check flag", async () => {
-  const env = makeEnv({ ACCOUNTS_ORIGIN: "https://accounts.wempos-forum.com", ALTCHA_HMAC_KEY: "k".repeat(32), HUMAN_CHECK: "altcha" });
+test("the HTML shell carries the configured Accounts origin and the CAPTCHA flag", async () => {
+  const env = makeEnv({ ACCOUNTS_ORIGIN: "https://accounts.wempos-forum.com", ALTCHA_HMAC_KEY: "k".repeat(32), CAPTCHA: "altcha" });
   const html = await (await fetchAt(env, OWNER_ORIGIN + "/", { headers: { Accept: "text/html" } })).text();
   assert.match(html, /<meta name="accounts-origin" content="https:\/\/accounts\.wempos-forum\.com">/);
-  assert.match(html, /<meta name="human-check" content="altcha">/);
+  assert.match(html, /<meta name="captcha" content="altcha">/);
 });
 
 test("unset Accounts origin / key: no config metas in the shell", async () => {
   const env = makeEnv({ ACCOUNTS_ORIGIN: undefined });
   const html = await (await fetchAt(env, SELF_HOST + "/", { headers: { Accept: "text/html" } })).text();
   assert.doesNotMatch(html, /name="accounts-origin"/);
-  assert.doesNotMatch(html, /name="human-check"/);
+  assert.doesNotMatch(html, /name="captcha"/);
   assert.match(html, /<meta name="app-build"/);
 });
 
@@ -220,11 +220,11 @@ test("sso.js: every Accounts link targets the configured ACCOUNTS_ORIGIN", () =>
   });
 });
 
-test("human-check.js: the flag comes from the shell; none configured means no proof needed", async () => {
-  withMetas({ "human-check": "altcha" }, () => assert.equal(humanCheckEnabled(), true));
+test("captcha.js: the flag comes from the shell; none configured means no proof needed", async () => {
+  withMetas({ "captcha": "altcha" }, () => assert.equal(captchaEnabled(), true));
   const payload = withMetas({}, () => {
-    assert.equal(humanCheckEnabled(), false);
-    return takeHumanCheckPayload({});
+    assert.equal(captchaEnabled(), false);
+    return takeCAPTCHAPayload({});
   });
   assert.equal(await payload, "");
 });
