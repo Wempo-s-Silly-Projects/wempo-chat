@@ -31,6 +31,7 @@ import vm from "node:vm";
 import * as constants from "../constants.mjs";
 import { secureResponse, securityHeaders } from "../api/core/http.mjs";
 import { renderBodyBlocks } from "../public/js/render.js";
+import { vendorLicense, vendorUrl } from "../public/js/vendor-cdn.js";
 import { KATEX_CSS, KATEX_OPTIONS, KATEX_SRC, MATH_MAX_CHARS, splitMath, typesetMath } from "../public/js/math.js";
 import {
   ANSI_PURIFY_CONFIG, INPLACE_PURIFY_CONFIG, PURIFY_SRC, SVG_PURIFY_CONFIG, moveInlineStyles, purifyInPlace,
@@ -73,28 +74,17 @@ test("the KaTeX stylesheet's woff2 fonts all ship beside it (other formats are n
   assert.ok(shipped.every((name) => name.endsWith(".woff2")), "only woff2 is vendored");
 });
 
-test("REUSE.toml annotates each new vendor path with its upstream licence; the texts ship", () => {
-  const reuse = read("REUSE.toml");
-  const block = (path) => reuse.split("[[annotations]]").find((part) => part.includes(`path = "${path}"`));
+test("vendor-cdn.js pins each rendering library with its upstream licence", () => {
   const expected = {
     "public/js/vendor/purify.min.js": "MPL-2.0 OR Apache-2.0",
-    "public/js/vendor/katex/**": "MIT",
+    "public/js/vendor/katex/katex.min.js": "MIT",
+    "public/js/vendor/katex/katex.min.css": "MIT",
     "public/js/vendor/mermaid.min.js": "MIT",
     "public/js/vendor/svg-pan-zoom.min.js": "BSD-2-Clause",
     "public/js/vendor/ansi_up.js": "MIT",
     "public/js/vendor/json-formatter.umd.js": "MIT",
   };
-  for (const [path, licence] of Object.entries(expected)) {
-    const found = block(path);
-    assert.ok(found, path);
-    assert.ok(found.includes(`SPDX-License-Identifier = "${licence}"`), path);
-    assert.match(found, /precedence = "override"/, path);
-  }
-  // The narrower blocks must come after the Prism catch-all (last match wins).
-  assert.ok(reuse.indexOf('"public/js/vendor/**"') < reuse.indexOf('"public/js/vendor/purify.min.js"'));
-  for (const id of ["MIT", "Apache-2.0", "MPL-2.0", "BSD-2-Clause"]) {
-    assert.ok(existsSync(new URL(`LICENSES/${id}.txt`, ROOT)), id);
-  }
+  for (const [path, licence] of Object.entries(expected)) assert.equal(vendorLicense(path), licence, path);
 });
 
 // ---------------------------------------------------------------- constants
@@ -112,19 +102,20 @@ test("the Batch C caps live in root constants.mjs and the client mirrors them ex
 
 // ---------------------------------------------------------------- CSP
 
-test("CSP unchanged: script-src pinned, no unsafe-eval/inline, fonts ride default-src 'self'", () => {
+test("CSP: script-src pinned, no unsafe-eval/inline, KaTeX fonts only from the pinned CDN path", () => {
   for (const csp of [secureResponse(new Response("x")).headers.get("Content-Security-Policy"),
     securityHeaders(new Headers()).get("Content-Security-Policy")]) {
     assert.doesNotMatch(csp, /unsafe-eval|unsafe-inline|wasm-unsafe-eval/);
     assert.match(csp, /default-src 'self';/);
     // 'self' plus, at most, exact sha256 hashes (v5.79 embeds add WaveSurfer's
-    // one static shadow <style>); never 'unsafe-inline'.
-    assert.match(csp, /style-src 'self'(?: 'sha256-[A-Za-z0-9+/=]+')*;/);
-    assert.doesNotMatch(csp, /font-src/, "no font-src: default-src 'self' covers the KaTeX fonts");
+    // one static shadow <style>) and jsDelivr's /npm/ path; never 'unsafe-inline'.
+    assert.match(csp, /style-src 'self'(?: 'sha256-[A-Za-z0-9+/=]+')*(?: https:\/\/cdn\.jsdelivr\.net\/npm\/)?;/);
   }
   const html = secureResponse(new Response("x")).headers.get("Content-Security-Policy");
-  // Slate 2026-11-22-e: self-hosted core-js, so script-src is 'self' alone.
-  assert.match(html, /(?:^|; )script-src 'self';/);
+  // KaTeX's fonts come with its stylesheet from the pinned jsDelivr copy.
+  assert.match(html, /(?:^|; )font-src 'self' https:\/\/cdn\.jsdelivr\.net\/npm\/;/);
+  // 2026-12-13: 'self', the import map's hash and the pinned CDN path only.
+  assert.match(html, /(?:^|; )script-src 'self' 'sha256-[A-Za-z0-9+/=]+' https:\/\/cdn\.jsdelivr\.net\/npm\/;/);
   assert.doesNotMatch(html, /cdnjs/);
 });
 
@@ -405,10 +396,16 @@ test("math in a body loads KaTeX (script + same-origin stylesheet) and nothing e
   const article = document.createElement("article");
   renderBodyBlocks({ body: "area $\\pi r^2$" }, document, article);
   await tick();
-  assert.ok(srcs(appended).includes(KATEX_SRC));
-  assert.ok(srcs(appended).includes(KATEX_CSS));
-  assert.ok(!srcs(appended).includes(MERMAID_SRC));
-  for (const src of srcs(appended)) assert.match(src, /^\/js\/vendor\/[\w/.-]+$/);
+  assert.ok(srcs(appended).includes(vendorUrl(KATEX_SRC)));
+  assert.ok(srcs(appended).includes(vendorUrl(KATEX_CSS)));
+  assert.ok(!srcs(appended).includes(vendorUrl(MERMAID_SRC)));
+  // Every one is a pinned jsDelivr file, loaded with its SRI hash.
+  for (const node of appended) {
+    const src = node.getAttribute("src") ?? node.getAttribute("href");
+    assert.match(src, /^https:\/\/cdn\.jsdelivr\.net\/npm\/[\w@./-]+@\d[\w.-]*\/[\w/.-]+$/);
+    assert.match(node.getAttribute("integrity"), /^sha384-[A-Za-z0-9+/]{64}$/);
+    assert.equal(node.getAttribute("crossorigin"), "anonymous");
+  }
 });
 
 test("a mermaid fence loads Mermaid and DOMPurify lazily; the source block stays as the fallback", async () => {
@@ -416,8 +413,8 @@ test("a mermaid fence loads Mermaid and DOMPurify lazily; the source block stays
   const article = document.createElement("article");
   renderBodyBlocks({ body: "```mermaid\ngraph TD; A-->B\n```" }, document, article);
   await tick();
-  assert.ok(srcs(appended).includes(MERMAID_SRC));
-  assert.ok(srcs(appended).includes(PURIFY_SRC));
+  assert.ok(srcs(appended).includes(vendorUrl(MERMAID_SRC)));
+  assert.ok(srcs(appended).includes(vendorUrl(PURIFY_SRC)));
   assert.ok(findByClass(article, "post-codeblock"), "source kept until a diagram replaces it");
 });
 

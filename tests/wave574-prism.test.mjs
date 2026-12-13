@@ -395,15 +395,16 @@ test("the line-number gutter uses logical properties (RTL-safe)", () => {
 
 // ---------------------------------------------------------------- CSP
 
-test("CSP is unchanged: same script origins, style-src 'self', nothing inline", () => {
+test("CSP: Prism adds no script origin, style-src stays hashes + the pinned CDN, nothing inline", () => {
   const csp = secureResponse(new Response("x")).headers.get("Content-Security-Policy");
   const scriptSrc = (csp.match(/script-src ([^;]+);/) ?? [])[1].split(/\s+/);
-  // Slate 2026-11-22-e dropped cdnjs entirely; Prism must not widen it again.
-  assert.deepEqual(scriptSrc, ["'self'"]);
+  // Slate 2026-11-22-e dropped cdnjs; since 2026-12-13 script-src is 'self',
+  // the import map's hash and jsDelivr's /npm/ path, and Prism adds nothing.
+  assert.deepEqual(scriptSrc, ["'self'", "'" + constants.VENDOR_IMPORT_MAP_HASH + "'", constants.VENDOR_CDN_SOURCE]);
   assert.doesNotMatch(csp, /cdnjs/);
   // v5.76 (Batch D) deliberately adds one hash: WaveSurfer's static shadow style.
-  assert.match(csp, /style-src 'self' 'sha256-[A-Za-z0-9+/]+=*';/);
-  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|font-src/);
+  assert.match(csp, /style-src 'self' 'sha256-[A-Za-z0-9+/]+=*' https:\/\/cdn\.jsdelivr\.net\/npm\/;/);
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
 });
 
 test("no inline script: the loader builds script elements; index.html gains no Prism tag", () => {
@@ -411,5 +412,6 @@ test("no inline script: the loader builds script elements; index.html gains no P
   const loader = read("public/js/code-highlight.js");
   assert.match(loader, /createElement\("script"\)/);
   assert.doesNotMatch(loader, /innerHTML|textContent\s*=|\.text\s*=/);
-  assert.doesNotMatch(read("public/index.html"), /prism/i);
+  // The import map lists the pinned command-line plugin URL, but no <script> tag names Prism.
+  assert.doesNotMatch(read("public/index.html"), /<script\b[^>]*prism/i);
 });

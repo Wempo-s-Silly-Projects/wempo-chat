@@ -22,9 +22,11 @@
 // the vendored zxcvbn-ts (MIT; dictionaries: common + English). Advisory
 // only — it adds no rule beyond the existing minimum — and it runs entirely
 // in the page: the password is never sent, logged, or stored. The ~1.8 MB of
-// bundles load lazily (same-origin classic scripts, CSP 'self') the first
-// time someone types into a watched field.
+// bundles load lazily (classic scripts from their pinned, SRI-checked jsDelivr
+// copies, fetched without cookies) the first time someone types into a
+// watched field. Only the library code comes from the CDN: no password does.
 import { t } from "./i18n.js";
+import { pinVendorElement } from "./vendor-cdn.js";
 
 export const ZXCVBN_SCRIPTS = Object.freeze([
   "/js/vendor/zxcvbn-ts/core.js",
@@ -62,8 +64,7 @@ export function scorePassword(globals, password) {
 function loadZxcvbn(document) {
   if (!loading) {
     loading = ZXCVBN_SCRIPTS.reduce((previous, src) => previous.then(() => new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = src;
+      const script = pinVendorElement(document.createElement("script"), "src", src);
       script.onload = resolve;
       script.onerror = () => reject(new Error(src));
       document.head.append(script);

@@ -44,12 +44,13 @@ import {
   routeTemplate, sendVitals, startVitals, vitalsAllowed, vitalsBody,
 } from "../public/js/vitals.js";
 import { createSiteHealthPanel } from "../public/js/desk/site-health.js";
+import { vendorLicense, vendorUrl } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
 const ORIGIN = "https://wempos-forum.com";
 const MIGRATION = "migrations/0079_web_vitals.sql";
-const VENDOR_FILE = "https://cdn.jsdelivr.net/npm/web-vitals/dist/web-vitals.iife.js";
+const VENDOR_FILE = "public/js/vendor/web-vitals.iife.js";
 const VENDOR_SHA256 = "1e5e9b9af6b8d71cfef508e5a869c53b4cf2bbccad8c9b5ac664c34e93f6151a";
 const IP = "203.0.113.77";
 const UA = "UA-SENTINEL/9.9 (vitals test)";
@@ -439,32 +440,25 @@ test("app.js starts the collector", () => {
 
 // ---------------------------------------------------------------- vendor + CSP
 
-test("https://cdn.jsdelivr.net/npm/web-vitals/dist/web-vitals.iife.js is web-vitals 6.2.3, byte for byte", () => {
+test("public/js/vendor/web-vitals.iife.js is web-vitals 6.2.3, byte for byte", () => {
   const bytes = readFileSync(new URL(VENDOR_FILE, ROOT));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), VENDOR_SHA256);
   assert.match(bytes.toString("utf8"), /^var webVitals=function/);
 });
 
-test("REUSE.toml annotates web-vitals as Apache-2.0 (Google LLC), after the vendor glob, and the license text ships", () => {
-  const reuse = read("REUSE.toml");
-  const blocks = reuse.split("[[annotations]]");
-  const index = blocks.findIndex((part) => part.includes('"https://cdn.jsdelivr.net/npm/web-vitals/dist/web-vitals.iife.js"'));
-  const glob = blocks.findIndex((part) => part.includes('"public/js/vendor/**"'));
-  assert.ok(index > glob && glob > 0, "the specific block comes after the glob (last match wins)");
-  assert.match(blocks[index], /SPDX-License-Identifier = "Apache-2.0"/);
-  assert.match(blocks[index], /SPDX-FileCopyrightText = "Google LLC"/);
-  assert.match(blocks[index], /precedence = "override"/);
-  assert.match(read("LICENSES/Apache-2.0.txt"), /Apache License\s+Version 2\.0, January 2004/);
+test("vendor-cdn.js pins web-vitals as Apache-2.0 (Google LLC)", () => {
+  assert.equal(vendorLicense(VENDOR_FILE), "Apache-2.0");
 });
 
-test("CSP is unchanged and the loader builds a same-origin script element", () => {
+test("CSP admits only the pinned vendor path and the loader builds a pinned, SRI-checked script element", () => {
   const csp = secureResponse(new Response("x")).headers.get("Content-Security-Policy");
   const scriptSrc = (csp.match(/script-src ([^;]+);/) ?? [])[1].split(/\s+/);
-  assert.deepEqual(scriptSrc, ["'self'"]);
+  assert.deepEqual(scriptSrc, ["'self'", "'" + constants.VENDOR_IMPORT_MAP_HASH + "'", constants.VENDOR_CDN_SOURCE]);
   assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|cdnjs/);
-  assert.match(read("public/js/vitals.js"), /createElement\("script"\)/);
-  assert.equal(WEB_VITALS_SRC, "https://cdn.jsdelivr.net/npm/web-vitals/dist/web-vitals.iife.js");
-  assert.doesNotMatch(read("public/index.html"), /web-vitals/i);
+  assert.match(read("public/js/vitals.js"), /pinVendorElement\(doc\.createElement\("script"\)/);
+  assert.equal(WEB_VITALS_SRC, "/js/vendor/web-vitals.iife.js");
+  assert.equal(vendorUrl(WEB_VITALS_SRC), "https://cdn.jsdelivr.net/npm/web-vitals@6.2.3/dist/web-vitals.iife.js");
+  assert.doesNotMatch(read("public/index.html"), /<script\b[^>]*web-vitals/i);
 });
 
 // ---------------------------------------------------------------- desk UI

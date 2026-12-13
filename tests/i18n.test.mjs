@@ -46,8 +46,11 @@ const placeholders = (value) => [...value.matchAll(PLACEHOLDER)].map((match) => 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
   entry.isDirectory() ? walk(join(dir, entry.name)) : entry.name.endsWith(".js") ? [join(dir, entry.name)] : []);
 // public/js/vendor/** is vendored verbatim (Prism, v5.74) and never edited,
-// so its upstream literals are not ours to translate.
-const clientFiles = () => walk(JS_DIR).filter((file) => !file.endsWith("/i18n.js") && !file.includes("/vendor/"));
+// so its upstream literals are not ours to translate. vendor-cdn.js is the
+// pin table for those libraries (URLs, SRI hashes, SPDX expressions): data,
+// never painted.
+const clientFiles = () => walk(JS_DIR).filter((file) => !file.endsWith("/i18n.js") &&
+  !file.includes("/vendor/") && !file.endsWith("/vendor-cdn.js"));
 
 test("detectLocale: stored choice, then browser list, regional and script fallbacks, then English", () => {
   assert.equal(detectLocale("fr", ["de-DE"]), "fr");

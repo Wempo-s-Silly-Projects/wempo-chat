@@ -1,0 +1,7 @@
+# Never deploy the local vendor cache: browsers load those libraries from
+# jsDelivr (public/js/vendor-cdn.js). The four self-hosted files still ship.
+js/vendor/*
+!js/vendor/core-js.js
+!js/vendor/picmo.css
+!js/vendor/plyr.svg
+!js/vendor/prism.js

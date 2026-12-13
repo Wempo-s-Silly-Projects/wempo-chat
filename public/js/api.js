@@ -20,6 +20,7 @@
 
 import { t } from "./i18n.js";
 import { API_RETRY_ATTEMPTS, createLimit, isRetryableMethod, withRetry } from "./request-retry.js";
+import { vendorPin } from "./vendor-cdn.js";
 let csrfToken = "";
 
 export const setCsrfToken = (token) => {
@@ -58,7 +59,7 @@ export const setRetrySleep = (sleep) => {
 
 const isAbort = (error) => error?.name === "AbortError";
 
-async function sendOnce(path, { method, body, idempotencyKey, signal }) {
+async function sendOnce(path, { method, body, idempotencyKey, signal, integrity }) {
   const headers = { Accept: "application/json" };
   const mutating = !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase());
   if (body !== undefined && !(body instanceof FormData)) {
@@ -69,7 +70,10 @@ async function sendOnce(path, { method, body, idempotencyKey, signal }) {
   return fetch(path, {
     method,
     headers,
-    credentials: "same-origin",
+    // A pinned vendor file (jsDelivr) goes without credentials and must
+    // match its SRI hash; everything else is a same-origin forum request.
+    credentials: integrity ? "omit" : "same-origin",
+    ...(integrity ? { integrity } : {}),
     signal,
     body: body === undefined ? undefined :
       body instanceof FormData ? body : JSON.stringify(body),
@@ -127,7 +131,12 @@ const sessionStore = () => {
 export const api = async (path, {
   method = "GET", body, idempotencyKey, idempotent = false, signal, as, retry,
 } = {}) => {
-  const response = await fetchWithRetry(path, { method, body, idempotencyKey, idempotent, signal, retry });
+  // GETs of vendor data (emojibase, the EFF wordlist) go to their pinned
+  // jsDelivr copy with its integrity (public/js/vendor-cdn.js).
+  const pin = method === "GET" ? vendorPin(path) : null;
+  const response = await fetchWithRetry(pin ? pin.url : path, {
+    method, body, idempotencyKey, idempotent, signal, retry, integrity: pin?.integrity,
+  });
   if (as === "blob" && response.ok) return response.blob();
   if (response.status === 204) return null;
   let result;

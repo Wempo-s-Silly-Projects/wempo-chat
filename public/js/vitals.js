@@ -21,16 +21,18 @@
 // Anonymous Core Web Vitals, so staff can see how fast the site feels
 // (desk → Site health). Nothing runs when the browser sends Global Privacy
 // Control or Do Not Track. Otherwise, once the page is idle, the vendored
-// web-vitals build (https://cdn.jsdelivr.net/npm/web-vitals/dist/web-vitals.iife.js, Apache-2.0) loads
-// as one same-origin script, and when the page is hidden ONE beacon goes to
-// /api/vitals with the landing page's route NAME and the measured values —
-// no URL, no id, no cookie read, no storage, no third party. The server keeps
-// only daily totals (api/vitals.mjs).
+// web-vitals 6.2.3 build (Apache-2.0) loads as one script from its pinned,
+// SRI-checked jsDelivr copy (public/js/vendor-cdn.js; fetched without
+// cookies), and when the page is hidden ONE beacon goes to /api/vitals with
+// the landing page's route NAME and the measured values — no URL, no id, no
+// cookie read, no storage; the beacon itself never leaves the forum. The
+// server keeps only daily totals (api/vitals.mjs).
 import { ROUTE_NAMES, routeForPath } from "./router.js";
 import { siteModuleOn } from "./site-modules.js";
+import { pinVendorElement } from "./vendor-cdn.js";
 
 export const VITALS_ENDPOINT = "/api/vitals";
-export const WEB_VITALS_SRC = "https://cdn.jsdelivr.net/npm/web-vitals/dist/web-vitals.iife.js";
+export const WEB_VITALS_SRC = "/js/vendor/web-vitals.iife.js";
 // Mirrors constants.mjs VITALS_METRICS (pinned equal by
 // tests/wave576-web-vitals.test.mjs).
 export const VITALS_METRICS = Object.freeze(["LCP", "INP", "CLS", "FCP", "TTFB"]);
@@ -71,8 +73,7 @@ export function sendVitals(nav, fetchImpl, body) {
 
 function appendScript(doc, src) {
   return new Promise((resolve, reject) => {
-    const script = doc.createElement("script");
-    script.setAttribute("src", src);
+    const script = pinVendorElement(doc.createElement("script"), "src", src);
     script.async = true;
     script.addEventListener("load", () => resolve(), { once: true });
     script.addEventListener("error", () => reject(new Error(src)), { once: true });

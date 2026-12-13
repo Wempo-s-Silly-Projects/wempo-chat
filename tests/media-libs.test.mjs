@@ -28,6 +28,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { t } from "../public/js/i18n.js";
 import { carriesLocation, isAnimatedImage, prepareImageUpload } from "../public/js/upload-prep.js";
+import { vendorLicense } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -83,7 +84,6 @@ const countingCompress = () => {
   const compress = async (input) => { calls.push(input); return new File([png(1, 1)], "x", { type: "image/png" }); };
   return { calls, compress };
 };
-const reuseBlock = (path) => read("REUSE.toml").split("[[annotations]]").find((part) => part.includes(`"${path}"`));
 
 // ------------------------------------------------------------ is-animated
 
@@ -123,7 +123,7 @@ test("is-animated: the in-house chunk walker is gone and the library loads lazil
   assert.doesNotMatch(prep, /^import .*is-animated/m, "never a static import");
 });
 
-test("is-animated 3.0.22 is vendored verbatim (src/), MIT in REUSE.toml", () => {
+test("is-animated 3.0.22 is vendored verbatim (src/), pinned MIT", () => {
   const pins = {
     "public/js/vendor/is-animated/index.mjs": "ce63cde62e37085d119d28975f0a6629cfc8e18839501e995459aba61aa49b44",
     "public/js/vendor/is-animated/utils/gif.mjs": "1d1c642d5d34740e18d0ed70ed1b9fe593c3cc8689b006e2cb2b5c83957d6d7f",
@@ -132,11 +132,7 @@ test("is-animated 3.0.22 is vendored verbatim (src/), MIT in REUSE.toml", () => 
     "public/js/vendor/is-animated/utils/avif.mjs": "665bff2fff2ddb7ae7a23c8a9f4418f264bcf502484b2fbb8d4db6a17d6c5eca",
   };
   for (const [path, digest] of Object.entries(pins)) assert.equal(sha256(path), digest, path);
-  const block = reuseBlock("public/js/vendor/is-animated/**");
-  assert.ok(block, "REUSE.toml annotates is-animated");
-  assert.equal(block.match(/SPDX-License-Identifier/g).length, 1);
-  assert.match(block, /SPDX-License-Identifier = "MIT"/);
-  assert.match(block, /precedence = "override"/);
+  for (const path of Object.keys(pins)) assert.equal(vendorLicense(path), "MIT", path);
 });
 
 // ------------------------------------------------------------ exifr
@@ -198,15 +194,12 @@ test("exifr: a successful re-encode never loads the parser", async () => {
   assert.equal(located, 0);
 });
 
-test("exifr: lite build vendored verbatim, imported lazily, MIT in REUSE.toml", () => {
+test("exifr: lite build vendored verbatim, imported lazily, pinned MIT", () => {
   assert.equal(sha256("public/js/vendor/exifr/lite.esm.mjs"),
     "9c18a09ddc50bb7f4171fa292e5593d6bf4b96857783b6e8e20cc6c0a53c73c1");
   const prep = read("public/js/upload-prep.js");
   assert.match(prep, /import\("\.\/vendor\/exifr\/lite\.esm\.mjs"\)/);
-  const block = reuseBlock("public/js/vendor/exifr/**");
-  assert.ok(block, "REUSE.toml annotates exifr");
-  assert.equal(block.match(/SPDX-License-Identifier/g).length, 1);
-  assert.match(block, /SPDX-License-Identifier = "MIT"/);
+  assert.equal(vendorLicense("public/js/vendor/exifr/lite.esm.mjs"), "MIT");
 });
 
 // ------------------------------------------------------------ screenfull
@@ -309,8 +302,5 @@ test("screenfull: the lightbox builds the toggle; the library loads lazily, verb
   assert.doesNotMatch(source, /^import .*screenfull/m);
   assert.equal(sha256("public/js/vendor/screenfull.js"),
     "4246711b342018b0f257f8fa6047f240a21af6218c7e79cab5c662e810bb3e01");
-  const block = reuseBlock("public/js/vendor/screenfull.js");
-  assert.ok(block, "REUSE.toml annotates screenfull");
-  assert.equal(block.match(/SPDX-License-Identifier/g).length, 1);
-  assert.match(block, /SPDX-License-Identifier = "MIT"/);
+  assert.equal(vendorLicense("public/js/vendor/screenfull.js"), "MIT");
 });

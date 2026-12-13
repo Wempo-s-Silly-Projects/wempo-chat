@@ -21,10 +21,13 @@
 // Code highlighting (v5.74, slate 2026-11-22-d): the vendored Prism build
 // (public/js/vendor/prism.js, MIT) loads lazily, same-origin, in manual mode,
 // and only once a rendered body holds a fenced block that names a language.
-// The CSP is untouched: both scripts are 'self' and built with createElement.
+// Prism is a custom download build, so it stays self-hosted; its command-line
+// plugin is the published one, loaded from its pinned jsDelivr copy with SRI.
+// Both script elements are built with createElement (no inline script).
 // Blocks Prism never sees (no or unsafe language, over the size cap, Prism
 // failed to load) stay exactly the plain text they were before.
 import { needsCommandLine } from "./command-line.js";
+import { pinVendorElement } from "./vendor-cdn.js";
 
 // Mirrors constants.mjs (pinned equal by tests/wave574-prism.test.mjs).
 export const CODE_LINE_NUMBERS_MIN_LINES = 5;
@@ -61,11 +64,10 @@ export function codeBlockPlan(info, text) {
   return { languageClass, highlight, lineNumbers: highlight && lineCount >= CODE_LINE_NUMBERS_MIN_LINES };
 }
 
-// One classic same-origin script; resolves on load, rejects on error.
+// One classic script (pinned when it is a jsDelivr file); resolves on load, rejects on error.
 function appendScript(document, src, attributes = {}) {
   return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.setAttribute("src", src);
+    const script = pinVendorElement(document.createElement("script"), "src", src);
     for (const [name, value] of Object.entries(attributes)) script.setAttribute(name, value);
     script.addEventListener("load", () => resolve(), { once: true });
     script.addEventListener("error", () => reject(new Error(src)), { once: true });

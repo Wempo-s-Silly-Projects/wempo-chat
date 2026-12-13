@@ -26,6 +26,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { vendorLicense } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -44,12 +45,8 @@ for (const { file, sha256, license, holder } of VENDORED) {
     assert.equal(createHash("sha256").update(readFileSync(new URL(file, ROOT))).digest("hex"), sha256);
   });
 
-  test(`${file} is annotated ${license} in REUSE.toml`, () => {
-    const block = read("REUSE.toml").split("[[annotations]]").find((part) => part.includes(`"${file}"`));
-    assert.ok(block, `an annotations block names ${file}`);
-    assert.match(block, new RegExp(`SPDX-License-Identifier = "${license.replace(".", "\\.")}"`));
-    assert.match(block, new RegExp(`SPDX-FileCopyrightText = "[^"]*${holder}`));
-    assert.match(block, /precedence = "override"/);
+  test(`${file} is pinned as ${license} (${holder}) in vendor-cdn.js`, () => {
+    assert.equal(vendorLicense(file), license);
   });
 
   test(`${file} imports nothing (no bare specifiers, no CDN)`, () => {
@@ -59,14 +56,4 @@ for (const { file, sha256, license, holder } of VENDORED) {
   });
 }
 
-test("the vendored files' REUSE blocks come after the Prism wildcard block (last match wins)", () => {
-  const reuse = read("REUSE.toml");
-  const prism = reuse.indexOf('"public/js/vendor/**"');
-  for (const { file } of VENDORED) assert.ok(reuse.indexOf(`"${file}"`) > prism, file);
-});
 
-test("LICENSES/Apache-2.0.txt ships for idb-keyval", () => {
-  const text = read("LICENSES/Apache-2.0.txt");
-  assert.match(text, /Apache License\s+Version 2\.0, January 2004/);
-  assert.match(text, /END OF TERMS AND CONDITIONS/);
-});

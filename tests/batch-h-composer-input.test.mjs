@@ -44,6 +44,7 @@ import { COMPOSER_AUTOGROW_MAX_PX, attachAutogrow } from "../public/js/autogrow.
 import { createComposePreview } from "../public/js/compose-preview.js";
 import { FakeNode, findByClass, makeFakeDocument } from "./helpers/fake-dom.mjs";
 import { MiniDOMParser } from "./helpers/mini-html.mjs";
+import { VENDOR_PINS, vendorLicense } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -140,27 +141,17 @@ test("the vendored emojibase-data 18.0.0 tree (data + messages per locale) is pi
   assert.deepEqual(readdirSync(dir).sort(), [...EMOJIBASE_LOCALES].sort());
 });
 
-test("REUSE.toml annotates every new vendored file as MIT with its upstream copyright", () => {
-  const blocks = read("REUSE.toml").split("[[annotations]]");
-  const holders = {
-    "public/js/vendor/text-field-edit.js": "Federico Brigante",
-    "public/js/vendor/turndown.js": "Dom Christie",
-    "public/js/vendor/picmo.js": "Joe Attardi",
-    "public/js/vendor/picmo.css": "Joe Attardi",
-    "public/js/vendor/fuzzysort.min.js": "Stephen Kamenar",
-    "public/js/vendor/split.js": "Nathan Cahill",
-    "public/js/vendor/emojibase/**": "Miles Johnson",
-  };
-  for (const [path, holder] of Object.entries(holders)) {
-    const block = blocks.find((part) => part.includes(`"${path}"`));
-    assert.ok(block, "an annotations block names " + path);
-    assert.match(block, /SPDX-License-Identifier = "MIT"/);
-    assert.match(block, /precedence = "override"/);
-    assert.ok(block.includes(holder), path + " credits " + holder);
+test("every composer library is pinned MIT; the self-hosted picmo.css keeps its own MIT block", () => {
+  for (const path of ["text-field-edit.js", "turndown.js", "picmo.js", "fuzzysort.min.js", "split.js"]) {
+    assert.equal(vendorLicense("public/js/vendor/" + path), "MIT", path);
   }
-  // Specific blocks must come after the public/js/vendor/** glob (last wins).
-  const reuse = read("REUSE.toml");
-  assert.ok(reuse.indexOf('"public/js/vendor/text-field-edit.js"') > reuse.indexOf('"public/js/vendor/**"'));
+  for (const [path, , , license] of VENDOR_PINS.filter(([path]) => path.startsWith("emojibase/"))) {
+    assert.equal(license, "MIT", path);
+  }
+  const block = read("REUSE.toml").split("[[annotations]]").find((part) => part.includes('"public/js/vendor/picmo.css"'));
+  assert.ok(block, "picmo.css (self-hosted) is annotated");
+  assert.match(block, /SPDX-License-Identifier = "MIT"/);
+  assert.ok(block.includes("Joe Attardi"));
 });
 
 test("caps live in root constants.mjs and the client mirrors them", () => {

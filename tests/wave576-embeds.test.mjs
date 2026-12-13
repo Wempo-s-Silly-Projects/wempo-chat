@@ -45,6 +45,7 @@ import { MODEL_VIEWER_SRC, modelViewerConfig } from "../public/js/embeds/model.j
 import { renderBodyBlocks } from "../public/js/render.js";
 import { t } from "../public/js/i18n.js";
 import { FakeNode, findByClass, makeFakeDocument } from "./helpers/fake-dom.mjs";
+import { vendorLicense } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -67,7 +68,12 @@ for (const [path, [sha, license]] of Object.entries(VENDOR)) {
   test(`${path} is the approved upstream build, byte for byte`, () => {
     assert.equal(createHash("sha256").update(readFileSync(new URL(path, ROOT))).digest("hex"), sha);
   });
-  test(`REUSE.toml annotates ${path} as ${license}`, () => {
+  test(`${path} is ${license}`, () => {
+    // Pinned files record their licence in vendor-cdn.js; plyr.svg is self-hosted, so REUSE.toml does.
+    if (vendorLicense(path)) {
+      assert.equal(vendorLicense(path), license);
+      return;
+    }
     const block = read("REUSE.toml").split("[[annotations]]").find((part) => part.includes(`"${path}"`));
     assert.ok(block, "an annotations block names " + path);
     assert.ok(block.includes(`SPDX-License-Identifier = "${license}"`), license);
@@ -75,9 +81,7 @@ for (const [path, [sha, license]] of Object.entries(VENDOR)) {
   });
 }
 
-test("every licence the vendored files use ships under LICENSES/", () => {
-  assert.match(read("LICENSES/Apache-2.0.txt"), /Apache License\s+Version 2\.0, January 2004/);
-  assert.match(read("LICENSES/BSD-3-Clause.txt"), /Redistribution and use in source and binary forms/);
+test("the self-hosted Plyr sprite's MIT licence text ships under LICENSES/", () => {
   assert.match(read("LICENSES/MIT.txt"), /^MIT License/);
 });
 
@@ -101,7 +105,7 @@ test("embed constants live in constants.mjs and the client mirrors them exactly"
 });
 
 const wavesurferStyleHash = () => {
-  const source = read("https://cdn.jsdelivr.net/npm/wavesurfer.js/dist/wavesurfer.esm.js");
+  const source = read("public/js/vendor/wavesurfer.esm.js");
   const open = "<style${i?` nonce=\"${i}\"`:\"\"}>";
   const start = source.indexOf(open);
   assert.ok(start > 0, "the vendored renderer still injects its one shadow <style>");
@@ -465,19 +469,20 @@ test("CSP: frame-src adds youtube-nocookie.com and nothing else", () => {
 test("CSP: img-src gains no YouTube thumbnail host; blob: only for locally decoded model textures", () => {
   const csp = htmlCsp();
   assert.deepEqual(directive(csp, "img-src"), ["'self'", "data:", "blob:"]);
-  assert.doesNotMatch(csp, /ytimg|www\.youtube\.com|cdn\.plyr\.io|gstatic|jsdelivr/);
+  // jsDelivr appears only as the pinned vendor path (2026-12-13), never for images.
+  assert.doesNotMatch(csp, /ytimg|www\.youtube\.com|cdn\.plyr\.io|gstatic|unpkg/);
 });
 
-test("CSP: media-src is same-origin plus blob: (MSE for hls.js), connect-src adds only blob:", () => {
+test("CSP: media-src is same-origin plus blob: (MSE for hls.js), connect-src adds blob: and the pinned vendor path", () => {
   const csp = htmlCsp();
   assert.deepEqual(directive(csp, "media-src"), ["'self'", "blob:"]);
-  assert.deepEqual(directive(csp, "connect-src"), ["'self'", "blob:"]);
+  assert.deepEqual(directive(csp, "connect-src"), ["'self'", "blob:", constants.VENDOR_CDN_SOURCE]);
 });
 
-test("CSP: style-src is 'self' plus exactly the WaveSurfer shadow-style hash; script-src unchanged", () => {
+test("CSP: style-src is 'self', exactly the WaveSurfer shadow-style hash and the pinned vendor path", () => {
   const csp = htmlCsp();
-  assert.deepEqual(directive(csp, "style-src"), ["'self'", `'${wavesurferStyleHash()}'`]);
-  assert.deepEqual(directive(csp, "script-src"), ["'self'"]);
+  assert.deepEqual(directive(csp, "style-src"), ["'self'", `'${wavesurferStyleHash()}'`, constants.VENDOR_CDN_SOURCE]);
+  assert.deepEqual(directive(csp, "script-src"), ["'self'", `'${constants.VENDOR_IMPORT_MAP_HASH}'`, constants.VENDOR_CDN_SOURCE]);
   assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|worker-src|cdnjs|\s\*[\s;]/);
 });
 

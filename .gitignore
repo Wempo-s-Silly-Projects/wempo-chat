@@ -25,3 +25,12 @@ coverage/
 
 # Firecrawl scrape output (local tool cache)
 .firecrawl/
+
+# Vendored browser libraries are served from jsDelivr (public/js/vendor-cdn.js);
+# this folder is a local cache filled by scripts/vendor-fetch.mjs for the tests.
+# The four self-hosted files (SELF_HOSTED_VENDOR) stay committed.
+/public/js/vendor/*
+!/public/js/vendor/core-js.js
+!/public/js/vendor/picmo.css
+!/public/js/vendor/plyr.svg
+!/public/js/vendor/prism.js

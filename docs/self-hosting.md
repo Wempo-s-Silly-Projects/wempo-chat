@@ -101,7 +101,7 @@ always on, whatever you pick.
 | `captcha` | What it does |
 |---|---|
 | `anubis` (default) | [Anubis](https://github.com/TecharoHQ/anubis) checks browsers before pages load (see "Running Anubis" below). Until it is set up, or whenever it cannot be reached, the forum falls back to the `altcha` check. |
-| `altcha` | A lightweight check you host yourself: signing up, signing in and posting cost a browser a second or two of hashing (ALTCHA; no third-party script, frame or cookie). |
+| `altcha` | A lightweight check you host yourself: signing up, signing in and posting cost a browser a second or two of hashing (ALTCHA; no third-party frame, cookie or service; its solver library loads pinned from jsDelivr). |
 | `off` | No CAPTCHA. |
 
 For `altcha`, set the mode and store a long random key as a secret:

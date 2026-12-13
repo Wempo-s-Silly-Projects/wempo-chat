@@ -39,6 +39,7 @@ import { LANG_DETECT_MIN_CHARS, applyPostLanguage, detectLanguage } from "../pub
 import { addPreviewButtons, standaloneLink } from "../public/js/link-preview.js";
 import { renderBodyBlocks } from "../public/js/render.js";
 import { FakeNode, findByClass, makeFakeDocument } from "./helpers/fake-dom.mjs";
+import { VENDOR_PINS } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -74,19 +75,12 @@ test("each vendored library file is the upstream release, byte for byte", () => 
   }
 });
 
-test("REUSE.toml annotates each new vendor folder MIT with its upstream holder, after the Prism block", () => {
-  const reuse = read("REUSE.toml");
-  const blocks = reuse.split("[[annotations]]");
-  const prismAt = blocks.findIndex((part) => part.includes('"public/js/vendor/**"'));
-  for (const [folder, holder] of [
-    ["tldts", "Rémi Berson"], ["punycode", "Mathias Bynens"],
-    ["bad-words-next", "Void Resort"], ["franc-min", "Titus Wormer"],
-  ]) {
-    const at = blocks.findIndex((part) => part.includes(`"public/js/vendor/${folder}/**"`));
-    assert.ok(at > prismAt, folder + " block comes after (and so overrides) the Prism catch-all");
-    assert.match(blocks[at], /SPDX-License-Identifier = "MIT"/);
-    assert.match(blocks[at], /precedence = "override"/);
-    assert.ok(blocks[at].includes(holder), folder + " names " + holder);
+test("vendor-cdn.js pins every file of each reader-safety library as MIT", () => {
+  // tldts (Rémi Berson), punycode (Mathias Bynens), bad-words-next (Void Resort), franc-min (Titus Wormer).
+  for (const folder of ["tldts", "punycode", "bad-words-next", "franc-min"]) {
+    const rows = VENDOR_PINS.filter(([path]) => path.startsWith(folder + "/"));
+    assert.ok(rows.length > 0, folder);
+    for (const [path, , , license] of rows) assert.equal(license, "MIT", path);
   }
 });
 

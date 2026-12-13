@@ -32,7 +32,9 @@
 // lives in the CAPTCHA helpers).
 import { parse as parseMediaType } from "content-type";
 import secureJson from "secure-json-parse";
-import { RATE_LIMIT_BINDINGS, WAVESURFER_STYLE_HASH, YOUTUBE_EMBED_ORIGIN } from "../../constants.mjs";
+import {
+  RATE_LIMIT_BINDINGS, VENDOR_CDN_SOURCE, VENDOR_IMPORT_MAP_HASH, WAVESURFER_STYLE_HASH, YOUTUBE_EMBED_ORIGIN,
+} from "../../constants.mjs";
 import {
   HttpError,
   MAX_JSON_BYTES,
@@ -81,9 +83,12 @@ export function json(data, status = 200, headers = {}) {
 // securityHeaders hook (the framework's own extension point for a divergent
 // app); the vendored framework file stays untouched. Only static-leg
 // (ASSETS) responses carry it; JSON, feeds, images and discovery keep the
-// vendor set. Slate 2026-11-22-e: the cdnjs polyfill service (v5.71.2) is
-// replaced by a self-hosted core-js build, so script-src stays the vendor's
-// bare 'self' and no splice widens it.
+// vendor set. Slate 2026-11-22-e replaced the cdnjs polyfill service with a
+// self-hosted core-js build. Since 2026-12-13 (owner decision) the vendored
+// libraries load from jsDelivr: script-src, style-src, font-src (KaTeX) and
+// connect-src (emojibase, the EFF wordlist) admit only its /npm/ path, every
+// file there is pinned to a version and checked by SRI (public/js/vendor-cdn.js),
+// and script-src admits the inline import map by its exact hash.
 // Splices run on the policy AFTER securityHeaders has retired Turnstile (its
 // origin is gone and the then-empty frame-src dropped). Each names the exact
 // directive it widens. v5.76 embeds: frame-src admits youtube-nocookie only
@@ -91,9 +96,10 @@ export function json(data, status = 200, headers = {}) {
 // thumbnail host; blob: covers hls.js MediaSource and <model-viewer> textures;
 // the style hash admits exactly WaveSurfer's static shadow <style>.
 const DOCUMENT_CSP_SPLICES = [
-  ["style-src 'self';", "style-src 'self' '" + WAVESURFER_STYLE_HASH + "';"],
-  ["img-src 'self' data:;", "img-src 'self' data: blob:; media-src 'self' blob:;"],
-  ["connect-src 'self';", "connect-src 'self' blob:;"],
+  ["script-src 'self';", "script-src 'self' '" + VENDOR_IMPORT_MAP_HASH + "' " + VENDOR_CDN_SOURCE + ";"],
+  ["style-src 'self';", "style-src 'self' '" + WAVESURFER_STYLE_HASH + "' " + VENDOR_CDN_SOURCE + ";"],
+  ["img-src 'self' data:;", "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' " + VENDOR_CDN_SOURCE + ";"],
+  ["connect-src 'self';", "connect-src 'self' blob: " + VENDOR_CDN_SOURCE + ";"],
   ["object-src 'none';", "frame-src " + YOUTUBE_EMBED_ORIGIN + "; object-src 'none';"],
 ];
 
