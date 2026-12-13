@@ -31,7 +31,7 @@
 // with the right hash are left alone, so a warm run makes no requests.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { VENDOR_PINS } from "../public/js/vendor-cdn.js";
@@ -77,7 +77,10 @@ async function getBytes(url) {
 
 async function fetchPackage(name, version) {
   const metadata = JSON.parse((await getBytes(REGISTRY + name.replace("/", "%2f") + "/" + version)).toString("utf8"));
-  const tarball = await getBytes(metadata.dist.tarball);
+  // Only ever download from the registry itself, whatever the metadata says.
+  const tarballUrl = String(metadata.dist?.tarball ?? "");
+  if (!tarballUrl.startsWith(REGISTRY)) throw new Error(`${name}@${version}: tarball is not on ${REGISTRY}`);
+  const tarball = await getBytes(tarballUrl);
   const expected = metadata.dist.integrity;
   const algorithm = String(expected).split("-")[0];
   if (sriOf(tarball, algorithm) !== expected) throw new Error(`${name}@${version}: tarball integrity mismatch`);
@@ -87,7 +90,9 @@ async function fetchPackage(name, version) {
 export async function fetchVendor({ log = console.log } = {}) {
   const packages = new Map();
   for (const [path, spec, integrity] of VENDOR_PINS) {
-    const target = join(CACHE, path);
+    const target = resolve(CACHE, path);
+    // Pins are repo data, but never let one write outside the vendor cache.
+    if (!target.startsWith(CACHE + sep)) throw new Error(`${path}: outside public/js/vendor/`);
     if (existsSync(target) && sriOf(readFileSync(target)) === integrity) continue;
     const { name, version, file } = parseSpec(spec);
     const key = name + "@" + version;
