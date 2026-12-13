@@ -10,7 +10,7 @@
   "admin.lede.bans": "active bans with unban forms, plus user search to act on anyone directly.",
   "admin.lede.chatLog": "the full public chat log — banned authors included:3",
   "admin.lede.css": "custom profile CSS awaiting review. approved themes serve scoped and sandboxed.",
-  "admin.lede.dmLog": "the full 1:1 DM stream with both participants named — same scrutiny as the chat.",
+  "admin.lede.dmLog": "the full 1:1 message log, with both participants identified.",
   "admin.lede.filter": "the word filter — edit the full list, or bulk-add pasted entries (evil EVIL words ahead view at your discretion).",
   "admin.lede.gifs": "GIF submissions for da gallery",
   "admin.lede.hidden": "hidden posts and everything by actively banned members, bodies included (also view at your own discretion, these posts werent hidden for nothing)",
