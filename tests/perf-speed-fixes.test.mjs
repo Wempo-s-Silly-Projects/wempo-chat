@@ -20,8 +20,8 @@
 
 // Speed fixes (perf seat, Site Health: thread TTFB ~3 s): the thread page's
 // independent D1 reads overlap instead of queueing; the post detail read
-// moves its view-count UPDATE onto waitUntil; the client paints replies
-// without waiting on the tags read. Every visibility check stays.
+// moves its view-count UPDATE onto waitUntil. Every visibility check stays.
+// (The client's tags-read pin left with thread tags on 2026-12-15.)
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -181,11 +181,3 @@ test("wrangler.toml turns on Smart Placement; the example offers it opt-in (top 
   }
 });
 
-test("post.js: the tags read never blocks painting the replies", () => {
-  const source = readFileSync(new URL("../public/js/routes/post.js", import.meta.url), "utf8");
-  const render = source.slice(source.indexOf("async function renderPostRoute"), source.indexOf("\n}\n", source.indexOf("async function renderPostRoute")));
-  assert.doesNotMatch(render, /await\s+appendThreadTags/, "appendThreadTags is started, not awaited inline");
-  const tagsAwait = render.search(/await\s+tagsReady/);
-  const repliesPaint = render.indexOf("main.append(replyList)");
-  assert.ok(repliesPaint > 0 && tagsAwait > repliesPaint, "any wait on tags comes after the replies are painted");
-});

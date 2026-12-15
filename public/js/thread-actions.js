@@ -112,7 +112,7 @@ function createGroup(document, postId, name, items) {
   return group;
 }
 
-// Tags and the TL;DR join the card's header area, just above the action row.
+// The TL;DR joins the card's header area, just above the action row.
 export function placeInThreadHeader(card, node) {
   if (!node) return;
   const row = actionRowOf(card);
@@ -137,25 +137,19 @@ function isDuplicateEntry(node, { share, shareHasCopyLink, currentPath }) {
   return node.tagName === "A" && Boolean(currentPath) && linkPath(node) === currentPath;
 }
 
-// organizeThreadActions(document, card, { postId, share, tagEditor, staffForms,
+// organizeThreadActions(document, card, { postId, share, staffForms,
 // currentPath, shareHasCopyLink }) regroups the root card's action row in
 // place. `share` (the Share wrapper or null) joins the primary row;
-// `tagEditor` (author/staff) sits collapsed under This post; `staffForms`
-// (staff only, e.g. slow mode) join the Staff menu; `currentPath` and
+// `staffForms` (staff only, e.g. slow mode) join the Staff menu; `currentPath` and
 // `shareHasCopyLink` drop the duplicate entries (isDuplicateEntry).
 export function organizeThreadActions(document, card, {
-  postId, share = null, tagEditor = null, staffForms = [], currentPath = null, shareHasCopyLink = false,
+  postId, share = null, staffForms = [], currentPath = null, shareHasCopyLink = false,
 } = {}) {
   const row = actionRowOf(card);
   if (!row) return;
   const slots = { chip: [], primary: [], staff: [], reading: [], following: [], sharing: [], post: [] };
   for (const node of Array.from(row.children)) {
     if (!isDuplicateEntry(node, { share, shareHasCopyLink, currentPath })) slots[slotOf(node)].push(node);
-  }
-  if (tagEditor) {
-    slots.post.push(createDisclosure(document, {
-      kind: "tags", id: `thread-tags-${postId}`, label: t("threadActions.editTags"), content: [tagEditor],
-    }));
   }
   const staffItems = [...slots.staff, ...staffForms.filter(Boolean)];
   const groups = MORE_GROUPS

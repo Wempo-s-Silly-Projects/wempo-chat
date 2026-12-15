@@ -9,7 +9,7 @@ For a section-by-section walk through the moderation desk, see the
 | Role | Can do |
 |---|---|
 | User | Read, post, reply, react, chat, report |
-| Admin | Everything a user can, plus the moderation desk, posting on the Updates board, marking suggestions resolved or declined, pinning and locking threads, slow mode, staff picks, tags, and editing any thread's tags and TL;DR |
+| Admin | Everything a user can, plus the moderation desk, posting on the Updates board, marking suggestions resolved or declined, pinning and locking threads, slow mode, staff picks, and editing any thread's TL;DR |
 | Owner | Everything an admin can, plus promoting members to admin and demoting admins |
 
 Notes:
@@ -57,9 +57,6 @@ the entry. Its sections:
 - **AutoMod** — everything AutoMod did, with its reason. Restore a hide right
   there; lift an AutoMod ban from **Bans & users** like any other ban.
 - **Staff picks** — a log of every staff pick and unpick, newest first.
-- **Tags** — create the tags users can add to their threads (up to 50 in
-  all). Each tag has a slug of 2–24 characters (a–z, 0–9 and `-`), used in
-  its page address `/tag/<slug>`, and a label of up to 24 characters.
 - **Branding** — the forum's name, tagline and footer. An empty box goes back
   to the default.
 - **Visits** — the private visit totals: visits per day, the most visited
@@ -100,7 +97,7 @@ On a thread's first post, admins get a **Admin** menu inside **More**:
   15 minutes, or off. The thread shows a "Slow mode" note, and a user who
   replies again too soon is asked to wait. Admins are never slowed down.
 
-Admins can also edit any thread's tags and TL;DR from the same thread page.
+Admins can also edit any thread's TL;DR from the same thread page.
 
 ## AutoMod API
 
@@ -149,7 +146,7 @@ Hiding is the forum's main tool, and it's always reversible:
 
 - Hidden posts and posts by actively banned members disappear from every
   public place: feeds, search, profiles, notifications, the Showcase gallery,
-  Today's question, This week, tag pages, RSS feeds, link previews, saved
+  Today's question, This week, RSS feeds, link previews, saved
   lists, counts and the leaderboard.
 - Staff still see them on the desk, with spoilers shown, so you can judge
   what was really posted.

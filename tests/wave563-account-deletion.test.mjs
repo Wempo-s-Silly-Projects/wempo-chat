@@ -91,7 +91,6 @@ const SEEDS = {
   report_claims: ({ a, t }) => [`INSERT INTO report_claims (report_id, staff_id, claimed_at) VALUES ((SELECT MAX(id) FROM reports), ?, ?)`, [a, t]],
   thread_slowmode: ({ a, p, t }) => [`INSERT INTO thread_slowmode (post_id, seconds, set_by, set_at) VALUES (?, 60, ?, ?)`, [p.bob, a, t]],
   dm_message_reactions: ({ a, t }) => [`INSERT INTO dm_message_reactions (message_id, user_id, emoji, created_at) VALUES (2, ?, 'like', ?)`, [a, t]],
-  forum_tags: ({ a, t }) => [`INSERT INTO forum_tags (slug, label, created_by, created_at) VALUES ('t', 'T', ?, ?)`, [a, t]],
   thread_mutes: ({ a, p, t }) => [`INSERT INTO thread_mutes (user_id, post_id, created_at) VALUES (?, ?, ?)`, [a, p.bob, t]],
   private_notes: ({ a, b, t }) => [`INSERT INTO private_notes (owner_id, subject_id, body, updated_at) VALUES (?, ?, 'n', ?), (?, ?, 'n', ?)`, [a, b, t, b, a, t]],
   saved_searches: ({ a, t }) => [`INSERT INTO saved_searches (owner_id, name, q, created_at) VALUES (?, 's', 'q', ?)`, [a, t]],

@@ -31,7 +31,6 @@ import { renderBodyBlocks } from "../render.js";
 import { t, currentLocale } from "../i18n.js";
 import { createWeekPage } from "../week.js";
 import { createLeaderboardTable } from "../leaderboard-table.js";
-import { createLoadMoreTag, createTagIndex, createTagPage, createTagThreadRows, tagListingPath } from "../tags.js";
 import { rememberSearch } from "../recent-searches.js";
 import { fullSearchPagePath, searchPagePath } from "../search-filters.js";
 import { siteModuleOn } from "../site-modules.js";
@@ -71,33 +70,6 @@ async function renderWeekRoute(context, version) {
   addHeading(main, t("week.title"), 2);
   addText(document, main, "p", t("week.lede"), "muted");
   main.append(createWeekPage(document, data));
-}
-
-// Thread tags (v5.44): /tag/<slug> — the tagged threads, newest first, for
-// guests too. An unknown tag is the server's 404, painted as the 404 page by
-// app.js.
-async function renderTagRoute(route, context, version) {
-  const data = await api(tagListingPath(route.slug));
-  if (version !== state.renderVersion) return;
-  addHeading(main, t("tags.pageTitle", { label: String(data.tag?.label ?? "") }), 2);
-  main.append(createTagPage(document, data));
-}
-
-// The tag index (/tags): every tag, from the same public list the tag picker
-// reads.
-async function renderTagsRoute(context, version) {
-  const data = await api("/api/tags");
-  if (version !== state.renderVersion) return;
-  addHeading(main, t("nav.tags"), 2);
-  main.append(createTagIndex(document, data.tags));
-}
-
-async function loadMoreTag(button) {
-  const older = await api(tagListingPath(button.dataset.slug, button.dataset.before));
-  const threads = Array.isArray(older.threads) ? older.threads : [];
-  if (threads.length) button.before(createTagThreadRows(document, threads));
-  if (older.nextBefore) button.replaceWith(createLoadMoreTag(document, button.dataset.slug, older.nextBefore));
-  else button.remove();
 }
 
 async function renderArchiveRoute(context, version) {
@@ -175,7 +147,6 @@ export const ACTIONS = {
       setMessage(t("pages.rulesSaved"));
     },
     "load-more-archive": (button) => loadMoreArchive(button),
-    "load-more-tag": (button) => loadMoreTag(button),
 };
 
-export { renderRulesRoute, renderLeaderboardRoute, renderArchiveRoute, renderWeekRoute, renderTagsRoute, renderTagRoute };
+export { renderRulesRoute, renderLeaderboardRoute, renderArchiveRoute, renderWeekRoute };

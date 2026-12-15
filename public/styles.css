@@ -4396,23 +4396,6 @@ mark.search-hit {
 .thread-lock-note { margin: 0.5rem 0; font-weight: 600; }
 .thread-lock-reason { margin: 0.25rem 0 0.5rem; color: var(--muted); font-size: 0.9rem; }
 
-/* Thread tags (v5.44): chips on the thread page, the author/staff picker,
-   the /tag/<slug> list and the desk manager. */
-.tag-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; padding: 0; list-style: none; }
-.tag-chip { display: inline-block; padding: 0.15rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--soft-green); color: var(--green-ink); font-size: 0.85rem; overflow-wrap: anywhere; }
-.tag-editor { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; margin: 0.5rem 0; }
-.tag-editor-fields { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin: 0; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; }
-.tag-editor-legend { font-size: 0.9rem; color: var(--muted); }
-.tag-editor-option { display: inline-flex; align-items: center; gap: 0.3rem; }
-.tag-threads { display: grid; gap: 0.5rem; margin: 0 0 0.75rem; padding-inline-start: 1.4rem; }
-.tag-thread { min-width: 0; }
-.tag-thread-link { display: block; overflow-wrap: anywhere; }
-.tag-thread-meta { font-size: 0.85rem; }
-.tag-manager-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; }
-.tag-manager-list { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
-.tag-manager-item { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.tag-manager-label { overflow-wrap: anywhere; }
-
 /* DM message reactions (v5.44): the like/dislike pair under a 1:1 bubble. */
 .dm-reactions { display: flex; gap: 0.25rem; margin-top: 0.2rem; }
 .dm-reaction { display: inline-flex; align-items: center; gap: 0.2rem; min-height: 1.75rem; padding: 0.1rem 0.4rem; border: 1px solid transparent; border-radius: 999px; background: transparent; color: inherit; font-size: 0.8rem; cursor: pointer; }
@@ -4461,19 +4444,15 @@ mark.search-hit {
 .post-actions .share-menu { margin-top: 0; }
 .thread-more-panel { display: grid; gap: 0.85rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 0.5rem; max-width: 36rem; }
 .thread-more-panel[hidden],
-.thread-staff-panel[hidden],
-.thread-tags-panel[hidden] { display: none; }
+.thread-staff-panel[hidden] { display: none; }
 .thread-more-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.55rem; }
 .thread-more-group-label { flex-basis: 100%; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 .thread-more-panel .icon-button { width: auto; padding: 0 0.75rem; gap: 0.4rem; }
 .thread-more-panel .icon-button::after { content: attr(aria-label); }
 .thread-more-toggle[aria-expanded="true"],
-.thread-staff-toggle[aria-expanded="true"],
-.thread-tags-toggle[aria-expanded="true"] { font-weight: 600; }
-.thread-staff-panel,
-.thread-tags-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.55rem; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
-.thread-staff-panel .slow-mode-form,
-.thread-tags-panel .tag-editor { flex-basis: 100%; margin: 0; }
+.thread-staff-toggle[aria-expanded="true"] { font-weight: 600; }
+.thread-staff-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.55rem; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.thread-staff-panel .slow-mode-form { flex-basis: 100%; margin: 0; }
 
 /* Navigation menus (v5.58, ORGANIZE #3): the header's Browse and Account
    menus and the phone bar's More are disclosure buttons whose panel drops
