@@ -281,8 +281,8 @@ function seedStaffOnly(w, at) {
 }
 
 // Wave 5.35: staff picks (migration 0065). An older pick on a block-paired
-// member's build, then the newest pick on a hidden showcase root — /week and
-// the gallery re-check visibility, so neither may surface for anyone.
+// member's build, then the newest pick on a hidden showcase root — the
+// gallery re-checks visibility, so neither may surface for anyone.
 function seedStaffPicks(w, at) {
   const { db, id } = w;
   const blockedBuild = seedPost(db, { authorId: id.zzblocked, body: "zzsweep BLOCKEDTXT build", board: "showcase" });
@@ -344,8 +344,6 @@ function routes(w, member) {
     ["/feed.xml", { guestOnly: true }], ["/c/general/feed.xml", { guestOnly: true }],
     ["/c/suggestions/feed.xml", { guestOnly: true }], ["/c/showcase/feed.xml", { guestOnly: true }],
     ["/llms.txt", { guestOnly: true }],
-    // Wave 5.35: the This-week page (JSON for every viewer, the page head too).
-    ["/api/week"], ["/week"],
     // Wave 5.36: the date-range and sort filters on search (every filter
     // still applies under every combination).
     ["/api/search?q=zzsweep&in=replies&since=year&sort=new"], ["/api/search?q=zzsweep&since=week&sort=relevant"],
@@ -492,7 +490,9 @@ test("wave 5.10 sweep: no hidden, banned, wiped, invisible, or block-paired cont
   // Wave 5.52: + the tag list for each of the 4 viewers.
   assert.ok(swept >= 326, "swept " + swept);
   // Wave 5.62: + the settings hub, desk and My posts shells for each of the 4 viewers.
-  assert.ok(swept >= 338, "swept " + swept);
+  // 2026-12-15: − /api/week and /week for each of the 4 viewers (the This-week
+  // page was removed), so 338 − 8.
+  assert.ok(swept >= 330, "swept " + swept);
 });
 
 test("wave 5.50 sweep: the TL;DR is never served for a hidden, banned-author or block-paired thread; positive controls", async () => {
@@ -873,7 +873,7 @@ test("wave 5.40: a follow_thread mute composes with the ban and block exclusions
 // ---- wave 5.42: the every-tenth-wave re-audit (docs/visibility-inventory.md) ----
 
 // Staff (admin) and the site owner bypass hidden/ban/block on member reads,
-// but the PUBLIC FACES (RSS, llms.txt, /week, the gallery and its staff pick,
+// but the PUBLIC FACES (RSS, llms.txt, the gallery and its staff pick,
 // the sitemap, a profile's pin and status) never show hidden, banned or
 // expired items to them either, and nobody's private data (folders, follows,
 // notification preferences) ever reaches staff.
@@ -882,7 +882,7 @@ test("wave 5.42: staff and owner viewers — public faces stay public, private d
   // DB roles (api/core/roles.mjs): "admin" = the site owner (boss), "moderator" = an admin.
   const deputy = await seedUser(w.db, { username: "deputy", role: "moderator" });
   const faces = ["/feed.xml", "/c/showcase/feed.xml", "/c/general/feed.xml", "/llms.txt", "/sitemap.xml",
-    "/api/week", "/week", "/api/traditions/showcase", "/api/traditions/qotd", "/api/users/alice", "/users/alice"];
+    "/api/traditions/showcase", "/api/traditions/qotd", "/api/users/alice", "/users/alice"];
   const faceNeedles = ["HIDDENROOTTXT", "UNDERHIDDENTXT", "BANNEDTXT", "WIPEDTXT", "DOOMEDREPLYTXT", "HIDDENEDITTXT",
     "STALESTATUSTXT", "STAFFONLYTXT", "STAFFNOTETXT", ...Object.keys(OWNER_ONLY)];
   let swept = 0;
@@ -891,8 +891,8 @@ test("wave 5.42: staff and owner viewers — public faces stay public, private d
       assertClean(await fetchText(w.env, path, { session }), faceNeedles, label + " " + path);
       swept++;
     }
-    const week = JSON.parse(await fetchText(w.env, "/api/week", { session }));
-    assert.equal(week.staffPick, null, label + ": the newest pick is hidden and no older pick stands in");
+    const gallery = JSON.parse(await fetchText(w.env, "/api/traditions/showcase", { session }));
+    assert.equal(gallery.staffPick, null, label + ": the newest pick is hidden and no older pick stands in");
     const alice = JSON.parse(await fetchText(w.env, "/api/users/alice", { session }));
     assert.equal(alice.pinnedThread, null, label + ": a pin on a hidden root stays off the public face");
     assert.ok(!Object.keys(alice).some((key) => /follow/i.test(key)), label + ": no follower list or count on a profile");
@@ -919,7 +919,7 @@ test("wave 5.42: staff and owner viewers — public faces stay public, private d
     assert.equal(del.status, 404, label + " deletes the viewer's saved search");
     assertClean(await del.text(), Object.keys(OWNER_ONLY), label + " saved-search delete");
   }
-  assert.equal(swept, 2 * (11 + 3 + 2 + 1));
+  assert.equal(swept, 2 * (9 + 3 + 2 + 1));
   assert.equal(w.db.prepare("SELECT COUNT(*) AS n FROM saved_searches WHERE id = ?").get(w.savedSearch).n, 1);
   // The data owner reads every private row back (positive control).
   const viewer = forgeSession(w.db, w.id.viewer);

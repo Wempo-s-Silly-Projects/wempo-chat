@@ -47,8 +47,8 @@ export const POST_SELECT =
   // new.
   "(u.created_at > CAST(strftime('%s','now') AS INTEGER) - " + NEW_MEMBER_WINDOW_SECONDS + ") AS author_is_new, " +
   // Staff pick (v5.35): is this post the newest featured_posts row? Display
-  // and the staff menu's Pick/Unpick label only; showing the pick on /week and
-  // the gallery re-checks visibility in api/staff-picks.mjs. Bind-free.
+  // and the staff menu's Pick/Unpick label only; showing the pick atop the
+  // gallery re-checks visibility in api/staff-picks.mjs. Bind-free.
   "(p.id = (SELECT f.post_id FROM featured_posts f ORDER BY f.picked_at DESC, f.id DESC LIMIT 1)) AS staff_pick, " +
   // Slow mode (v5.43, migration 0069): the thread's cooldown in seconds, NULL
   // when off. A primary-key read, bind-free; who set it never leaves the desk.

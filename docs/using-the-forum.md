@@ -7,8 +7,7 @@ who want to know every trick.
 ## Guests: looking around
 
 You don't need an account to read. Guests can browse every board, open
-threads, search, and see profiles, the Rules page, the leaderboard and the
-**This week** page.
+threads, search, and see profiles, the Rules page and the leaderboard.
 
 To post, reply, react, chat or subscribe to threads, you'll need an account.
 
@@ -39,8 +38,7 @@ does not); left unticked it works with every app.
 The header at the top of every page has:
 
 - the forum's name, which takes you home,
-- **Browse**: Suggestions, Deleted posts, Leaderboard, Rules, This week and
-  Tags,
+- **Browse**: Suggestions, Deleted posts, Leaderboard, Rules and Tags,
 - **Saved posts**, **My posts**, **Account settings** and the notification
   bell (when you're signed in),
 - **Account**: your profile, the keyboard shortcuts list and **Sign out**
@@ -269,13 +267,11 @@ avatars and profile CSS are reviewed by the mods before they show publicly.
 ## Community traditions
 
 - **Question of the Day**: the owner posts a thread starting with "QOTD". It
-  gets a QOTD chip, and the home page's **This week** card shows it as
+  gets a QOTD chip, and the highlights card on the home page shows it as
   **Today's question**, with a **You answered** chip once you've replied.
-- **This week** (`/week`, in **Browse**): the staff pick, the busiest threads
-  and the newest Showcase builds of the last 7 days.
 - **Staff pick**: staff can choose one Showcase thread as the **Staff pick ⭐**.
-  It sits at the top of the Showcase gallery and on This week.
-- **Newest members**: the home page's **This week** card lists the five
+  It sits at the top of the Showcase gallery.
+- **Newest members**: the highlights card on the home page lists the five
   newest members, so you can say hi.
 - **Leaderboard**: the top ten contributors of all time.
 - **Deleted posts** (`/archive`): a public record of deleted posts and

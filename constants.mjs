@@ -139,7 +139,6 @@ export const PASSKEY_NAME_MAX_LENGTH = 64;
 export const FEED_PAGE_SIZE = 20;
 export const D1_MAX_BOUND_PARAMS = 100;
 
-export const WEEK_WINDOW_SECONDS = 7 * 24 * 60 * 60;
 export const NEW_MEMBER_WINDOW_SECONDS = 7 * 24 * 60 * 60;
 export const NEWEST_MEMBERS_LIMIT = 5;
 

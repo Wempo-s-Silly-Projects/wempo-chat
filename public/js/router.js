@@ -55,7 +55,7 @@ export const searchFilters = (params) => {
 // as its allow-list: a page TYPE, never a path, id or slug.
 export const ROUTE_NAMES = Object.freeze([
   "setup", "home", "admin", "notifications", "bookmarks", "category", "archive", "mine", "leaderboard",
-  "rules", "week", "join", "tags", "tag", "post", "profile", "search", "settings", "full-search",
+  "rules", "join", "tags", "tag", "post", "profile", "search", "settings", "full-search",
   "not-found",
 ]);
 
@@ -108,9 +108,6 @@ export const routeForPath = (pathname, search = "") => {
   if (pathname === "/mine") return { name: "mine" };
   if (pathname === "/leaderboard") return { name: "leaderboard" };
   if (pathname === "/rules") return { name: "rules" };
-  // This week (v5.35): the busiest threads, newest Showcase builds and the
-  // staff pick of the last 7 days.
-  if (pathname === "/week") return { name: "week" };
   // The search module (docs/modules.md): /search?q=<words>&sort=new is the
   // full-text page; an empty q shows the box. Only the non-default sort
   // rides the route.

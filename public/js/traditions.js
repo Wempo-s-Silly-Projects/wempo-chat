@@ -26,7 +26,7 @@
 //                       "You answered" chip when the viewer already replied.
 //   createShowcaseGallery — the showcase board's image-first grid of tiles,
 //                       with the staff pick (v5.35) pinned on top.
-//   createStaffPickTile — the "Staff pick ⭐" tile (gallery and /week).
+//   createStaffPickTile — the "Staff pick ⭐" tile (gallery).
 // Excerpts reuse threadExcerpt, which masks spoilers before cutting.
 import { attachmentUrl } from "./attachments.js";
 import { prefersReducedMotion } from "./focus-utils.js";

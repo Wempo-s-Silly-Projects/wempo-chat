@@ -60,7 +60,7 @@ const KNOWN_ROUTES = [
   "/", "/?q=cats", "/?view=new", "/?settings", "/setup", "/login", "/register",
   "/admin", "/admin/reports", "/admin/users", "/notifications",
   "/bookmarks", "/bookmarks?board=help", "/suggestions", "/archive", "/mine",
-  "/leaderboard", "/rules", "/week", "/tag/news", "/tags", "/join", "/join?ref=alice", "/posts/1", "/posts/999999", "/users/wempo",
+  "/leaderboard", "/rules", "/tag/news", "/tags", "/join", "/join?ref=alice", "/posts/1", "/posts/999999", "/users/wempo",
   "/users/some%20name", ...BOARDS.map((board) => `/c/${board.slug}`),
   ...BOARDS.map((board) => `/c/${board.slug}?view=new`),
 ];
@@ -90,7 +90,7 @@ for (const path of KNOWN_ROUTES) {
   });
 }
 
-for (const path of ["/this-page-does-not-exist", "/c/notaboard", "/posts/abc", "/users/a/b", "/settings", "/index.htm", "/users/%E0%A4%A"]) {
+for (const path of ["/this-page-does-not-exist", "/week", "/c/notaboard", "/posts/abc", "/users/a/b", "/settings", "/index.htm", "/users/%E0%A4%A"]) {
   test(`unmatched page ${path} answers 404 with the app shell`, async () => {
     const response = await get(path);
     assert.equal(response.status, 404);

@@ -55,7 +55,6 @@ export const ROUTE_OWNERS = Object.freeze({
   bookmarks: "feed",
   leaderboard: "pages",
   rules: "pages",
-  week: "pages",
   tags: "pages",
   tag: "pages",
   archive: "pages",

@@ -90,9 +90,9 @@ On a thread's first post, admins get a **Admin** menu inside **More**:
   optional reason (up to 200 characters, one line). The reason and who
   locked the thread are shown to admins only.
 - **Make staff pick** (public Showcase threads only): the thread is shown as
-  **Staff pick ⭐** at the top of the Showcase gallery and on This week
-  (`/week`). The newest pick wins; a pick that is later hidden, or whose
-  author is banned, stops showing on its own. Every pick and unpick goes in
+  **Staff pick ⭐** at the top of the Showcase gallery. The newest pick
+  wins; a pick that is later hidden, or whose author is banned, stops
+  showing on its own. Every pick and unpick goes in
   the desk's **Staff picks** log.
 - **Suggestion status** (Suggestions board): mark an idea resolved or
   declined, or reopen it.
@@ -149,7 +149,7 @@ Hiding is the forum's main tool, and it's always reversible:
 
 - Hidden posts and posts by actively banned members disappear from every
   public place: feeds, search, profiles, notifications, the Showcase gallery,
-  Today's question, This week, tag pages, RSS feeds, link previews, saved
+  Today's question, tag pages, RSS feeds, link previews, saved
   lists, counts and the leaderboard.
 - Staff still see them on the desk, with spoilers shown, so you can judge
   what was really posted.

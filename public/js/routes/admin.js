@@ -649,7 +649,7 @@ export const ACTIONS = {
       setMessage(t("threadLock.unlocked"));
     },
     // Staff pick of the week (v5.35): the thread's staff menu — POST makes it
-    // the pick, DELETE removes it; re-render so the label and /week follow.
+    // the pick, DELETE removes it; re-render so the label and the gallery follow.
     "staff-pick": async (button) => {
       await api("/api/admin/threads/" + button.dataset.postId + "/staff-pick", { method: "POST" });
       await state.renderRoute(state.activeRoute);

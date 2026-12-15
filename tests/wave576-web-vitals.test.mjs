@@ -114,7 +114,7 @@ test("caps live in root constants.mjs and every band threshold is a bucket edge"
 
 test("the route allow-list is the router's route names; every routed path names one", () => {
   for (const path of ["/", "/?q=x", "/?settings", "/admin", "/admin/visits", "/notifications", "/bookmarks", "/c/general",
-    "/archive", "/mine", "/leaderboard", "/rules", "/week", "/join", "/tag/abc", "/posts/1", "/users/bob", "/setup", "/nope/x"]) {
+    "/archive", "/mine", "/leaderboard", "/rules", "/join", "/tag/abc", "/posts/1", "/users/bob", "/setup", "/nope/x"]) {
     assert.ok(ROUTE_NAMES.includes(routeForPath(path.split("?")[0], path.includes("?") ? "?" + path.split("?")[1] : "").name), path);
   }
   assert.deepEqual(VITALS_ROUTES, ROUTE_NAMES.filter((name) => name !== "not-found"));

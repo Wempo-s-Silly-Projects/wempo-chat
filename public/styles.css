@@ -4283,9 +4283,9 @@ mark.search-hit {
 .invite-link { width: 100%; max-width: 32rem; margin: 0.3rem 0; }
 .newcomer-invited { font-weight: 600; }
 
-/* v5.35 engagement: the "New 👋" chip, the staff pick tile (gallery + /week),
-   the This-week page lists, and the home highlights (This-week link + Newest
-   members). Tokens only, so every theme follows. */
+/* v5.35 engagement: the "New 👋" chip, the staff pick tile (gallery), and
+   the home highlights (today's question + Newest members). Tokens only, so
+   every theme follows. */
 .role-badge-new { color: var(--green-dark); border-color: var(--green); text-transform: none; }
 .staff-pick-label { justify-self: start; color: var(--ink); border-color: var(--yellow); text-transform: none; }
 .staff-pick-tile {
@@ -4295,14 +4295,8 @@ mark.search-hit {
   border-radius: var(--button-radius);
   background: var(--paper);
 }
-.week-staff-pick { max-width: 22rem; margin: 0 0 1rem; }
-.week-section-title { margin: 1.2rem 0 0.5rem; }
-.week-threads { display: grid; gap: 0.5rem; margin: 0; padding-inline-start: 1.4rem; }
-.week-thread { min-width: 0; }
-.week-thread-link { display: block; overflow-wrap: anywhere; }
-.week-thread-meta { font-size: 0.85rem; }
-/* Trim list #11: the home "This week" card (link, today's question, newest
-   members) in one box above the feed. */
+/* Trim list #11: the home highlights card (today's question, newest members)
+   in one box above the feed. */
 .home-highlights {
   display: grid;
   gap: 0.6rem;
@@ -4312,10 +4306,8 @@ mark.search-hit {
   border-radius: var(--button-radius);
   background: var(--paper);
 }
-.home-week-title { margin: 0; font-size: 1.1rem; }
-.home-week .qotd-banner { margin: 0; padding: 0.4rem 0.6rem; }
-.home-week .newest-members-title { font-size: 0.9rem; color: var(--muted); }
-.week-home-link { margin: 0; }
+.home-highlights .qotd-banner { margin: 0; padding: 0.4rem 0.6rem; }
+.home-highlights .newest-members-title { font-size: 0.9rem; color: var(--muted); }
 .newest-members-title { margin: 0 0 0.4rem; font-size: 1rem; }
 .newest-members-list { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin: 0; padding: 0; list-style: none; }
 .newest-member-link { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 0; overflow-wrap: anywhere; }

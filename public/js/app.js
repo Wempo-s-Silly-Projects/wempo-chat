@@ -166,7 +166,6 @@ function setRouteTitle(route) {
     mine: t("app.pageMine"),
     leaderboard: t("app.pageLeaderboard"),
     rules: t("app.pageRules"),
-    week: t("app.pageWeek"),
     tags: t("app.pageTags"),
     tag: t("app.pageTag"),
     post: t("app.pagePost"),
@@ -321,7 +320,7 @@ async function renderRoute(route) {
   // the render function its ROUTE_OWNERS entry names is called.
   const {
     renderSetupRoute, renderHomeRoute, renderSettingsRoute, renderMineRoute, renderLeaderboardRoute,
-    renderRulesRoute, renderWeekRoute, renderTagsRoute, renderTagRoute, renderCategoryRoute, renderArchiveRoute, renderPostRoute,
+    renderRulesRoute, renderTagsRoute, renderTagRoute, renderCategoryRoute, renderArchiveRoute, renderPostRoute,
     renderProfileRoute, renderAdminRoute, renderNotificationsRoute, renderBookmarksRoute,
     renderFullSearchRoute,
   } = view ?? {};
@@ -333,7 +332,6 @@ async function renderRoute(route) {
     mine: () => renderMineRoute(context, version),
     leaderboard: () => renderLeaderboardRoute(context, version),
     rules: () => renderRulesRoute(context, version),
-    week: () => renderWeekRoute(context, version),
     tags: () => renderTagsRoute(context, version),
     tag: () => renderTagRoute(route, context, version),
     category: () => renderCategoryRoute(route, context, version),

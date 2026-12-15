@@ -44,7 +44,7 @@ import { ROLE_ADMIN_DB, ROLE_OWNER_DB } from "./core/roles.mjs";
 export const QOTD_WINDOW_SECONDS = 24 * 60 * 60;
 export const SHOWCASE_GALLERY_LIMIT = 24;
 export const SHOWCASE_BOARD = "showcase";
-// Server-side previews (v5.35: the staff pick, /week threads): spoilers are
+// Server-side previews (v5.35: the staff pick, tag listings): spoilers are
 // masked BEFORE the cut, whitespace flattened.
 export const PREVIEW_EXCERPT_MAX = 200;
 const QOTD_PREFIX_SQL = "UPPER(SUBSTR(LTRIM(p.body, ' ' || char(9) || char(10) || char(13)), 1, 4)) = 'QOTD'";
@@ -64,7 +64,6 @@ export async function readViewer(request, env) {
 }
 
 // The shared root filter: public, author not actively banned, no block pair.
-// Exported (v5.35) for the This-week page's thread list.
 export function visibleRootSql(viewer) {
   const blockClause = viewerBlockFilterSql(viewer, "p.author_id");
   return {
@@ -99,17 +98,14 @@ async function todaysQotd(env, viewer) {
   };
 }
 
-// `since` (v5.35, epoch seconds): the This-week page keeps only builds
-// created at or after it; the gallery itself passes nothing (no window).
-export async function showcaseGallery(env, viewer, { since = null } = {}) {
+export async function showcaseGallery(env, viewer) {
   const visible = visibleRootSql(viewer);
-  const sinceSql = since === null ? "" : "AND p.created_at >= ? ";
   const rows = (await env.FORUM_DB.prepare(
     "SELECT p.id, p.body, p.created_at, u.username FROM posts p JOIN users u ON u.id = p.author_id WHERE " +
-    visible.sql + "AND p.board = ? " + sinceSql + "AND EXISTS (SELECT 1 FROM attachments a WHERE a.post_id = p.id " +
+    visible.sql + "AND p.board = ? AND EXISTS (SELECT 1 FROM attachments a WHERE a.post_id = p.id " +
     "AND a.status = 'approved' AND NOT EXISTS (SELECT 1 FROM revoked_attachment_hashes rh WHERE rh.hash = a.hash)) " +
     "ORDER BY p.id DESC LIMIT " + SHOWCASE_GALLERY_LIMIT,
-  ).bind(...visible.values, SHOWCASE_BOARD, ...(since === null ? [] : [since])).all()).results || [];
+  ).bind(...visible.values, SHOWCASE_BOARD).all()).results || [];
   if (!rows.length) return [];
   // Anonymous view: approved rows only, with the shared revocation and
   // byte-existence filters — a tile never points at an image that 404s.

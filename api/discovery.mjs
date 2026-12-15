@@ -351,7 +351,6 @@ export async function buildSitemap(env, origin) {
   const posts = postRows.results || [];
   const entries = [
     urlEntry(origin + "/", dated(siteLastmod)),
-    urlEntry(origin + "/week"),
     ...BOARD_VALUES.map((slug) => urlEntry(origin + "/c/" + slug, dated(boardLastmod.get(slug)))),
     ...posts.map((row) => urlEntry(origin + "/posts/" + row.id, row.lastmod ? isoDate(row.lastmod) : null)),
   ];

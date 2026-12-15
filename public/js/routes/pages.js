@@ -29,7 +29,6 @@ import { addText } from "../forms.js";
 import { state } from "../state.js";
 import { renderBodyBlocks } from "../render.js";
 import { t, currentLocale } from "../i18n.js";
-import { createWeekPage } from "../week.js";
 import { createLeaderboardTable } from "../leaderboard-table.js";
 import { createLoadMoreTag, createTagIndex, createTagPage, createTagThreadRows, tagListingPath } from "../tags.js";
 import { rememberSearch } from "../recent-searches.js";
@@ -61,16 +60,6 @@ async function renderLeaderboardRoute(context, version) {
   }
   // Batch J: a sortable table (sortable-tables.js) with counting scores.
   main.append(createLeaderboardTable(document, rows));
-}
-
-// This week (v5.35): the staff pick, the most replied threads and the newest
-// Showcase builds of the last 7 days — public, guests included.
-async function renderWeekRoute(context, version) {
-  const data = await api("/api/week");
-  if (version !== state.renderVersion) return;
-  addHeading(main, t("week.title"), 2);
-  addText(document, main, "p", t("week.lede"), "muted");
-  main.append(createWeekPage(document, data));
 }
 
 // Thread tags (v5.44): /tag/<slug> — the tagged threads, newest first, for
@@ -178,4 +167,4 @@ export const ACTIONS = {
     "load-more-tag": (button) => loadMoreTag(button),
 };
 
-export { renderRulesRoute, renderLeaderboardRoute, renderArchiveRoute, renderWeekRoute, renderTagsRoute, renderTagRoute };
+export { renderRulesRoute, renderLeaderboardRoute, renderArchiveRoute, renderTagsRoute, renderTagRoute };

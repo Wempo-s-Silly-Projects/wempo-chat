@@ -18,22 +18,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
-// v5.35 client: the /week route and page builders, the "New 👋" chip, the
-// staff-pick control on showcase roots, the pick pinned atop the showcase
-// gallery, the home "Newest members" list + This-week link, the desk's
-// staff-pick log, and every new string in all 74 locales.
+// v5.35 client: the "New 👋" chip, the staff-pick control on showcase roots,
+// the pick pinned atop the showcase gallery, the home "Newest members" list,
+// the desk's staff-pick log, and every new string in all 74 locales. (The
+// /week page that shipped with them was removed 2026-12-15; the tests below
+// pin that it stays gone.)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { routeForPath } from "../public/js/router.js";
 import { createPostCard } from "../public/js/render.js";
 import { createShowcaseGallery } from "../public/js/traditions.js";
-import { createNewestMembers, createWeekLink, createWeekPage } from "../public/js/week.js";
+import { createNewestMembers } from "../public/js/newest-members.js";
 import { createStaffPickLog } from "../public/js/desk/staff-picks.js";
-import { countByClass, findByClass, makeFakeDocument } from "./helpers/fake-dom.mjs";
+import { countByClass, makeFakeDocument } from "./helpers/fake-dom.mjs";
 
 const source = (path) => readFileSync(new URL("../public/js/" + path, import.meta.url), "utf8");
-const textOf = (node) => (node.textContent ?? "") + (node.children ? [...node.childNodes].map(textOf).join("") : "");
 const links = (node, out = []) => {
   if (node.tagName === "A") out.push(node.href);
   for (const child of node.childNodes || []) links(child, out);
@@ -41,14 +41,13 @@ const links = (node, out = []) => {
 };
 
 const NEW_KEYS = [
-  "app.pageWeek", "week.title", "week.lede", "week.threadsTitle", "week.showcaseTitle", "week.threadsEmpty",
   "newestMembers.title", "staffPick.label", "staffPick.pick", "staffPick.unpick", "staffPick.picked",
   "staffPick.unpicked", "admin.section.staffPicks", "admin.lede.staffPicks", "admin.noStaffPicks",
   "admin.staffPickLogPick", "admin.staffPickLogUnpick",
 ];
 
-test("/week routes to the week page (so the worker answers 200, not 404)", () => {
-  assert.deepEqual(routeForPath("/week"), { name: "week" });
+test("/week is gone: no route, so the worker answers an honest 404", () => {
+  assert.deepEqual(routeForPath("/week"), { name: "not-found" });
   assert.deepEqual(routeForPath("/week/extra"), { name: "not-found" });
 });
 
@@ -91,30 +90,10 @@ test("the showcase gallery pins the staff pick on top with its label, and never 
   assert.equal(countByClass(textOnly, "staff-pick-tile"), 1);
 });
 
-test("week page: pick on top, threads link to /posts/<id>, showcase tiles, masked excerpts, empty states", () => {
-  const doc = makeFakeDocument();
-  const page = createWeekPage(doc, {
-    staffPick: { id: 4, excerpt: "pick", authorName: "ann", image: null },
-    threads: [{ id: 10, excerpt: "busy ||SECRET||", board: "general", authorName: "bob", replyCount: 3,
-      createdAt: "2026-11-20T00:00:00Z", lastActivityAt: "2026-11-21T00:00:00Z" }],
-    showcase: [{ id: 11, body: "build", authorName: "cat", image: { id: "i", version: "v1" } }],
-  });
-  const first = findByClass(page, "week-staff-pick");
-  assert.ok(first, "the pick card renders");
-  assert.equal(countByClass(page, "staff-pick-label"), 1);
-  const hrefs = links(page);
-  assert.ok(hrefs.includes("/posts/4") && hrefs.includes("/posts/10") && hrefs.includes("/posts/11"), hrefs.join());
-  assert.ok(!textOf(page).includes("SECRET"), "thread previews mask spoilers");
-  const empty = createWeekPage(makeFakeDocument(), { staffPick: null, threads: [], showcase: [] });
-  assert.equal(countByClass(empty, "week-staff-pick"), 0);
-  assert.equal(countByClass(empty, "empty-state"), 2);
-});
-
-test("newest members: profile links, nothing for an empty list; the This-week link points at /week", () => {
+test("newest members: profile links, nothing for an empty list", () => {
   const list = createNewestMembers(makeFakeDocument(), [{ username: "ann", avatarUrl: null }, { username: "b c", avatarUrl: null }]);
   assert.deepEqual(links(list), ["/users/ann", "/users/b%20c"]);
   assert.equal(createNewestMembers(makeFakeDocument(), []), null);
-  assert.deepEqual(links(createWeekLink(makeFakeDocument())), ["/week"]);
 });
 
 test("desk staff-pick log: one row per entry, empty state otherwise", () => {
@@ -127,15 +106,12 @@ test("desk staff-pick log: one row per entry, empty state otherwise", () => {
   assert.equal(countByClass(createStaffPickLog([], makeFakeDocument()), "empty-state"), 1);
 });
 
-test("wiring: app renders /week, home fetches newest members and links /week, desk acts on staff picks", () => {
-  const app = source("app.js");
-  assert.match(app, /week: \(\) => renderWeekRoute\(/);
-  assert.match(app, /week: t\("app\.pageWeek"\)/);
-  const pages = source("routes/pages.js");
-  assert.match(pages, /api\("\/api\/week"\)/);
+test("wiring: nothing renders or links /week, home fetches newest members, desk acts on staff picks", () => {
+  for (const path of ["app.js", "routes/pages.js", "routes/feed.js", "nav-items.js", "route-modules.js", "router.js"]) {
+    assert.doesNotMatch(source(path), /renderWeekRoute|\/api\/week|"\/week"|createWeekLink|week\.js/, path);
+  }
   const feed = source("routes/feed.js");
   assert.match(feed, /api\("\/api\/members\/newest"\)/);
-  assert.match(feed, /createWeekLink\(/);
   const admin = source("routes/admin.js");
   assert.match(admin, /"staff-pick": async/);
   assert.match(admin, /"staff-unpick": async/);
@@ -143,7 +119,7 @@ test("wiring: app renders /week, home fetches newest members and links /week, de
   assert.match(admin, /staff-pick", \{ method: "DELETE" \}/);
   assert.match(admin, /slug: "staff-picks"/);
   // Page-view-only builders: no storage, no network.
-  assert.doesNotMatch(source("week.js"), /localStorage|sessionStorage|api\(/);
+  assert.doesNotMatch(source("newest-members.js"), /localStorage|sessionStorage|api\(/);
 });
 
 test("every v5.35 string exists in all 74 locales, translated", () => {

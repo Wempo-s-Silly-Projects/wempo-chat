@@ -18,8 +18,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
-// v5.35 — engagement: the "This week" page (/week), the new-member "New 👋"
-// chip, the home "Newest members" list, and the staff pick of the week.
+// v5.35 — engagement: the new-member "New 👋" chip (the "This week" page
+// that shipped with it was removed 2026-12-15), the home "Newest members" list, and the staff pick of the week.
 // Every read obeys the visibility law (hidden, actively banned, block-paired
 // both ways, deleted never show; staff-only records never reach members);
 // the staff-pick write is CSRF + requireStaff with a mod-log row per change,
@@ -29,7 +29,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { makeAssets, makeEnv } from "./helpers/d1.mjs";
 import { call, forgeSession, now, ORIGIN, seedBan, seedPost, seedUser } from "./helpers/seed.mjs";
-import { FEED_PAGE_SIZE } from "../constants.mjs";
 
 const DAY = 86400;
 const SHELL = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
@@ -53,8 +52,6 @@ async function world() {
 }
 
 const ageUser = (db, userId, seconds) => db.prepare("UPDATE users SET created_at = ? WHERE id = ?").run(now() - seconds, userId);
-const agePost = (db, postId, created, active = created) =>
-  db.prepare("UPDATE posts SET created_at = ?, last_activity_at = ? WHERE id = ?").run(now() - created, now() - active, postId);
 const getJson = async (env, path, session) => {
   const res = await call(env, path, session ? { session } : {});
   assert.equal(res.status, 200, path);
@@ -132,77 +129,16 @@ test("newest members: five newest, newest first, no active ban, blocks both ways
   assert.doesNotMatch(JSON.stringify(guest), /created|joined|password|salt|email/i);
 });
 
-// ---- /week ----------------------------------------------------------------------
+// ---- /week (removed) ---------------------------------------------------------------
 
-test("/api/week threads: last-7-days public roots by reply count; hidden, banned, blocked, deleted and stale never appear", async () => {
+// Owner call (2026-12-15): the "This week" page is gone. /week is an honest
+// 404, /api/week answers nothing, and the sitemap no longer lists it.
+test("/week and /api/week are gone, and the sitemap no longer lists /week", async () => {
   const w = await world();
-  const busy = seedPost(w.db, { authorId: w.id.alice, body: "busy WEEKOKTXT" });
-  for (let i = 0; i < 3; i++) seedPost(w.db, { authorId: w.id.bob, body: "r" + i, parentId: busy });
-  const quiet = seedPost(w.db, { authorId: w.id.bob, body: "quiet WEEKOKTXT" });
-  seedPost(w.db, { authorId: w.id.alice, body: "r", parentId: quiet });
-  // Hidden and banned replies never count toward the tally.
-  for (let i = 0; i < 5; i++) seedPost(w.db, { authorId: w.id.zzbanned, body: "BANNEDTXT reply", parentId: quiet });
-  for (let i = 0; i < 5; i++) seedPost(w.db, { authorId: w.id.bob, body: "HIDDENTXT reply", parentId: quiet, visibility: "hidden" });
-  const revived = seedPost(w.db, { authorId: w.id.alice, body: "revived WEEKOKTXT" });
-  agePost(w.db, revived, 30 * DAY, DAY);
-  const stale = seedPost(w.db, { authorId: w.id.alice, body: "STALETXT" });
-  agePost(w.db, stale, 8 * DAY);
-  seedPost(w.db, { authorId: w.id.alice, body: "HIDDENTXT root", visibility: "hidden" });
-  seedPost(w.db, { authorId: w.id.zzbanned, body: "BANNEDTXT root" });
-  const expired = seedPost(w.db, { authorId: w.id.zzexpired, body: "EXPIREDOKTXT root" });
-  seedPost(w.db, { authorId: w.id.zzblocker, body: "BLOCKERTXT root" });
-  seedPost(w.db, { authorId: w.id.zzblocked, body: "BLOCKEDTXT root" });
-  const doomed = seedPost(w.db, { authorId: w.id.alice, body: "DELETEDTXT root" });
-  assert.equal((await call(w.env, "/api/posts/" + doomed, { method: "DELETE", session: w.session("alice") })).status, 200);
-
-  const guest = await getJson(w.env, "/api/week");
-  assert.deepEqual(guest.threads.slice(0, 2).map((t) => [t.id, t.replyCount]), [[busy, 3], [quiet, 1]]);
-  const ids = guest.threads.map((t) => t.id);
-  assert.ok(ids.includes(revived), "an old thread active this week counts");
-  assert.ok(ids.includes(expired), "an expired ban does not hide a thread");
-  for (const [who, forbidden] of [[null, []], ["viewer", []], ["zzblocker", ["BLOCKEDTXT"]], ["zzblocked", ["BLOCKERTXT"]], ["boss", []]]) {
-    const text = JSON.stringify(await getJson(w.env, "/api/week", who ? w.session(who) : null));
-    for (const needle of ["HIDDENTXT", "BANNEDTXT", "STALETXT", "DELETEDTXT", "zzbanned", ...forbidden]) {
-      assert.ok(!text.includes(needle), (who || "guest") + " /api/week leaks " + needle);
-    }
-  }
-  assert.deepEqual(Object.keys(guest.threads[0]).sort(),
-    ["authorName", "board", "createdAt", "excerpt", "id", "lastActivityAt", "replyCount"]);
-});
-
-test("/api/week threads page by FEED_PAGE_SIZE and previews mask spoilers", async () => {
-  const w = await world();
-  for (let i = 0; i < FEED_PAGE_SIZE + 4; i++) seedPost(w.db, { authorId: w.id.alice, body: "thread " + i + " ||SECRETTXT||" });
-  const body = await getJson(w.env, "/api/week");
-  assert.equal(body.threads.length, FEED_PAGE_SIZE);
-  assert.ok(!JSON.stringify(body).includes("SECRETTXT"), "spoilers are masked before they leave the server");
-});
-
-test("/api/week showcase: the newest showcase builds of the last 7 days only", async () => {
-  const w = await world();
-  const fresh = seedPost(w.db, { authorId: w.id.alice, body: "fresh build", board: "showcase" });
-  seedImage(w.db, fresh);
-  const old = seedPost(w.db, { authorId: w.id.bob, body: "old build", board: "showcase" });
-  seedImage(w.db, old);
-  agePost(w.db, old, 9 * DAY);
-  const banned = seedPost(w.db, { authorId: w.id.zzbanned, body: "BANNEDTXT build", board: "showcase" });
-  seedImage(w.db, banned);
-  const body = await getJson(w.env, "/api/week");
-  assert.deepEqual(body.showcase.map((item) => item.id), [fresh]);
-  // The gallery itself still shows every build (no week window there).
-  const gallery = await getJson(w.env, "/api/traditions/showcase");
-  assert.deepEqual(gallery.items.map((item) => item.id), [old, fresh].sort((a, b) => b - a));
-});
-
-test("/week answers 200 with a 'This week on <site>' head, and the sitemap lists it", async () => {
-  const w = await world();
-  const res = await call(w.env, "/week");
-  assert.equal(res.status, 200);
-  const html = await res.text();
-  assert.match(html, /<title>This week on [^<]+<\/title>/);
-  assert.match(html, /<link rel="canonical" href="[^"]+\/week">/);
+  assert.equal((await call(w.env, "/week")).status, 404);
+  assert.equal((await call(w.env, "/api/week")).status, 404);
   const sitemap = await (await call(w.env, "/sitemap.xml")).text();
-  assert.match(sitemap, /<loc>[^<]+\/week<\/loc>/);
+  assert.doesNotMatch(sitemap, /<loc>[^<]+\/week<\/loc>/);
 });
 
 // ---- staff pick ----------------------------------------------------------------
@@ -239,27 +175,26 @@ test("staff pick: only a public showcase root can be picked", async () => {
   assert.equal(w.db.prepare("SELECT COUNT(*) AS n FROM featured_posts").get().n, 0);
 });
 
-test("staff pick shows on /week and atop the gallery; newest wins; unpick clears; mod log records both", async () => {
+test("staff pick shows atop the gallery; newest wins; unpick clears; mod log records both", async () => {
   const w = await world();
   const boss = w.session("boss");
   const first = seedPost(w.db, { authorId: w.id.alice, body: "first build", board: "showcase" });
   seedImage(w.db, first);
   const second = seedPost(w.db, { authorId: w.id.bob, body: "second build ||PICKSECRET||", board: "showcase" });
   assert.equal((await pick(w.env, first, boss)).status, 200);
-  assert.equal((await getJson(w.env, "/api/week")).staffPick.id, first);
+  assert.equal((await getJson(w.env, "/api/traditions/showcase")).staffPick.id, first);
   assert.equal((await pick(w.env, second, boss)).status, 200);
-  const week = await getJson(w.env, "/api/week");
-  assert.equal(week.staffPick.id, second, "the newest pick wins");
-  assert.deepEqual(Object.keys(week.staffPick).sort(), ["authorName", "createdAt", "excerpt", "id", "image"]);
-  assert.ok(!JSON.stringify(week).includes("PICKSECRET"), "the pick preview is masked");
-  assert.equal((await getJson(w.env, "/api/traditions/showcase")).staffPick.id, second);
+  const gallery = await getJson(w.env, "/api/traditions/showcase");
+  assert.equal(gallery.staffPick.id, second, "the newest pick wins");
+  assert.deepEqual(Object.keys(gallery.staffPick).sort(), ["authorName", "createdAt", "excerpt", "id", "image"]);
+  assert.ok(!JSON.stringify(gallery.staffPick).includes("PICKSECRET"), "the pick preview is masked");
   assert.equal((await getJson(w.env, "/api/posts/" + second)).staffPick, true);
   assert.equal((await getJson(w.env, "/api/posts/" + first)).staffPick, false);
   const off = await pick(w.env, second, boss, "DELETE");
   assert.equal(off.status, 200);
   assert.deepEqual(await off.json(), { ok: true, staffPick: false });
   assert.equal((await pick(w.env, second, boss, "DELETE")).status, 409, "nothing left to unpick");
-  assert.equal((await getJson(w.env, "/api/week")).staffPick?.id, first, "the previous pick takes over");
+  assert.equal((await getJson(w.env, "/api/traditions/showcase")).staffPick?.id, first, "the previous pick takes over");
   // The mod log: staff only, newest first, names the actor.
   assert.equal((await call(w.env, "/api/admin/staff-picks", { session: w.session("alice") })).status, 403);
   const log = (await getJson(w.env, "/api/admin/staff-picks", boss)).log;
@@ -272,18 +207,16 @@ test("staff pick re-checks visibility on every read: hidden, banned or block-pai
   const boss = w.session("boss");
   const build = seedPost(w.db, { authorId: w.id.zzblocked, body: "PICKTXT build", board: "showcase" });
   assert.equal((await pick(w.env, build, boss)).status, 200);
-  assert.equal((await getJson(w.env, "/api/week")).staffPick.id, build);
-  assert.equal((await getJson(w.env, "/api/week", w.session("zzblocker"))).staffPick, null, "block pair hides the pick");
-  assert.equal((await getJson(w.env, "/api/traditions/showcase", w.session("zzblocker"))).staffPick, null);
+  assert.equal((await getJson(w.env, "/api/traditions/showcase")).staffPick.id, build);
+  assert.equal((await getJson(w.env, "/api/traditions/showcase", w.session("zzblocker"))).staffPick, null, "block pair hides the pick");
   w.db.prepare("UPDATE posts SET visibility = 'hidden' WHERE id = ?").run(build);
   for (const who of [null, "viewer", "boss"]) {
     const session = who ? w.session(who) : null;
-    assert.equal((await getJson(w.env, "/api/week", session)).staffPick, null, (who || "guest") + " hidden pick");
-    assert.equal((await getJson(w.env, "/api/traditions/showcase", session)).staffPick, null);
+    assert.equal((await getJson(w.env, "/api/traditions/showcase", session)).staffPick, null, (who || "guest") + " hidden pick");
   }
   w.db.prepare("UPDATE posts SET visibility = 'public' WHERE id = ?").run(build);
   seedBan(w.db, w.id.zzblocked);
-  assert.equal((await getJson(w.env, "/api/week")).staffPick, null, "banned author's pick doesn't show");
+  assert.equal((await getJson(w.env, "/api/traditions/showcase")).staffPick, null, "banned author's pick doesn't show");
 });
 
 // D1 enforces foreign keys. The harness schema lacks the retired gc tables
@@ -303,5 +236,5 @@ test("deleting the picked post and deleting the picking staff account both succe
   const gone = await call(w.env, "/api/me/delete", { method: "POST", session: boss });
   assert.equal(gone.status, 200);
   assert.equal(w.db.prepare("SELECT COUNT(*) AS n FROM featured_posts").get().n, 0);
-  assert.equal((await getJson(w.env, "/api/week")).staffPick, null);
+  assert.equal((await getJson(w.env, "/api/traditions/showcase")).staffPick, null);
 });

@@ -50,8 +50,6 @@ export const NAV_ITEMS = Object.freeze([
     audience: "all", header: "browse", mobile: "more" }),
   item({ id: "rules", href: "/rules", icon: "scroll", labelKey: "nav.rules",
     audience: "all", header: "browse", mobile: "more" }),
-  item({ id: "week", href: "/week", icon: "calendar", labelKey: "week.title",
-    audience: "all", header: "browse", mobile: "more" }),
   item({ id: "tags", href: "/tags", icon: "tag", labelKey: "nav.tags",
     audience: "all", header: "browse", mobile: "more" }),
   item({ id: "saved", href: "/bookmarks", icon: "bookmarks", labelKey: "nav.savedPosts",
