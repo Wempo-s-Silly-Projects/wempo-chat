@@ -546,7 +546,7 @@ async function renderShowcaseGallery() {
     return;
   }
   if (version !== state.renderVersion) return;
-  panel.append(createShowcaseGallery(document, Array.isArray(data?.items) ? data.items : [], data?.staffPick || null));
+  panel.append(createShowcaseGallery(document, Array.isArray(data?.items) ? data.items : []));
 }
 
 // Bookmarks (C4): the private "Saved" page — the member's own saved list.

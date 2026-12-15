@@ -36,7 +36,7 @@ my little small forum you can self host :3 **<https://wempos-forum.com>**.
   custom profile styling, milestone badges, recent posts, a wall where
   friends can leave messages, and private notes only you can see, you can make your profile as good as you!
 - **community traditions** QOTD posts from me, a
-  this week page, a staff pick in teh showcase, an all-time leaderboard, and
+  this week page, an all-time leaderboard, and
   invite links for friends!
 - **your language** teh whole UI comes in 74 languages, including
   five right-to-left ones (arabic, hebrew, persian, urdu and dhivehi).

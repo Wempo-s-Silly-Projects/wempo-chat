@@ -26,9 +26,7 @@
 //     per request, false for guests; the response is no-store).
 //   GET /api/traditions/showcase — the showcase gallery: the newest showcase
 //     roots carrying an approved, unrevoked image, each with its first image
-//     as the cover, plus `staffPick` (v5.35): the current staff pick of the
-//     week, pinned on top by the client — null when there is none or the
-//     viewer may not see it.
+//     as the cover.
 // Visibility law, enforced in SQL on both: public roots only (hidden stays
 // off even for staff and the author — these are public surfaces), no author
 // with an active ban (read-time), and block pairs dropped both ways for
@@ -44,7 +42,7 @@ import { ROLE_ADMIN_DB, ROLE_OWNER_DB } from "./core/roles.mjs";
 export const QOTD_WINDOW_SECONDS = 24 * 60 * 60;
 export const SHOWCASE_GALLERY_LIMIT = 24;
 export const SHOWCASE_BOARD = "showcase";
-// Server-side previews (v5.35: the staff pick, /week threads): spoilers are
+// Server-side previews (v5.35: /week threads): spoilers are
 // masked BEFORE the cut, whitespace flattened.
 export const PREVIEW_EXCERPT_MAX = 200;
 const QOTD_PREFIX_SQL = "UPPER(SUBSTR(LTRIM(p.body, ' ' || char(9) || char(10) || char(13)), 1, 4)) = 'QOTD'";
@@ -127,37 +125,10 @@ export async function showcaseGallery(env, viewer, { since = null } = {}) {
   });
 }
 
-// Staff pick of the week (v5.35, migration 0065): the NEWEST featured_posts
-// row, shown only while its post still passes the public-root filter for
-// THIS viewer (public, showcase, author not actively banned, no block pair —
-// hidden stays off even for staff: this is the public face). A pick that
-// fails simply doesn't show; an older pick never stands in for it.
-export async function currentStaffPick(env, viewer) {
-  const newest = await env.FORUM_DB.prepare(
-    "SELECT f.post_id FROM featured_posts f ORDER BY f.picked_at DESC, f.id DESC LIMIT 1",
-  ).first();
-  if (!newest) return null;
-  const visible = visibleRootSql(viewer);
-  const row = await env.FORUM_DB.prepare(
-    "SELECT p.id, p.body, p.created_at, u.username FROM posts p JOIN users u ON u.id = p.author_id WHERE " +
-    visible.sql + "AND p.id = ? AND p.board = ? LIMIT 1",
-  ).bind(...visible.values, Number(newest.post_id), SHOWCASE_BOARD).first();
-  if (!row) return null;
-  const images = await attachmentRowsForView(env.FORUM_DB, [Number(row.id)], null);
-  const cover = (images.get(Number(row.id)) || []).find((image) => image.status === "approved");
-  return {
-    id: Number(row.id),
-    excerpt: previewExcerpt(row.body),
-    authorName: String(row.username ?? ""),
-    createdAt: isoFromSeconds(row.created_at),
-    image: cover ? { id: String(cover.id), version: String(cover.version), mime: String(cover.mime ?? "") } : null,
-  };
-}
-
 export async function handleTraditionRoutes(request, env, url, path, method) {
   if (!ROUTES.has(path)) return null;
   if (method !== "GET") throw new HttpError(405, "That method is not supported.");
   const viewer = await readViewer(request, env);
   if (path === "/api/traditions/qotd") return json({ qotd: await todaysQotd(env, viewer) });
-  return json({ items: await showcaseGallery(env, viewer), staffPick: await currentStaffPick(env, viewer) });
+  return json({ items: await showcaseGallery(env, viewer) });
 }

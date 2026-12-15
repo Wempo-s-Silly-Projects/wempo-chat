@@ -40,14 +40,13 @@ const CHIP_CLASSES = Object.freeze(["view-count", "reply-count"]);
 const READING_CLASSES = Object.freeze(["read-aloud", "reveal-spoilers", "save-thread-text", "keep-awake"]);
 const FOLLOWING_CLASSES = Object.freeze(["subscribe-toggle", "thread-mute-toggle", "bookmark-toggle"]);
 const STAFF_ACTIONS = Object.freeze(new Set([
-  "thread-pin", "thread-unpin", "thread-lock", "thread-unlock", "staff-pick", "staff-unpick", "suggestion-status",
+  "thread-pin", "thread-unpin", "thread-lock", "thread-unlock", "suggestion-status",
 ]));
 
 // Paired toggles: after Pin the same slot reads Unpin (L5 focus follows it).
 const PAIRED_ACTIONS = Object.freeze({
   "thread-pin": "thread-unpin", "thread-unpin": "thread-pin",
   "thread-lock": "thread-unlock", "thread-unlock": "thread-lock",
-  "staff-pick": "staff-unpick", "staff-unpick": "staff-pick",
 });
 const LINK_BASE = "https://wempos-forum.invalid";
 

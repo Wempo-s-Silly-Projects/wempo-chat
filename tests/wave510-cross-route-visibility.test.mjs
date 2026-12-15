@@ -146,7 +146,6 @@ async function seedWorld() {
   run("INSERT INTO dm_group_messages (group_id, user_id, body, created_at) VALUES (?, ?, 'BANNEDTXT group', ?)", w.group, id.zzbanned, at);
   run("INSERT INTO dm_group_messages (group_id, user_id, body, created_at) VALUES (?, ?, 'GROUPOKTXT', ?)", w.group, id.alice, at);
   seedStaffOnly(w, at);
-  seedStaffPicks(w, at);
   seedProfileExtras(w, at);
   seedFoldersFollows(w, at);
   seedPrivateExtras(w, at);
@@ -278,17 +277,6 @@ function seedStaffOnly(w, at) {
   // Wave 5.51: a staff lock on the public root. `locked` is public (the
   // thread page shows it); the reason is staff-only and carries the needle.
   run("INSERT INTO thread_locks (post_id, locked_by, reason, locked_at) VALUES (?, ?, 'STAFFONLYTXT lock reason', ?)", w.publicRoot, id.boss, at);
-}
-
-// Wave 5.35: staff picks (migration 0065). An older pick on a block-paired
-// member's build, then the newest pick on a hidden showcase root — /week and
-// the gallery re-check visibility, so neither may surface for anyone.
-function seedStaffPicks(w, at) {
-  const { db, id } = w;
-  const blockedBuild = seedPost(db, { authorId: id.zzblocked, body: "zzsweep BLOCKEDTXT build", board: "showcase" });
-  const hiddenBuild = seedPost(db, { authorId: id.alice, body: "zzsweep HIDDENROOTTXT build", board: "showcase", visibility: "hidden" });
-  db.prepare("INSERT INTO featured_posts (post_id, picked_by, picked_at) VALUES (?, ?, ?)").run(blockedBuild, id.boss, at - 60);
-  db.prepare("INSERT INTO featured_posts (post_id, picked_by, picked_at) VALUES (?, ?, ?)").run(hiddenBuild, id.boss, at);
 }
 
 // F1, driven through the real write routes: alice deletes a thread whose
@@ -666,8 +654,6 @@ const STAFF_ONLY_GETS = (w) => ["/api/admin/reports", "/api/admin/profile-report
   "/api/admin/bans", "/api/admin/chat", "/api/admin/dms", "/api/admin/avatars", "/api/admin/attachments",
   "/api/admin/gifs", "/api/admin/css", "/api/admin/filter", "/api/admin/users/search?q=zz",
   "/api/admin/users/" + w.id.zzbanned + "/recent-posts",
-  // Wave 5.42: the staff-pick mod log (v5.35).
-  "/api/admin/staff-picks",
   // Wave 5.43: staff notes on the viewer (migration 0069).
   "/api/admin/members/" + w.id.viewer + "/notes",
   // Wave 5.51: the desk's read of a thread lock (the reason lives here only).
@@ -873,7 +859,7 @@ test("wave 5.40: a follow_thread mute composes with the ban and block exclusions
 // ---- wave 5.42: the every-tenth-wave re-audit (docs/visibility-inventory.md) ----
 
 // Staff (admin) and the site owner bypass hidden/ban/block on member reads,
-// but the PUBLIC FACES (RSS, llms.txt, /week, the gallery and its staff pick,
+// but the PUBLIC FACES (RSS, llms.txt, /week, the showcase gallery,
 // the sitemap, a profile's pin and status) never show hidden, banned or
 // expired items to them either, and nobody's private data (folders, follows,
 // notification preferences) ever reaches staff.
@@ -891,8 +877,6 @@ test("wave 5.42: staff and owner viewers — public faces stay public, private d
       assertClean(await fetchText(w.env, path, { session }), faceNeedles, label + " " + path);
       swept++;
     }
-    const week = JSON.parse(await fetchText(w.env, "/api/week", { session }));
-    assert.equal(week.staffPick, null, label + ": the newest pick is hidden and no older pick stands in");
     const alice = JSON.parse(await fetchText(w.env, "/api/users/alice", { session }));
     assert.equal(alice.pinnedThread, null, label + ": a pin on a hidden root stays off the public face");
     assert.ok(!Object.keys(alice).some((key) => /follow/i.test(key)), label + ": no follower list or count on a profile");
@@ -1215,7 +1199,7 @@ const { renderAccountNavigation } = await import("../public/js/routes/account-na
 const { SETTINGS_GROUPS, createSettingsSignIn } = await import("../public/js/settings-groups.js");
 
 const CLIENT_STAFF_ACTIONS = Object.freeze([
-  "thread-pin", "thread-unpin", "thread-lock", "thread-unlock", "staff-pick", "staff-unpick", "suggestion-status",
+  "thread-pin", "thread-unpin", "thread-lock", "thread-unlock", "suggestion-status",
 ]);
 const clientStaffNodes = (root) =>
   Array.from(root.querySelectorAll("button")).filter((node) => CLIENT_STAFF_ACTIONS.includes(node.dataset?.action));

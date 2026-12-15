@@ -45,7 +45,7 @@ const { organizeThreadActions } = await import("../public/js/thread-actions.js")
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const doc = makeFakeDocument();
 const STAFF_ACTIONS = Object.freeze([
-  "thread-pin", "thread-unpin", "thread-lock", "thread-unlock", "staff-pick", "staff-unpick", "suggestion-status",
+  "thread-pin", "thread-unpin", "thread-lock", "thread-unlock", "suggestion-status",
 ]);
 
 function rootPost(overrides = {}) {
@@ -53,7 +53,7 @@ function rootPost(overrides = {}) {
     id: 12, body: "w557 root", parent: null, visibility: "public", board: "suggestions",
     createdAt: "2026-11-22T10:00:00.000Z", author: { id: 9, username: "alice", role: null, avatarUrl: null },
     likeCount: 0, dislikeCount: 0, viewerReaction: null, viewCount: 1, replyCount: 1, subReplyCount: 0,
-    pinnedAt: null, staffPick: false, locked: true, subscribed: false, viewerMuted: false,
+    pinnedAt: null, locked: true, subscribed: false, viewerMuted: false,
     viewerBookmarked: false, ...overrides,
   };
 }

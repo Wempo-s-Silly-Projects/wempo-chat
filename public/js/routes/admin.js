@@ -58,7 +58,6 @@ import {
 } from "../desk/merged-sections.js";
 import { createModulesPanel } from "../desk/modules.js";
 import { createCasesPanel, createReleaseHoldsForm } from "../desk/cases.js";
-import { createStaffPickLog } from "../desk/staff-picks.js";
 import { threadLockPath } from "../thread-lock.js";
 import { focusPageHeading } from "../focus-utils.js";
 
@@ -80,7 +79,6 @@ const DESK_SECTIONS = [
   { slug: "bans", labelKey: "admin.section.bans" },
   { slug: "chat-log", labelKey: "admin.section.chatDmLog" },
   { slug: "automod", labelKey: "admin.section.automod" },
-  { slug: "staff-picks", labelKey: "admin.section.staffPicks" },
   { slug: "tags", labelKey: "admin.section.tags" },
   { slug: "rules", labelKey: "admin.section.rules" },
   { slug: "filter", labelKey: "admin.section.filter" },
@@ -154,12 +152,6 @@ const DESK_BUILDERS = {
     ledeKey: "admin.lede.automod",
     load: () => api("/api/admin/automod"),
     build: (data) => createAutoModLog(data.actions, document),
-  },
-  // v5.35: the staff-pick mod log (every pick and unpick).
-  "staff-picks": {
-    ledeKey: "admin.lede.staffPicks",
-    load: () => api("/api/admin/staff-picks"),
-    build: (data) => createStaffPickLog(data.log, document),
   },
   // v5.44: thread tags — create and delete (the thread page applies them).
   "tags": {
@@ -647,18 +639,6 @@ export const ACTIONS = {
       await api(threadLockPath(button.dataset.postId), { method: "DELETE" });
       await state.renderRoute(state.activeRoute);
       setMessage(t("threadLock.unlocked"));
-    },
-    // Staff pick of the week (v5.35): the thread's staff menu — POST makes it
-    // the pick, DELETE removes it; re-render so the label and /week follow.
-    "staff-pick": async (button) => {
-      await api("/api/admin/threads/" + button.dataset.postId + "/staff-pick", { method: "POST" });
-      await state.renderRoute(state.activeRoute);
-      setMessage(t("staffPick.picked"));
-    },
-    "staff-unpick": async (button) => {
-      await api("/api/admin/threads/" + button.dataset.postId + "/staff-pick", { method: "DELETE" });
-      await state.renderRoute(state.activeRoute);
-      setMessage(t("staffPick.unpicked"));
     },
     "gif-approve": async (button) => {
       await api("/api/admin/gifs/" + encodeURIComponent(button.dataset.gifId) + "/approve", { method: "POST" });

@@ -65,7 +65,7 @@ function rootPost(overrides = {}) {
     id: 12, body: "thread root", parent: null, visibility: "public", board: "general",
     createdAt: "2026-11-22T10:00:00.000Z", author: { id: 9, username: "alice", role: null, avatarUrl: null, flair: "builder" },
     likeCount: 1, dislikeCount: 0, viewerReaction: null, viewCount: 4, replyCount: 2, subReplyCount: 0,
-    pinnedAt: null, staffPick: false, locked: false, subscribed: false, viewerMuted: false,
+    pinnedAt: null, locked: false, subscribed: false, viewerMuted: false,
     viewerBookmarked: true, ...overrides,
   };
 }

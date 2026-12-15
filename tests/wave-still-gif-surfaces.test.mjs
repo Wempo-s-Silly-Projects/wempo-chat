@@ -20,7 +20,7 @@
 
 // Still GIFs under prefers-reduced-motion, beyond post attachments: the image
 // lightbox and the staff GIF queue get the still frame plus the play/pause
-// toggle (chat's GIF label); the showcase gallery / staff-pick tiles are
+// toggle (chat's GIF label); the showcase gallery tiles are
 // links, so a button cannot nest inside them — they get the still frame only
 // (the post itself offers the toggle). All reuse public/js/still-gif.js. With
 // no reduced-motion preference nothing changes.
@@ -42,7 +42,7 @@ globalThis.document = doc;
 
 const { openLightbox } = await import("../public/js/lightbox.js");
 const { createGifQueue } = await import("../public/js/desk/media.js");
-const { createShowcaseGallery, createStaffPickTile } = await import("../public/js/traditions.js");
+const { createShowcaseGallery } = await import("../public/js/traditions.js");
 const { createPostCard } = await import("../public/js/render.js");
 const { t } = await import("../public/js/i18n.js");
 
@@ -200,7 +200,7 @@ test("no reduced motion: the staff GIF queue keeps the animated preview", () => 
   assert.equal(card.querySelector("button.still-gif-toggle"), null);
 });
 
-// ---- showcase gallery / staff pick ------------------------------------------
+// ---- showcase gallery ------------------------------------------------------
 
 const GIF_IMAGE = { id: "a1", version: "v1", mime: "image/gif" };
 const PNG_IMAGE = { id: "a2", version: "v1", mime: "image/png" };
@@ -218,11 +218,8 @@ test("reduced motion: a GIF gallery tile shows its still frame (no button nested
   assert.equal(tile.querySelector("button"), null);
 });
 
-test("reduced motion: a GIF staff pick freezes; PNG tiles are untouched", () => {
+test("reduced motion: PNG gallery tiles are untouched", () => {
   setReducedMotion(true);
-  const pick = createStaffPickTile(doc, { id: 6, excerpt: "pick", authorName: "bo", image: GIF_IMAGE });
-  loadImage(pick.querySelector("img"));
-  assert.ok(pick.querySelector("canvas.gallery-image"));
   const grid = createShowcaseGallery(doc, [{ id: 7, body: "png", authorName: "cy", image: PNG_IMAGE }]);
   const img = grid.querySelector("img");
   assert.equal(img.classList.contains("still-gif-loading"), false);
@@ -252,9 +249,9 @@ test("source: every surface reuses the shared still-gif helper; no canvas code o
   }
 });
 
-test("server: gallery and staff-pick images carry their mime", () => {
+test("server: gallery images carry their mime", () => {
   const source = read("api/traditions.mjs");
-  assert.equal((source.match(/mime: String\(cover\.mime/g) || []).length, 2);
+  assert.equal((source.match(/mime: String\(cover\.mime/g) || []).length, 1);
 });
 
 test("css: the lightbox still frame is sized like the viewer image", () => {

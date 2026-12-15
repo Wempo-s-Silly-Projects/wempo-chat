@@ -9,7 +9,7 @@ For a section-by-section walk through the moderation desk, see the
 | Role | Can do |
 |---|---|
 | User | Read, post, reply, react, chat, report |
-| Admin | Everything a user can, plus the moderation desk, posting on the Updates board, marking suggestions resolved or declined, pinning and locking threads, slow mode, staff picks, tags, and editing any thread's tags and TL;DR |
+| Admin | Everything a user can, plus the moderation desk, posting on the Updates board, marking suggestions resolved or declined, pinning and locking threads, slow mode, tags, and editing any thread's tags and TL;DR |
 | Owner | Everything an admin can, plus promoting members to admin and demoting admins |
 
 Notes:
@@ -56,7 +56,6 @@ the entry. Its sections:
   conversation**. Read them in the DM log, then resolve.
 - **AutoMod** — everything AutoMod did, with its reason. Restore a hide right
   there; lift an AutoMod ban from **Bans & users** like any other ban.
-- **Staff picks** — a log of every staff pick and unpick, newest first.
 - **Tags** — create the tags users can add to their threads (up to 50 in
   all). Each tag has a slug of 2–24 characters (a–z, 0–9 and `-`), used in
   its page address `/tag/<slug>`, and a label of up to 24 characters.
@@ -89,11 +88,6 @@ On a thread's first post, admins get a **Admin** menu inside **More**:
   replies carry on, and unlocking brings replies back. You can add an
   optional reason (up to 200 characters, one line). The reason and who
   locked the thread are shown to admins only.
-- **Make staff pick** (public Showcase threads only): the thread is shown as
-  **Staff pick ⭐** at the top of the Showcase gallery and on This week
-  (`/week`). The newest pick wins; a pick that is later hidden, or whose
-  author is banned, stops showing on its own. Every pick and unpick goes in
-  the desk's **Staff picks** log.
 - **Suggestion status** (Suggestions board): mark an idea resolved or
   declined, or reopen it.
 - **Slow mode**: one reply every 30 seconds, 1 minute, 5 minutes or

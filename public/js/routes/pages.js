@@ -63,7 +63,7 @@ async function renderLeaderboardRoute(context, version) {
   main.append(createLeaderboardTable(document, rows));
 }
 
-// This week (v5.35): the staff pick, the most replied threads and the newest
+// This week (v5.35): the most replied threads and the newest
 // Showcase builds of the last 7 days — public, guests included.
 async function renderWeekRoute(context, version) {
   const data = await api("/api/week");

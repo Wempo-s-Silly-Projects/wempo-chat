@@ -108,8 +108,8 @@ export const routeForPath = (pathname, search = "") => {
   if (pathname === "/mine") return { name: "mine" };
   if (pathname === "/leaderboard") return { name: "leaderboard" };
   if (pathname === "/rules") return { name: "rules" };
-  // This week (v5.35): the busiest threads, newest Showcase builds and the
-  // staff pick of the last 7 days.
+  // This week (v5.35): the busiest threads and newest Showcase builds of the
+  // last 7 days.
   if (pathname === "/week") return { name: "week" };
   // The search module (docs/modules.md): /search?q=<words>&sort=new is the
   // full-text page; an empty q shows the box. Only the non-default sort

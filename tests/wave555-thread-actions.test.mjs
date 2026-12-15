@@ -52,7 +52,7 @@ function rootPost(overrides = {}) {
     id: 12, body: "thread root ||secret||", parent: null, visibility: "public", board: "showcase",
     createdAt: "2026-11-22T10:00:00.000Z", author: { id: 9, username: "alice", role: null, avatarUrl: null },
     likeCount: 1, dislikeCount: 0, viewerReaction: null, viewCount: 4, replyCount: 2, subReplyCount: 0,
-    pinnedAt: null, staffPick: false, locked: false, subscribed: false, viewerMuted: false,
+    pinnedAt: null, locked: false, subscribed: false, viewerMuted: false,
     viewerBookmarked: false, ...overrides,
   };
 }
@@ -139,12 +139,12 @@ test("the Staff submenu exists only for staff and holds every staff tool", () =>
   assert.ok(submenu, "staff submenu");
   assert.ok(staff.querySelector(".thread-more-panel").contains(submenu), "nested inside More");
   const names = controlNames(submenu.querySelector(".thread-staff-panel"));
-  for (const name of [t("render.pin"), t("threadLock.lock"), t("staffPick.pick"), "form:thread-slowmode"]) {
+  for (const name of [t("render.pin"), t("threadLock.lock"), "form:thread-slowmode"]) {
     assert.ok(names.includes(name), name);
   }
   // No staff tool is left in the primary row.
   for (const node of primaryControls(staff)) {
-    assert.ok(!["thread-pin", "thread-lock", "staff-pick"].includes(node.dataset.action));
+    assert.ok(!["thread-pin", "thread-lock"].includes(node.dataset.action));
   }
 });
 
@@ -238,7 +238,7 @@ test("every control stays reachable by its accessible name (nothing removed)", (
     // Every moved control keeps its data-action, so the page's one click
     // handler still reaches it.
     for (const action of ["reaction", "toggle-bookmark", "toggle-subscribe", "toggle-thread-mute", "report",
-      "edit-post", "delete-post", "thread-pin", "thread-unpin", "thread-lock", "thread-unlock", "staff-pick",
+      "edit-post", "delete-post", "thread-pin", "thread-unpin", "thread-lock", "thread-unlock",
       "suggestion-status"]) {
       // v5.57: counted by dataset; the fake DOM's [data-action=...] selector
       // never sees dataset writes, so the old query compared 0 with 0.

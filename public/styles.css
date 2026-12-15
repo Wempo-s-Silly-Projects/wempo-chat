@@ -4283,19 +4283,9 @@ mark.search-hit {
 .invite-link { width: 100%; max-width: 32rem; margin: 0.3rem 0; }
 .newcomer-invited { font-weight: 600; }
 
-/* v5.35 engagement: the "New 👋" chip, the staff pick tile (gallery + /week),
-   the This-week page lists, and the home highlights (This-week link + Newest
+/* v5.35 engagement: the "New 👋" chip, the This-week page lists, and the home highlights (This-week link + Newest
    members). Tokens only, so every theme follows. */
 .role-badge-new { color: var(--green-dark); border-color: var(--green); text-transform: none; }
-.staff-pick-label { justify-self: start; color: var(--ink); border-color: var(--yellow); text-transform: none; }
-.staff-pick-tile {
-  padding: 0.4rem;
-  border: 1px solid var(--line);
-  border-inline-start: 4px solid var(--yellow);
-  border-radius: var(--button-radius);
-  background: var(--paper);
-}
-.week-staff-pick { max-width: 22rem; margin: 0 0 1rem; }
 .week-section-title { margin: 1.2rem 0 0.5rem; }
 .week-threads { display: grid; gap: 0.5rem; margin: 0; padding-inline-start: 1.4rem; }
 .week-thread { min-width: 0; }

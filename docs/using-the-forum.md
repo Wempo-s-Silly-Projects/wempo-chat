@@ -271,10 +271,8 @@ avatars and profile CSS are reviewed by the mods before they show publicly.
 - **Question of the Day**: the owner posts a thread starting with "QOTD". It
   gets a QOTD chip, and the home page's **This week** card shows it as
   **Today's question**, with a **You answered** chip once you've replied.
-- **This week** (`/week`, in **Browse**): the staff pick, the busiest threads
-  and the newest Showcase builds of the last 7 days.
-- **Staff pick**: staff can choose one Showcase thread as the **Staff pick ⭐**.
-  It sits at the top of the Showcase gallery and on This week.
+- **This week** (`/week`, in **Browse**): the busiest threads and the newest
+  Showcase builds of the last 7 days.
 - **Newest members**: the home page's **This week** card lists the five
   newest members, so you can say hi.
 - **Leaderboard**: the top ten contributors of all time.

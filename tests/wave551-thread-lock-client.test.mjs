@@ -46,7 +46,7 @@ function rootPost(overrides = {}) {
   return {
     id: 12, body: "thread root", parent: null, visibility: "public", board: "general", createdAt: "2026-11-22T10:00:00.000Z",
     author: { id: 9, username: "alice", role: null, avatarUrl: null }, likeCount: 0, dislikeCount: 0, viewerReaction: null,
-    replyCount: 0, subReplyCount: 0, pinnedAt: null, staffPick: false, slowModeSeconds: null, locked: false, ...overrides,
+    replyCount: 0, subReplyCount: 0, pinnedAt: null, slowModeSeconds: null, locked: false, ...overrides,
   };
 }
 

@@ -315,7 +315,7 @@ test("with every extra off, a full enhance pass loads nothing and touches no sto
   h1.textContent = "Hello";
   intro.append(h1);
   const label = new FakeNode("span");
-  label.className = "role-badge staff-pick-label";
+  label.className = "qotd-label";
   root.append(intro, label);
   const doc = makeDoc();
   await fun.enhanceFunView(root, env({ doc, storage, load: recorder.load }));
@@ -408,24 +408,22 @@ test("badge art: Lottie (SVG renderer) plays once; reduced motion shows the firs
 
 // ---------------------------------------------------------------- rough-notation
 
-test("labels: rough-notation underlines Staff Pick / Question of the Day once; reduced motion = static underline", async () => {
+test("labels: rough-notation underlines Question of the Day once; reduced motion = static underline", async () => {
   const shown = [];
   const RoughNotation = { annotate: (element, options) => ({ show: () => shown.push({ element, options }) }) };
   const recorder = recordingLoader({ roughNotation: RoughNotation });
   const storage = onlyOn("motion");
   const root = new FakeNode("main");
-  const pick = new FakeNode("span");
-  pick.className = "role-badge staff-pick-label";
   const qotd = new FakeNode("span");
   qotd.className = "qotd-label";
-  root.append(pick, qotd);
+  root.append(qotd);
   const win = fakeWin();
   await highlight.highlightLabels(root, env({ storage, load: recorder.load, win }));
-  assert.equal(shown.length, 2);
+  assert.equal(shown.length, 1);
   assert.equal(shown[0].options.type, "underline");
   assert.equal(win.__rno_kf_s, true, "the keyframes come from styles.css, no inline <style> (CSP)");
   await highlight.highlightLabels(root, env({ storage, load: recorder.load, win }));
-  assert.equal(shown.length, 2, "once on view");
+  assert.equal(shown.length, 1, "once on view");
 
   const still = recordingLoader();
   const stillLabel = new FakeNode("span");

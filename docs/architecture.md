@@ -48,7 +48,7 @@ paths to feature handlers, one module per area:
 
 | Area | Modules |
 |---|---|
-| Posts and threads | `posts.mjs`, `posts-feed.mjs`, `posts-write.mjs`, `replies.mjs`, `boards.mjs`, `polls.mjs`, `poll-deadlines.mjs`, `suggestions.mjs`, `traditions.mjs`, `tags.mjs`, `thread-summaries.mjs` (TL;DR), `thread-locks.mjs`, `thread-mutes.mjs`, `week.mjs` (This week), `staff-picks.mjs` |
+| Posts and threads | `posts.mjs`, `posts-feed.mjs`, `posts-write.mjs`, `replies.mjs`, `boards.mjs`, `polls.mjs`, `poll-deadlines.mjs`, `suggestions.mjs`, `traditions.mjs`, `tags.mjs`, `thread-summaries.mjs` (TL;DR), `thread-locks.mjs`, `thread-mutes.mjs`, `week.mjs` (This week) |
 | People | `profiles.mjs`, `profile-threads.mjs`, `profile-pin.mjs`, `profile-css.mjs`, `pronouns.mjs`, `user-status.mjs`, `avatars.mjs`, `wall.mjs`, `blocks.mjs`, `follows.mjs`, `private-notes.mjs`, `newcomers.mjs` (newest members), `leaderboard.mjs` |
 | Sign-in and accounts | `session.mjs`, `accounts.mjs`, `relay.mjs`, `twofa.mjs`, `account-security.mjs` (signed-in devices), `invites.mjs`, `export.mjs` |
 | Chat | `chat.mjs`, `dm-groups.mjs`, `dm-images.mjs`, `dm-reactions.mjs`, `dm-reports.mjs`, `conversation-search.mjs` |
@@ -117,7 +117,7 @@ The newest migrations, and what they add (all create new tables only):
 | `0062_profile_pronouns.sql` | pronouns on profiles |
 | `0063_page_view_counts.sql` | private visit totals (page type per day, referring sites) |
 | `0064_invites.sql` | invite links (who invited whom) |
-| `0065_featured_posts.sql` | staff picks and the staff-pick log |
+| `0065_featured_posts.sql` | staff picks and the staff-pick log (feature removed; the tables stay, unused) |
 | `0066_profile_extras.sql` | pinned profile threads, custom status, poll closing times |
 | `0067_folders_follows.sql` | bookmark folders and following members |
 | `0068_notification_prefs.sql` | notification-type settings |

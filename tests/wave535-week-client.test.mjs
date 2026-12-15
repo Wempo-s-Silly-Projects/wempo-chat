@@ -19,9 +19,9 @@
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
 // v5.35 client: the /week route and page builders, the "New 👋" chip, the
-// staff-pick control on showcase roots, the pick pinned atop the showcase
-// gallery, the home "Newest members" list + This-week link, the desk's
-// staff-pick log, and every new string in all 74 locales.
+// showcase gallery, the home "Newest members" list + This-week link, and
+// every new string in all 74 locales. (Staff picks were removed on
+// 2026-12-15; the tests below pin that no trace of them is left.)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -29,7 +29,6 @@ import { routeForPath } from "../public/js/router.js";
 import { createPostCard } from "../public/js/render.js";
 import { createShowcaseGallery } from "../public/js/traditions.js";
 import { createNewestMembers, createWeekLink, createWeekPage } from "../public/js/week.js";
-import { createStaffPickLog } from "../public/js/desk/staff-picks.js";
 import { countByClass, findByClass, makeFakeDocument } from "./helpers/fake-dom.mjs";
 
 const source = (path) => readFileSync(new URL("../public/js/" + path, import.meta.url), "utf8");
@@ -42,9 +41,7 @@ const links = (node, out = []) => {
 
 const NEW_KEYS = [
   "app.pageWeek", "week.title", "week.lede", "week.threadsTitle", "week.showcaseTitle", "week.threadsEmpty",
-  "newestMembers.title", "staffPick.label", "staffPick.pick", "staffPick.unpick", "staffPick.picked",
-  "staffPick.unpicked", "admin.section.staffPicks", "admin.lede.staffPicks", "admin.noStaffPicks",
-  "admin.staffPickLogPick", "admin.staffPickLogUnpick",
+  "newestMembers.title",
 ];
 
 test("/week routes to the week page (so the worker answers 200, not 404)", () => {
@@ -62,51 +59,39 @@ test("New chip: a new author's card carries it, an older author's does not", () 
   assert.equal(countByClass(card(undefined), "role-badge-new"), 0);
 });
 
-test("staff-pick control: staff on a public showcase root only, label follows staffPick", () => {
-  const post = (extra) => ({ id: 9, body: "b", createdAt: "2026-11-21T00:00:00Z", visibility: "public",
-    board: "showcase", parent: null, author: { id: 2, username: "ann", role: null }, ...extra });
+test("no staff-pick control: staff on a public showcase root get no pick button", () => {
+  const post = { id: 9, body: "b", createdAt: "2026-11-21T00:00:00Z", visibility: "public",
+    board: "showcase", parent: null, author: { id: 2, username: "ann", role: null } };
   const actionsOf = (node, out = []) => {
     if (node.dataset?.action) out.push(node.dataset.action);
     for (const child of node.childNodes || []) actionsOf(child, out);
     return out;
   };
   const staff = { id: 1, username: "boss", role: "owner" };
-  assert.ok(actionsOf(createPostCard(post({}), makeFakeDocument(), staff)).includes("staff-pick"));
-  assert.ok(actionsOf(createPostCard(post({ staffPick: true }), makeFakeDocument(), staff)).includes("staff-unpick"));
-  assert.ok(!actionsOf(createPostCard(post({}), makeFakeDocument(), { id: 3, username: "m", role: null })).some((a) => a.startsWith("staff-")));
-  assert.ok(!actionsOf(createPostCard(post({ board: "general" }), makeFakeDocument(), staff)).some((a) => a.startsWith("staff-")));
-  assert.ok(!actionsOf(createPostCard(post({ visibility: "hidden" }), makeFakeDocument(), staff)).some((a) => a.startsWith("staff-")));
+  assert.ok(!actionsOf(createPostCard(post, makeFakeDocument(), staff)).some((a) => a.startsWith("staff-")));
 });
 
-test("the showcase gallery pins the staff pick on top with its label, and never twice", () => {
+test("the showcase gallery shows every item once, with no staff-pick tile", () => {
   const items = [{ id: 2, body: "two", authorName: "b", image: { id: "i2", version: "v1" } },
     { id: 1, body: "one", authorName: "a", image: { id: "i1", version: "v1" } }];
-  const grid = createShowcaseGallery(makeFakeDocument(), items, { id: 1, excerpt: "one", authorName: "a", image: { id: "i1", version: "v1" } });
-  assert.equal(countByClass(grid, "staff-pick-label"), 1);
-  assert.equal(countByClass(grid, "gallery-tile"), 2, "the pick is not repeated below");
-  assert.ok(grid.children[0].classList.contains("staff-pick-tile"));
-  assert.equal(countByClass(createShowcaseGallery(makeFakeDocument(), items), "staff-pick-label"), 0);
-  // A pick without an image still shows (as a text tile).
-  const textOnly = createShowcaseGallery(makeFakeDocument(), [], { id: 7, excerpt: "words", authorName: "a", image: null });
-  assert.equal(countByClass(textOnly, "staff-pick-tile"), 1);
+  const grid = createShowcaseGallery(makeFakeDocument(), items);
+  assert.equal(countByClass(grid, "gallery-tile"), 2);
+  assert.equal(countByClass(grid, "staff-pick-tile"), 0);
+  assert.equal(countByClass(createShowcaseGallery(makeFakeDocument(), []), "empty-state"), 1);
 });
 
-test("week page: pick on top, threads link to /posts/<id>, showcase tiles, masked excerpts, empty states", () => {
+test("week page: threads link to /posts/<id>, showcase tiles, masked excerpts, empty states", () => {
   const doc = makeFakeDocument();
   const page = createWeekPage(doc, {
-    staffPick: { id: 4, excerpt: "pick", authorName: "ann", image: null },
     threads: [{ id: 10, excerpt: "busy ||SECRET||", board: "general", authorName: "bob", replyCount: 3,
       createdAt: "2026-11-20T00:00:00Z", lastActivityAt: "2026-11-21T00:00:00Z" }],
     showcase: [{ id: 11, body: "build", authorName: "cat", image: { id: "i", version: "v1" } }],
   });
-  const first = findByClass(page, "week-staff-pick");
-  assert.ok(first, "the pick card renders");
-  assert.equal(countByClass(page, "staff-pick-label"), 1);
+  assert.equal(findByClass(page, "week-staff-pick"), null);
   const hrefs = links(page);
-  assert.ok(hrefs.includes("/posts/4") && hrefs.includes("/posts/10") && hrefs.includes("/posts/11"), hrefs.join());
+  assert.ok(hrefs.includes("/posts/10") && hrefs.includes("/posts/11"), hrefs.join());
   assert.ok(!textOf(page).includes("SECRET"), "thread previews mask spoilers");
-  const empty = createWeekPage(makeFakeDocument(), { staffPick: null, threads: [], showcase: [] });
-  assert.equal(countByClass(empty, "week-staff-pick"), 0);
+  const empty = createWeekPage(makeFakeDocument(), { threads: [], showcase: [] });
   assert.equal(countByClass(empty, "empty-state"), 2);
 });
 
@@ -117,17 +102,7 @@ test("newest members: profile links, nothing for an empty list; the This-week li
   assert.deepEqual(links(createWeekLink(makeFakeDocument())), ["/week"]);
 });
 
-test("desk staff-pick log: one row per entry, empty state otherwise", () => {
-  const log = createStaffPickLog([
-    { id: 2, action: "unpick", postId: 9, actor: "boss", createdAt: "2026-11-21T00:00:00Z" },
-    { id: 1, action: "pick", postId: 9, actor: null, createdAt: "2026-11-20T00:00:00Z" },
-  ], makeFakeDocument());
-  assert.equal(countByClass(log, "staff-pick-entry"), 2);
-  assert.deepEqual(links(log), ["/posts/9", "/posts/9"]);
-  assert.equal(countByClass(createStaffPickLog([], makeFakeDocument()), "empty-state"), 1);
-});
-
-test("wiring: app renders /week, home fetches newest members and links /week, desk acts on staff picks", () => {
+test("wiring: app renders /week, home fetches newest members and links /week, no staff-pick wiring left", () => {
   const app = source("app.js");
   assert.match(app, /week: \(\) => renderWeekRoute\(/);
   assert.match(app, /week: t\("app\.pageWeek"\)/);
@@ -137,11 +112,7 @@ test("wiring: app renders /week, home fetches newest members and links /week, de
   assert.match(feed, /api\("\/api\/members\/newest"\)/);
   assert.match(feed, /createWeekLink\(/);
   const admin = source("routes/admin.js");
-  assert.match(admin, /"staff-pick": async/);
-  assert.match(admin, /"staff-unpick": async/);
-  assert.match(admin, /staff-pick", \{ method: "POST" \}/);
-  assert.match(admin, /staff-pick", \{ method: "DELETE" \}/);
-  assert.match(admin, /slug: "staff-picks"/);
+  assert.doesNotMatch(admin, /staff-pick|staffPick|StaffPick/);
   // Page-view-only builders: no storage, no network.
   assert.doesNotMatch(source("week.js"), /localStorage|sessionStorage|api\(/);
 });

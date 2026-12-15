@@ -219,8 +219,8 @@ Total: **22 candidates**. Gaps the owner asked to see are listed at the end.
   and Leaderboard pages in Browse.
 - **Where**: `routes/feed.js` (renderHomeHighlights, QOTD slot),
   `week.js`, `traditions.js`, `api/week.mjs`, `api/traditions.mjs`,
-  `api/newcomers.mjs`, `api/staff-picks.mjs`, `api/leaderboard.mjs`.
-- **Overlaps**: This week already lists the staff pick and top threads;
+  `api/newcomers.mjs`, `api/leaderboard.mjs` (staff picks removed 2026-12-15).
+- **Overlaps**: This week already lists the top threads;
   home repeats part of it above the feed, pushing posts down.
 - **Usage signal**: none stored per view.
 - **Options and cost**: keep (no work); fold the home boxes into one

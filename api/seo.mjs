@@ -230,7 +230,7 @@ async function pageHead(request, env, url, site, origin) {
     return {
       ...generic,
       title: `This week on ${site.name}`,
-      description: `The busiest threads, newest Showcase builds and the staff pick of the last 7 days on ${site.name}.`,
+      description: `The busiest threads and newest Showcase builds of the last 7 days on ${site.name}.`,
       canonical: origin + "/week",
     };
   }

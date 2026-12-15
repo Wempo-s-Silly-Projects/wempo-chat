@@ -30,8 +30,7 @@
 // lookup on the conversation root, staff exempt (no query at all), refusing
 // with 423 Locked — distinct from the 403 a member gets on a staff route, so
 // the client and agents can tell "locked" from "not allowed". No mod-log
-// helper exists (staff_pick_log is pick-specific), so the row's locked_by and
-// locked_at are the record.
+// helper exists, so the row's locked_by and locked_at are the record.
 import { assertNotBanned, requireStaff } from "./core/auth.mjs";
 import { nowSeconds } from "./core/crypto.mjs";
 import { HttpError, json, rateLimit, readJson } from "./core/http.mjs";

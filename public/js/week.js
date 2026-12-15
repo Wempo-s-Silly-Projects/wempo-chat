@@ -21,9 +21,8 @@
 // This week (v5.35.0). Pure DOM builders — the caller passes the document and
 // does the fetch (routes/pages.js for /week, routes/feed.js for the home
 // panel); nothing here touches storage or the network:
-//   createWeekPage     — the /week body: the staff pick on top, the most
-//                        replied threads of the last 7 days, the newest
-//                        Showcase builds.
+//   createWeekPage     — the /week body: the most replied threads of the
+//                        last 7 days, the newest Showcase builds.
 //   createWeekLink     — the home page's link to /week.
 //   createNewestMembers — the home "Newest members" list (null when empty).
 // Thread previews are masked twice over: the server masks before its cut, and
@@ -31,7 +30,7 @@
 import { boardLabel } from "./boards.js";
 import { t, tn } from "./i18n.js";
 import { threadExcerpt } from "./profile-extras.js";
-import { createShowcaseGallery, createStaffPickTile } from "./traditions.js";
+import { createShowcaseGallery } from "./traditions.js";
 
 const make = (document, tag, className, text) => {
   const node = document.createElement(tag);
@@ -63,12 +62,6 @@ function createWeekThreads(document, threads) {
 
 export function createWeekPage(document, data) {
   const page = make(document, "div", "week-page");
-  if (data.staffPick) {
-    const pick = make(document, "section", "week-staff-pick");
-    pick.setAttribute("aria-label", t("staffPick.label"));
-    pick.append(createStaffPickTile(document, data.staffPick));
-    page.append(pick);
-  }
   page.append(make(document, "h3", "week-section-title", t("week.threadsTitle")));
   page.append(createWeekThreads(document, Array.isArray(data.threads) ? data.threads : []));
   page.append(make(document, "h3", "week-section-title", t("week.showcaseTitle")));

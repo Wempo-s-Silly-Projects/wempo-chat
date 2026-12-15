@@ -18,10 +18,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
-// The "This week" page (v5.35.0): GET /api/week — three read-only lists over
+// The "This week" page (v5.35.0): GET /api/week — two read-only lists over
 // data the forum already holds, nothing new stored or tracked:
-//   staffPick — the current staff pick of the week (api/traditions.mjs
-//               currentStaffPick; re-checked on every read);
 //   threads   — up to FEED_PAGE_SIZE public roots created or active in the
 //               last 7 days, most replied first (ties: most recent activity);
 //   showcase  — the newest Showcase builds of the last 7 days (the gallery
@@ -38,7 +36,7 @@ import { FEED_PAGE_SIZE, WEEK_WINDOW_SECONDS } from "../constants.mjs";
 import { viewerBlockFilterSql } from "./core/blocks.mjs";
 import { HttpError, json } from "./core/http.mjs";
 import { publicReplyCountSql } from "./discovery.mjs";
-import { currentStaffPick, previewExcerpt, readViewer, showcaseGallery, visibleRootSql } from "./traditions.mjs";
+import { previewExcerpt, readViewer, showcaseGallery, visibleRootSql } from "./traditions.mjs";
 
 const isoFromSeconds = (seconds) => new Date(Number(seconds) * 1000).toISOString();
 
@@ -72,10 +70,9 @@ export async function handleWeekRoutes(request, env, url, path, method) {
   if (method !== "GET") throw new HttpError(405, "That method is not supported.");
   const viewer = await readViewer(request, env);
   const since = Math.floor(Date.now() / 1000) - WEEK_WINDOW_SECONDS;
-  const [staffPick, threads, showcase] = await Promise.all([
-    currentStaffPick(env, viewer),
+  const [threads, showcase] = await Promise.all([
     weekThreads(env, viewer, since),
     showcaseGallery(env, viewer, { since }),
   ]);
-  return json({ staffPick, threads, showcase });
+  return json({ threads, showcase });
 }

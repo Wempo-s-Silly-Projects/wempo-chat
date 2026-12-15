@@ -672,17 +672,6 @@ export const createPostCard = (post, document, currentUser = null) => {
     lockButton.dataset.action = isLocked ? "thread-unlock" : "thread-lock";
     lockButton.dataset.postId = String(post.id);
     actions.append(lockButton);
-    // Staff pick of the week (v5.35): public Showcase roots only (the server
-    // refuses anything else); the payload's staffPick picks the label.
-    if (post.board === "showcase" && post.visibility === "public") {
-      const picked = post.staffPick === true;
-      const pickButton = createElement(document, "button", "button button-quiet",
-        picked ? t("staffPick.unpick") : t("staffPick.pick"));
-      pickButton.type = "button";
-      pickButton.dataset.action = picked ? "staff-unpick" : "staff-pick";
-      pickButton.dataset.postId = String(post.id);
-      actions.append(pickButton);
-    }
     // Suggestion status controls (v3.1): staff resolve/decline/reopen
     // suggestion roots in place; the server gates the same roles and
     // suggestions-board roots only. A decided suggestion offers Reopen; an
