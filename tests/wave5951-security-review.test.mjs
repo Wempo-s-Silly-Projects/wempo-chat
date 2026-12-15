@@ -37,7 +37,8 @@ import { ORIGIN, call, forgeSession, seedUser, sha256 } from "./helpers/seed.mjs
 import { bestOf } from "./helpers/timing.mjs";
 import { verifyAnubisToken } from "../api/core/anubis-pass.mjs";
 import { secureResponse } from "../api/core/http.mjs";
-import { ANUBIS_PAGE_CSP } from "../constants.mjs";
+import { ANUBIS_PAGE_CSP, VENDOR_CDN_SOURCE, VENDOR_IMPORT_MAP_HASH } from "../constants.mjs";
+import { VENDOR_PINS, vendorLicense, vendorPin } from "../public/js/vendor-cdn.js";
 import { matchExpression, parseSearchCursor, searchTerms } from "../api/full-search.mjs";
 import { buildWemposClaudeMessages, runWemposClaude } from "../api/wemposclaude.mjs";
 
@@ -216,9 +217,13 @@ test("migrations 0095-0097 are CREATE-only (no DROP, DELETE, UPDATE or column re
   }
 });
 
-test("document CSP: script-src is 'self' alone and the HTML leg has no 'unsafe-*'", () => {
+// Since 2026-12-13 (owner decision) script-src also admits the pinned
+// jsDelivr /npm/ path and the inline import map by its exact hash, nothing else.
+test("document CSP: script-src is 'self', the import map hash and jsDelivr /npm/; no 'unsafe-*'", () => {
   const csp = secureResponse(new Response("x")).headers.get("Content-Security-Policy");
-  assert.deepEqual((csp.match(/script-src ([^;]+);/) ?? [])[1]?.split(/\s+/), ["'self'"]);
+  assert.deepEqual((csp.match(/script-src ([^;]+);/) ?? [])[1]?.split(/\s+/),
+    ["'self'", `'${VENDOR_IMPORT_MAP_HASH}'`, VENDOR_CDN_SOURCE]);
+  assert.equal(VENDOR_CDN_SOURCE, "https://cdn.jsdelivr.net/npm/");
   assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|\s\*[\s;]/);
   assert.doesNotMatch(read("public/index.html"), /<script[^>]+src="(?:https?:)?\/\//);
 });
@@ -233,13 +238,20 @@ test("L1 (lead-gated): the Anubis page fallback CSP is pinned at its known value
   assert.doesNotMatch(ANUBIS_PAGE_CSP, /unsafe-eval|\s\*[\s;]|https?:/);
 });
 
-test("every vendored file added in v5.83-v5.95 has a REUSE.toml entry", () => {
+test("every vendored file added in v5.83-v5.95 is licensed: REUSE.toml or its vendor-cdn.js pin", () => {
   const reuse = read("REUSE.toml");
-  for (const path of [
-    "public/js/vendor/NoSleep.min.js", "public/js/vendor/core-js.js", "public/js/vendor/minisearch.js",
-    "public/js/vendor/driver.js.iife.js", "public/js/vendor/driver.css", "public/js/vendor/screenfull.js",
-    "public/js/vendor/exifr/**", "public/js/vendor/is-animated/**", "public/icons/lucide/**",
-  ]) assert.ok(reuse.includes(`"${path}"`), path);
+  // Self-hosted files keep their REUSE.toml entry.
+  for (const path of ["public/js/vendor/core-js.js", "public/icons/lucide/**"]) assert.ok(reuse.includes(`"${path}"`), path);
+  // Since 2026-12-13 (owner decision) the rest load from jsDelivr; the pin row carries the licence.
+  for (const file of ["NoSleep.min.js", "minisearch.js", "driver.js.iife.js", "driver.css", "screenfull.js"]) {
+    assert.ok(vendorPin("./vendor/" + file), file + " is pinned");
+    assert.match(vendorLicense("./vendor/" + file) ?? "", /^[A-Za-z0-9.-]+(?: (?:AND|OR) [A-Za-z0-9.-]+)*$/, file);
+  }
+  for (const dir of ["exifr/", "is-animated/"]) {
+    const rows = VENDOR_PINS.filter(([path]) => path.startsWith(dir));
+    assert.ok(rows.length > 0, dir + " is pinned");
+    for (const row of rows) assert.ok(row[3], row[0] + " names its licence");
+  }
   // prism-command-line.min.js rides the blanket public/js/vendor/** MIT block.
   assert.match(reuse, /path = "public\/js\/vendor\/\*\*"\nprecedence = "override"\nSPDX-FileCopyrightText = "Lea Verou and PrismJS contributors"\nSPDX-License-Identifier = "MIT"/);
 });

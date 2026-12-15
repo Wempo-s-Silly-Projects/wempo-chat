@@ -30,6 +30,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import * as constants from "../constants.mjs";
+import { vendorLicense, vendorPin } from "../public/js/vendor-cdn.js";
 import { makeEnv } from "./helpers/d1.mjs";
 import { call, forgeSession, seedUser } from "./helpers/seed.mjs";
 import { avatarSource, identiconDataUrl, identiconSvg } from "../public/js/profile-identity.js";
@@ -60,13 +61,12 @@ test("each vendored profile library is the approved upstream build, byte for byt
   for (const [path, digest] of Object.entries(VENDORED)) assert.equal(sha256(path), digest, path);
 });
 
-test("REUSE.toml annotates every vendored profile library as MIT with its upstream holder", () => {
-  const reuse = read("REUSE.toml");
+// Since 2026-12-13 (owner decision) these load from jsDelivr: the licence
+// lives in the pin row of public/js/vendor-cdn.js, not in REUSE.toml.
+test("every vendored profile library is pinned in vendor-cdn.js as MIT", () => {
   for (const path of Object.keys(VENDORED)) {
-    const block = reuse.split("[[annotations]]").find((part) => part.includes('"' + path + '"'));
-    assert.ok(block, "an annotations block names " + path);
-    assert.match(block, /SPDX-License-Identifier = "MIT"/);
-    assert.match(block, /precedence = "override"/);
+    assert.ok(vendorPin(path), "vendor-cdn.js pins " + path);
+    assert.equal(vendorLicense(path), "MIT", path);
   }
 });
 

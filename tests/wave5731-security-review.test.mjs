@@ -34,6 +34,7 @@ import { makeAssets, makeEnv } from "./helpers/d1.mjs";
 import { call } from "./helpers/seed.mjs";
 import { FakeNode } from "./helpers/fake-dom.mjs";
 import { json, secureResponse, securityHeaders } from "../api/core/http.mjs";
+import { VENDOR_CDN_SOURCE, VENDOR_IMPORT_MAP_HASH } from "../constants.mjs";
 import { LOCALES, detectLocale, localeDir } from "../public/js/i18n.js";
 import { resolveTheme, THEME_FOLLOW_OS, THEME_STORAGE_KEY } from "../public/js/theme.js";
 
@@ -62,7 +63,8 @@ const directives = (csp) => new Map(csp.split(";").map((part) => part.trim()).fi
 test("M1: the HTML leg allows no cdnjs source at all (script-src is 'self' only)", () => {
   const csp = secureResponse(new Response("x")).headers.get("Content-Security-Policy");
   const scriptSrc = directives(csp).get("script-src");
-  assert.deepEqual(scriptSrc, ["'self'"]);
+  // 2026-12-13 (owner decision): plus the import map hash and jsDelivr /npm/ only.
+  assert.deepEqual(scriptSrc, ["'self'", `'${VENDOR_IMPORT_MAP_HASH}'`, VENDOR_CDN_SOURCE]);
   assert.doesNotMatch(csp, /cdnjs/);
   // The shell references no cdnjs URL either.
   assert.doesNotMatch(read("public/index.html"), /cdnjs/);
@@ -75,17 +77,22 @@ test("the HTML leg loosens nothing beyond the pinned splices", () => {
   // is the baseline. v5.76 embeds add media-src and frame-src (youtube-nocookie
   // only, after a click) and only append to four directives;
   // tests/wave576-embeds.test.mjs pins the values.
-  const added = new Set(["media-src", "frame-src"]);
-  const widened = new Set(["style-src", "img-src", "connect-src"]);
+  // 2026-12-13 (owner decision): jsDelivr vendor libraries add font-src and
+  // append the /npm/ path (and the import map hash) to script-src.
+  const added = new Set(["media-src", "frame-src", "font-src"]);
+  const widened = new Set(["script-src", "style-src", "img-src", "connect-src"]);
   assert.ok(!vendor.has("frame-src"), "no frame-src in the Turnstile-free baseline");
   assert.deepEqual([...html.keys()].filter((name) => !added.has(name)), [...vendor.keys()]);
   for (const [name, sources] of vendor) if (!widened.has(name)) assert.deepEqual(html.get(name), sources, name);
   for (const [name, sources] of vendor) {
     if (widened.has(name)) assert.deepEqual(html.get(name).slice(0, sources.length), sources, name + " only appends");
   }
-  assert.deepEqual(html.get("script-src"), ["'self'"]);
-  assert.equal(html.get("style-src").length, 2);
+  assert.deepEqual(html.get("script-src"), ["'self'", `'${VENDOR_IMPORT_MAP_HASH}'`, VENDOR_CDN_SOURCE]);
+  assert.equal(html.get("style-src").length, 3);
   assert.match(html.get("style-src")[1], /^'sha256-[A-Za-z0-9+/]+=*'$/);
+  assert.equal(html.get("style-src")[2], VENDOR_CDN_SOURCE);
+  assert.deepEqual(html.get("font-src"), ["'self'", VENDOR_CDN_SOURCE]);
+  assert.deepEqual(html.get("connect-src"), ["'self'", "blob:", VENDOR_CDN_SOURCE]);
   assert.deepEqual(html.get("frame-src"), ["https://www.youtube-nocookie.com"]);
   for (const name of ["default-src", "script-src", "style-src"]) {
     for (const source of html.get(name)) assert.doesNotMatch(source, /unsafe-|^\*$|^https?:$|^https?:\/\/\*|^data:$|^blob:$/, `${name} ${source}`);

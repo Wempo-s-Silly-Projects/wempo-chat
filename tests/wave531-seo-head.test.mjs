@@ -289,8 +289,11 @@ test("JSON-LD breakout: a post containing </script> cannot close the data block"
   assert.ok(!html.includes("<script>alert(1)"), "no executable script injected");
   const posting = blocks.map((b) => JSON.parse(b)).find((b) => b["@type"] === "DiscussionForumPosting");
   assert.ok(posting.text.includes("</script><script>alert(1)</script>"), "content survives the JSON round-trip");
-  // Every inline (src-less) script in the served document is a JSON-LD data block.
-  for (const [tag] of html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>/gi)) {
+  // Every inline (src-less) script in the served document is a JSON-LD data
+  // block, except the one hashed jsDelivr import map (owner decision 2026-12-13).
+  const inline = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>/gi)].map(([tag]) => tag);
+  assert.equal(inline.filter((tag) => tag === '<script type="importmap">').length, 1, "one import map");
+  for (const tag of inline.filter((tag) => tag !== '<script type="importmap">')) {
     assert.equal(tag, '<script type="application/ld+json">');
   }
 });

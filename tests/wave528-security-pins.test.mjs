@@ -26,6 +26,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { createHash } from "node:crypto";
+import { VENDOR_IMPORT_MAP_HASH } from "../constants.mjs";
 import { anchorReplyCard, bindReplyHashChange, highlightReplyFromHash, parseReplyHash } from "../public/js/reply-anchor.js";
 import { buildThreadText, threadFileName } from "../public/js/thread-text.js";
 import { startReadingProgress, stopReadingProgress } from "../public/js/reading-progress.js";
@@ -187,8 +189,24 @@ test("theme-preload adds no globals, one media listener, and no eval-like or mar
   assert.equal(listeners[0][0], "change");
 });
 
-test("index.html has no inline script and the CSP still forbids inline script and style", () => {
-  const html = read("public/index.html");
+// Since 2026-12-13 (owner decision) the shell carries exactly one inline
+// script: the jsDelivr import map, a JSON data block admitted by its exact CSP
+// hash. Any edit to its body changes the hash, so it fails here and in CSP.
+const IMPORT_MAP_TAG = '<script type="importmap">';
+function withoutImportMap(html) {
+  const maps = [...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)];
+  assert.ok(maps.length <= 1, "at most one import map");
+  for (const [, body] of maps) {
+    assert.equal("sha256-" + createHash("sha256").update(body).digest("base64"), VENDOR_IMPORT_MAP_HASH, "import map hash");
+    JSON.parse(body);
+  }
+  return html.replace(/<script type="importmap">[\s\S]*?<\/script>/g, "");
+}
+
+test("index.html has no inline script but the hashed import map, and the vendor CSP forbids inline", () => {
+  const raw = read("public/index.html");
+  assert.ok(raw.includes(IMPORT_MAP_TAG), "the shell carries the import map");
+  const html = withoutImportMap(raw);
   // Slate 2026-11-22-e: the cdnjs polyfill exception is gone; every tag is a
   // same-origin /js/ file (the core-js gate is /js/polyfill-loader.js).
   for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) {
@@ -207,7 +225,8 @@ test("index.html has no inline script and the CSP still forbids inline script an
 // is the ONLY inline script allowed in a served document — any other src-less
 // script, an ld+json tag with extra attributes, or an inline handler fails.
 const LD_JSON_TAG = '<script type="application/ld+json">';
-function assertOnlyDataBlockInlineScripts(html) {
+function assertOnlyDataBlockInlineScripts(raw) {
+  const html = withoutImportMap(raw);
   for (const [tag] of html.matchAll(/<script\b[^>]*>/gi)) {
     if (tag === LD_JSON_TAG) continue;
     assert.match(tag, /^<script\b[^>]*\bsrc="\/js\/[a-z0-9-]+\.js"[^>]*>$/, tag);
@@ -245,6 +264,7 @@ test("the inline-script pin still rejects every non-ld+json inline script", () =
     '<SCRIPT>alert(1)</SCRIPT>',
     '<script src="https://evil.example/x.js"></script>',
     `${LD_JSON_TAG}{"a":"</b>"}</script>`,
+    '<script type="importmap">{"imports":{"/js/app.js":"https://evil.example/x.js"}}</script>',
   ];
   for (const html of rejected) {
     assert.throws(() => assertOnlyDataBlockInlineScripts(`<head>${html}</head>`), undefined, html);

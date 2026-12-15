@@ -25,6 +25,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { CASE_REASONS, SEVERITY_POINTS } from "../api/core/case-ladder.mjs";
+import { CASE_OUTCOMES } from "../api/cases.mjs";
 import {
   DEFAULT_LOCALE, LOCALES, applyDocumentLocale, createTranslator, detectLocale,
   interpolate, localeDir,
@@ -191,6 +193,17 @@ test("no-copy sweep: no painted English literals left in public/js", () => {
   assert.deepEqual(leftovers, []);
 });
 
+// Keys built at runtime as a literal prefix plus a code ("modnotice.reason." +
+// camel(reason)). Each prefix lists every code the server can send, so a new
+// reason, outcome, status or severity without a translation fails here.
+const camelKey = (code) => code.replace(/_([a-z])/g, (whole, next) => next.toUpperCase());
+const DYNAMIC_KEYS = new Map([
+  ["desk/cases.js desk.cases.severity.", Object.keys(SEVERITY_POINTS)],
+  ["mod-notices.js modnotice.reason.", CASE_REASONS.map(camelKey)],
+  ["mod-notices.js modnotice.outcome.", CASE_OUTCOMES.map(camelKey)],
+  ["mod-notices.js modnotice.status.", ["active", "pendingReview", "overturned"]],
+]);
+
 test("every literal t()/tn() key used in public/js exists in en.json", () => {
   const missing = [];
   for (const file of [...clientFiles(), join(JS_DIR, "i18n.js")]) {
@@ -198,8 +211,13 @@ test("every literal t()/tn() key used in public/js exists in en.json", () => {
     for (const match of source.matchAll(/\btn?\(\s*["']([a-z][\w.]*)["']/g)) {
       const key = match[1];
       const isPlural = /\btn\(\s*$/.test(source.slice(0, match.index + 3));
+      const where = `${file.slice(JS_DIR.length)} ${key}`;
+      if (key.endsWith(".") && DYNAMIC_KEYS.has(where)) {
+        for (const code of DYNAMIC_KEYS.get(where)) if (!(key + code in en)) missing.push(where + code);
+        continue;
+      }
       const present = isPlural ? `${key}.other` in en && `${key}.one` in en : key in en;
-      if (!present) missing.push(`${file.slice(JS_DIR.length)} ${key}`);
+      if (!present) missing.push(where);
     }
   }
   assert.deepEqual(missing, []);

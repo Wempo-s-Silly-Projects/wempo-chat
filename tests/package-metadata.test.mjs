@@ -33,7 +33,7 @@ test("package metadata permits publication and declares the supported runtime", 
   assert.equal(pkg.license, "AGPL-3.0-or-later");
   assert.equal(pkg.type, "module");
   assert.equal(pkg.engines?.node, ">=22");
-  assert.equal(pkg.scripts?.test, "node --test");
+  assert.equal(pkg.scripts?.test, "node scripts/vendor-fetch.mjs && node --test");
 });
 
 test("every declared runtime and development dependency has a matching pnpm lock entry", () => {

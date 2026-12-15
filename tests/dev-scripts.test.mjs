@@ -129,7 +129,7 @@ test("db:migrate:local uses configured database names and skips an unbound searc
   assert.deepEqual(migrationTargets({}, commented), ["wempo-forum-data"]);
   assert.deepEqual(migrationTargets({}, envOnly), ["wempo-forum-data"]);
   assert.deepEqual(migrationTargets({}, readFileSync(new URL("wrangler.toml", ROOT), "utf8")),
-    ["wempo-forum-data", "wempo-forum-search"]);
+    ["wempo-forum-data-beta", "wempo-forum-search-beta"]);
 });
 
 

@@ -196,7 +196,7 @@ test("shared database: no virtual table, fts5 or trigger for search in migration
   assert.match(sql, /tokenize = 'unicode61 remove_diacritics 2'/);
   assert.doesNotMatch(sql, /\b(TRIGGER|ALTER|DROP)\b/i);
   const toml = read("wrangler.toml");
-  assert.match(toml, /binding = "SEARCH_DB"\ndatabase_name = "wempo-forum-search"\ndatabase_id = "ecf80a34-60c5-4151-94c5-b6490cdd7de2"\nmigrations_dir = "migrations-search"/);
+  assert.match(toml, /binding = "SEARCH_DB"\ndatabase_name = "wempo-forum-search-beta"\ndatabase_id = "f5cb9645-e8bb-475b-bb23-5642f6b00ee9"\nmigrations_dir = "migrations-search"/);
   assert.match(read("wrangler.example.toml"), /# binding = "SEARCH_DB"/);
 });
 

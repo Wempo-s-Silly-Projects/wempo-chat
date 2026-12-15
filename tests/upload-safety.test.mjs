@@ -30,6 +30,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import * as constants from "../constants.mjs";
+import { vendorLicense, vendorPin } from "../public/js/vendor-cdn.js";
 import { imageDimensions, inspectImageUpload, sanitizeImage } from "../api/core/images.mjs";
 import { attachmentRowsForView, insertAttachments, readComposedBody } from "../api/attachments.mjs";
 import {
@@ -290,15 +291,12 @@ test("every upload path prepares files before sending", () => {
 
 // ---------------------------------------------------------------- vendoring
 
-test("browser-image-compression 2.0.2 is vendored byte for byte, MIT in REUSE.toml", () => {
+test("browser-image-compression 2.0.2 is vendored byte for byte, MIT in vendor-cdn.js", () => {
   const bytes = readFileSync(new URL(VENDOR_PATH, ROOT));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), VENDOR_SHA256);
-  const reuse = read("REUSE.toml");
-  const block = reuse.split("[[annotations]]").find((part) => part.includes(`"${VENDOR_PATH}"`));
-  assert.ok(block, "REUSE.toml annotates the vendored file");
-  assert.match(block, /SPDX-License-Identifier = "MIT"/);
-  assert.match(block, /Donald Chan/);
-  assert.match(block, /precedence = "override"/);
+  // Loaded from jsDelivr since 2026-12-13: the pin row carries the licence.
+  assert.match(vendorPin(VENDOR_PATH)?.url ?? "", /\/browser-image-compression@2\.0\.2\/dist\/browser-image-compression\.mjs$/);
+  assert.equal(vendorLicense(VENDOR_PATH), "MIT");
 });
 
 test("the client loads the compressor lazily from the same origin (no CDN, no worker)", () => {
