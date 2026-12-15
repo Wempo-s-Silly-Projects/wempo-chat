@@ -262,22 +262,6 @@ test("profile.css: a block pair gets 404 for the other member's theme (both dire
   assert.equal((await call(env, path, { session: forgeSession(db, ids.boss) })).status, 200);
 });
 
-// ---- accountability archive (MEDIUM) ----
-
-test("archive: an actively-banned author's rows and a block-paired author's rows stay off the page", async () => {
-  const { env, db, ids } = await world();
-  const insert = db.prepare(
-    "INSERT INTO post_archive (original_post_id, author_id, author_name, body, board, created_at, deleted_at, deleted_because, visibility) " +
-    "VALUES (?, ?, ?, ?, 'general', ?, ?, 'post-delete', 'public')");
-  insert.run(901, ids.banned, "banned", "banned archived words", now(), now());
-  insert.run(902, ids.carol, "carol", "carol archived words", now(), now());
-  insert.run(903, null, "removed", "wiped account words", now(), now());
-  block(db, ids.viewer, ids.carol);
-  const bodies = async (session) => (await getJson(env, "/api/archive", session)).archive.map((row) => row.body).sort();
-  assert.deepEqual(await bodies(null), ["carol archived words", "wiped account words"]);
-  assert.deepEqual(await bodies(forgeSession(db, ids.viewer)), ["wiped account words"]);
-});
-
 // ---- reaction counts, Suggestions score, poll results (MEDIUM) ----
 
 test("reactions and poll votes by an actively-banned member never count", async () => {

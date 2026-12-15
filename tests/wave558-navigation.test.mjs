@@ -80,7 +80,7 @@ const headerDestinations = () => new Set(["/", ...destinations(accountActions)])
 const browseWrap = (root) => root.querySelector(".nav-browse");
 const toggleOf = (wrap) => wrap.querySelector(".nav-menu-toggle");
 const panelOf = (wrap) => wrap.querySelector(".nav-menu-panel");
-const BROWSE_HREFS = ["/suggestions", "/archive", "/leaderboard", "/rules", "/tags"];
+const BROWSE_HREFS = ["/suggestions", "/leaderboard", "/rules", "/tags"];
 
 // ----------------------------------------------------------- the header
 
@@ -246,10 +246,10 @@ test("the phone bar marks the current page and swaps Sign in for Profile", () =>
 // ------------------------------------------- nothing removed (by accessible name)
 
 const FORMER_HEADER = {
-  guest: ["nav.suggestions", "nav.archive", "nav.leaderboard", "nav.rules", "common.signIn"],
-  member: ["nav.suggestions", "nav.archive", "nav.leaderboard", "nav.rules", "nav.profileOf", "nav.savedPosts",
+  guest: ["nav.suggestions", "nav.leaderboard", "nav.rules", "common.signIn"],
+  member: ["nav.suggestions", "nav.leaderboard", "nav.rules", "nav.profileOf", "nav.savedPosts",
     "feed.myPosts", "settings.title", "bell.label", "common.signOut"],
-  staff: ["nav.suggestions", "nav.archive", "nav.leaderboard", "nav.rules", "nav.profileOf", "nav.savedPosts",
+  staff: ["nav.suggestions", "nav.leaderboard", "nav.rules", "nav.profileOf", "nav.savedPosts",
     "feed.myPosts", "settings.title", "bell.label", "nav.moderationDesk", "common.signOut"],
 };
 const FORMER_MOBILE = {

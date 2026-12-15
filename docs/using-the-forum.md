@@ -38,7 +38,7 @@ does not); left unticked it works with every app.
 The header at the top of every page has:
 
 - the forum's name, which takes you home,
-- **Browse**: Suggestions, Deleted posts, Leaderboard, Rules and Tags,
+- **Browse**: Suggestions, Leaderboard, Rules and Tags,
 - **Saved posts**, **My posts**, **Account settings** and the notification
   bell (when you're signed in),
 - **Account**: your profile, the keyboard shortcuts list and **Sign out**
@@ -274,8 +274,6 @@ avatars and profile CSS are reviewed by the mods before they show publicly.
 - **Newest members**: the highlights card on the home page lists the five
   newest members, so you can say hi.
 - **Leaderboard**: the top ten contributors of all time.
-- **Deleted posts** (`/archive`): a public record of deleted posts and
-  accounts.
 - **Rules**: the house rules. Please read them!
 
 ## Settings

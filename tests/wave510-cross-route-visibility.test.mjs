@@ -325,7 +325,7 @@ function routes(w, member) {
     ["/api/posts/" + w.publicRoot], ["/api/posts/" + w.publicRoot + "/replies"], ["/api/posts/" + w.publicRoot + "/edits"],
     ["/api/users/" + w.id.alice + "/threads"], ["/api/users/" + w.id.alice + "/wall"], ["/api/users/alice"],
     ["/api/leaderboard"], ["/api/presence"], ["/api/chat"], ["/api/chat?after=0"], ["/api/gifs"],
-    ["/api/traditions/qotd"], ["/api/traditions/showcase"], ["/api/archive"],
+    ["/api/traditions/qotd"], ["/api/traditions/showcase"],
     ["/sitemap.xml", { guestOnly: true }], ["/", { guestOnly: true, markdown: true }],
     ["/c/general", { guestOnly: true, markdown: true }], ["/c/suggestions", { guestOnly: true, markdown: true }],
     ["/posts/" + w.publicRoot, { guestOnly: true, markdown: true }],
@@ -458,41 +458,43 @@ test("wave 5.10 sweep: no hidden, banned, wiped, invisible, or block-paired cont
       swept++;
     }
   }
-  assert.ok(swept >= 142, "swept " + swept); // 28 guest + 3 x (23 + 6 member) + MCP 6x4 + 3
+  assert.ok(swept >= 138, "swept " + swept); // 27 guest + 3 x (22 + 6 member) + MCP 6x4 + 3
   // Wave 5.32: + 17 page-head and public reads for each of the 4 viewers,
   // + export and security for each of the 3 members.
-  assert.ok(swept >= 216, "swept " + swept);
+  assert.ok(swept >= 212, "swept " + swept);
   // Wave 5.34: + 4 feeds and llms.txt for the guest.
-  assert.ok(swept >= 221, "swept " + swept);
+  assert.ok(swept >= 217, "swept " + swept);
   // Wave 5.36: + 3 filtered searches for each of the 4 viewers, + one
   // conversation search for each of the 3 members.
-  assert.ok(swept >= 236, "swept " + swept);
+  assert.ok(swept >= 232, "swept " + swept);
   // Wave 5.39: + folders, folder contents and Following for each of the 3 members.
-  assert.ok(swept >= 245, "swept " + swept);
+  assert.ok(swept >= 241, "swept " + swept);
   // Wave 5.42: + newest members for each of the 4 viewers, + prefs and the
   // follow state for each of the 3 members.
-  assert.ok(swept >= 263, "swept " + swept);
+  assert.ok(swept >= 259, "swept " + swept);
   // Wave 5.43: + the noted member's profile JSON + head and a note-text
   // search for each of the 4 viewers, + one MCP note-text search each.
-  assert.ok(swept >= 279, "swept " + swept);
+  assert.ok(swept >= 275, "swept " + swept);
   // Wave 5.44: + the tag listing, its page head and a thread's chips for
   // each of the 4 viewers.
-  assert.ok(swept >= 291, "swept " + swept);
+  assert.ok(swept >= 287, "swept " + swept);
   // Wave 5.47: + a note-text search and an MCP note-text search for each of
   // the 4 viewers, + 2 note reads for each of the 3 members, + the read on
   // the viewer for the 2 other members.
-  assert.ok(swept >= 307, "swept " + swept);
+  assert.ok(swept >= 303, "swept " + swept);
   // Wave 5.48: + a saved-search-text search and an MCP one for each of the
   // 4 viewers, + the own saved-search list for each of the 3 members.
-  assert.ok(swept >= 318, "swept " + swept);
+  assert.ok(swept >= 314, "swept " + swept);
   // Wave 5.50: + the visible thread's TL;DR for each of the 4 viewers.
-  assert.ok(swept >= 322, "swept " + swept);
+  assert.ok(swept >= 318, "swept " + swept);
   // Wave 5.52: + the tag list for each of the 4 viewers.
-  assert.ok(swept >= 326, "swept " + swept);
+  assert.ok(swept >= 322, "swept " + swept);
   // Wave 5.62: + the settings hub, desk and My posts shells for each of the 4 viewers.
   // 2026-12-15: − /api/week and /week for each of the 4 viewers (the This-week
   // page was removed), so 338 − 8.
-  assert.ok(swept >= 330, "swept " + swept);
+  // − /api/archive for each of the 4 viewers (the Deleted posts page was
+  // removed too), so 330 − 4.
+  assert.ok(swept >= 326, "swept " + swept);
 });
 
 test("wave 5.50 sweep: the TL;DR is never served for a hidden, banned-author or block-paired thread; positive controls", async () => {
@@ -581,7 +583,8 @@ test("wave 5.10 sweep: positive controls — expired bans, unrelated members, ow
   for (const needle of ["VISIBLEOKTXT", "BLOCKERTXT", "BLOCKEDTXT", "EXPIREDOKTXT"]) assert.ok(feed.includes(needle), needle);
   assert.ok((await fetchText(w.env, "/api/posts/" + w.publicRoot)).includes("EXPIREDOKTXT reply"));
   assert.ok((await fetchText(w.env, "/api/posts/" + w.publicRoot + "/edits")).includes("VISIBLEEDITTXT"));
-  assert.ok((await fetchText(w.env, "/api/archive")).includes("ARCHIVEOKTXT"), "a plain deletion stays archived");
+  // The public archive page is gone; a plain deletion is still recorded in D1.
+  assert.equal(Number(w.db.prepare("SELECT COUNT(*) AS n FROM post_archive WHERE body LIKE '%ARCHIVEOKTXT%'").get().n), 1);
   const rss = await fetchText(w.env, "/feed.xml");
   for (const needle of ["VISIBLEOKTXT", "EXPIREDOKTXT", "BLOCKERTXT"]) assert.ok(rss.includes(needle), "feed " + needle);
   const presence = await fetchText(w.env, "/api/presence", { session: viewer });
@@ -610,10 +613,8 @@ test("wave 5.10 sweep: positive controls — expired bans, unrelated members, ow
 
 // ---- per-fix pins (RED before the wave-5.10 fixes) ----
 
-test("F1 archive: replies under a deleted hidden root and a banned member's wiped posts stay off /api/archive", async () => {
+test("F1 archive: replies under a deleted hidden root and a banned member's wiped posts archive as hidden", async () => {
   const w = await seedWorld();
-  const text = await fetchText(w.env, "/api/archive");
-  assertClean(text, ["DOOMEDREPLYTXT", "WIPEDTXT"], "archive");
   const rows = w.db.prepare("SELECT body, visibility FROM post_archive ORDER BY id").all();
   for (const row of rows) {
     const expected = /DOOMED|WIPED|doomed root/.test(row.body) ? "hidden" : "public";

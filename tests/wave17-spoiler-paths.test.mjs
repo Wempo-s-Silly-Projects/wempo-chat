@@ -89,7 +89,6 @@ const SERVER_PATHS = {
     (await (await call(env, "/api/posts")).json()).posts.flatMap((post) => post.latestReplies)),
   "notification previews (GET /api/me/notifications)": async () =>
     (await call(env, "/api/me/notifications", { session })).text(),
-  "public archive (GET /api/archive)": async () => (await call(env, "/api/archive")).text(),
   "MCP search_posts": () => mcpTool("search_posts", { query: "twist" }),
   "MCP recent_posts": () => mcpTool("recent_posts", {}),
   "MCP list_board": () => mcpTool("list_board", { board: "general" }),

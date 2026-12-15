@@ -130,7 +130,7 @@ function routes(w, member) {
     ["/api/posts/" + w.publicRoot], ["/api/posts/" + w.publicRoot + "/replies"],
     ["/api/users/" + w.id.alice + "/threads"], ["/api/users/" + w.id.alice + "/wall"], ["/api/users/alice"],
     ["/api/leaderboard"], ["/api/presence"], ["/api/chat"], ["/api/chat?after=0"],
-    ["/api/traditions/qotd"], ["/api/traditions/showcase"], ["/api/archive"],
+    ["/api/traditions/qotd"], ["/api/traditions/showcase"],
     ["/sitemap.xml", { guestOnly: true }], ["/", { guestOnly: true, markdown: true }],
     ["/c/general", { guestOnly: true, markdown: true }], ["/posts/" + w.publicRoot, { guestOnly: true, markdown: true }],
   ];
@@ -191,7 +191,7 @@ test("cross-route sweep: no hidden, banned, invisible, or block-paired content o
       swept++;
     }
   }
-  assert.ok(swept >= 113, "swept " + swept); // 22 routes x guest, 26 x3 members, MCP 5x4 + 3
+  assert.ok(swept >= 109, "swept " + swept); // 21 routes x guest, 25 x3 members, MCP 5x4 + 3
 });
 
 test("cross-route sweep: the seed is live (positive controls) and staff keep the desk view", async () => {

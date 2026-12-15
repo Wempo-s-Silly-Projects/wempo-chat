@@ -44,8 +44,6 @@ export const NAV_ITEMS = Object.freeze([
     shortKey: "shell.home", audience: "all", header: "brand", mobile: "bar" }),
   item({ id: "suggestions", href: "/suggestions", icon: "lightbulb", labelKey: "nav.suggestions",
     audience: "all", header: "browse", mobile: "more" }),
-  item({ id: "archive", href: "/archive", icon: "archive", labelKey: "nav.archive",
-    audience: "all", header: "browse", mobile: "more" }),
   item({ id: "leaderboard", href: "/leaderboard", icon: "trophy", labelKey: "nav.leaderboard",
     audience: "all", header: "browse", mobile: "more" }),
   item({ id: "rules", href: "/rules", icon: "scroll", labelKey: "nav.rules",

@@ -112,13 +112,13 @@ test("account-nav reuses createLanguagePicker for the phone bar (no second picke
 // --------------------------------------------- 2. aria-current inside menus
 
 test("a menu entry for the current page reads aria-current=page, in Browse and the phone More", () => {
-  globalThis.location.pathname = "/archive";
+  globalThis.location.pathname = "/leaderboard";
   try {
     freshRender(MEMBER);
     for (const panel of [panelOf(accountActions.querySelector(".nav-browse")), panelOf(moreOf())]) {
       const current = Array.from(panel.querySelectorAll("a"))
         .filter((link) => link.getAttribute("aria-current") === "page");
-      assert.deepEqual(current.map(hrefOf), ["/archive"]);
+      assert.deepEqual(current.map(hrefOf), ["/leaderboard"]);
     }
   } finally {
     globalThis.location.pathname = "/";

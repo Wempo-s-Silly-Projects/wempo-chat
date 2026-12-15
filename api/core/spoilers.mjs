@@ -20,7 +20,7 @@
 
 // Server-side spoiler masking (wave 2026-11-21-17). The worker imports the
 // client's own mask so every output path — MCP tools, markdown renderings,
-// feed snippets, notification previews, the public archive — hides exactly
+// feed snippets, notification previews — hides exactly
 // what the post page renders hidden. Mask only at OUTPUT; stored text is
 // never changed.
 export { maskSpoilers, maskedExcerpt } from "../../public/js/markdown.js";

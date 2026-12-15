@@ -54,7 +54,7 @@ export const searchFilters = (params) => {
 // anonymous web-vitals beacon (public/js/vitals.js, api/vitals.mjs) uses this
 // as its allow-list: a page TYPE, never a path, id or slug.
 export const ROUTE_NAMES = Object.freeze([
-  "setup", "home", "admin", "notifications", "bookmarks", "category", "archive", "mine", "leaderboard",
+  "setup", "home", "admin", "notifications", "bookmarks", "category", "mine", "leaderboard",
   "rules", "join", "tags", "tag", "post", "profile", "search", "settings", "full-search",
   "not-found",
 ]);
@@ -104,7 +104,6 @@ export const routeForPath = (pathname, search = "") => {
   // mobile bar's Suggest item both point at it). Unknown slugs 404 like any
   // other unknown path.
   if (pathname === "/suggestions") return { name: "category", board: "suggestions" };
-  if (pathname === "/archive") return { name: "archive" };
   if (pathname === "/mine") return { name: "mine" };
   if (pathname === "/leaderboard") return { name: "leaderboard" };
   if (pathname === "/rules") return { name: "rules" };
