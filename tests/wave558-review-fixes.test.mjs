@@ -197,7 +197,7 @@ const makePanel = (title) => {
 
 test("L4: in the settings hub, panel headings sit one level below their group heading", () => {
   const root = new FakeNode("div");
-  const panels = ["feed.appearanceTitle", "quietHours.title", "blocks.title", "twofa.title"].map(makePanel);
+  const panels = ["feed.appearanceTitle", "notifPrefs.title", "blocks.title", "twofa.title"].map(makePanel);
   const groups = buildSettingsHub(doc, root, panels);
   for (const group of groups) {
     const heading = group.querySelector("h2.settings-group-title");

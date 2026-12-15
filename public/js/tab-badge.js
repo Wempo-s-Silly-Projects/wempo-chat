@@ -24,8 +24,7 @@
 // icon. Zero, or coming back to the tab, puts the plain icon back. The counts
 // are the ones the bell and chat launcher already hold: no request here.
 // Like the tab-title count it is opt-in (the same device pref, off by
-// default) and held back during quiet hours.
-import { notificationAlertsAllowed } from "./quiet-hours.js";
+// default).
 import { pageStorage, readTabUnread } from "./tab-unread.js";
 import { EVENTS, bus } from "./event-bus.js";
 
@@ -105,7 +104,7 @@ let pageBadge = null;
 export function setTabBadgeCount(source, count) {
   if (typeof document === "undefined") return;
   pageBadge ??= createTabBadge(document, {
-    allowed: () => readTabUnread(pageStorage()) && notificationAlertsAllowed(pageStorage(), new Date()),
+    allowed: () => readTabUnread(pageStorage()),
   });
   pageBadge.setCount(source, count);
 }

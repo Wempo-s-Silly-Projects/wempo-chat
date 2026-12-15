@@ -38,7 +38,6 @@ import { clearAllPins } from "../chat-pins.js";
 import { clearAllMutes } from "../chat-mutes.js";
 import { clearAllRecents } from "../gallery-picks.js";
 import { clearAllRecentSearches } from "../recent-searches.js";
-import { clearAllQuietHours } from "../quiet-hours.js";
 import { clearAllThreadOutline } from "../thread-outline.js";
 import { clearAllEmojiRecents } from "../emoji-picker.js";
 import { createNotificationBell } from "../notifications.js";
@@ -328,7 +327,6 @@ function wipeAccountLocalData() {
   clearAllPins();
   clearAllMutes();
   clearAllRecents();
-  clearAllQuietHours();
   lastFunWipe = import("../fun/settings.js").then(({ clearAllFunExtras }) => clearAllFunExtras()).catch(() => {});
   clearAllRecentSearches();
   clearAllThreadOutline();

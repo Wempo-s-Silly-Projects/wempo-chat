@@ -53,8 +53,7 @@ Legend:
 | **Account settings** (one `<details>` at the bottom of home) | `feed.js:151-263` | M | 1 + scroll | v5.56: moved to the hub `/?settings` (header Settings link); home keeps one link here. The panels below sit in four groups: Appearance & reading, Notifications, People & privacy, Account & data |
 | ↳ Settings filter + section jump links | `feed.js:262` | M | 1 | |
 | ↳ Appearance: corners, text size, line spacing, underline links, easy reading, contrast, strong-language filter, reset | `feed.js` `renderAccountSettings` | M | 1 | Trim list #10: Reading comfort merged in; the reset covers every display choice (not the strong-language filter) |
-| ↳ Quiet hours + tab-title unread count | `feed.js` `renderAccountSettings` | M | 1 | Trim list #8: the tab count moved here from Appearance |
-| ↳ Notification preferences | `feed.js:207` | M | 1 | |
+| ↳ Notification preferences + tab-title unread count | `feed.js` `renderAccountSettings` | M | 1 | Trim list #8: the tab count moved here from Appearance; quiet hours removed 2026-12-15 |
 | ↳ Change password | `feed.js:209` | M | 1 | |
 | ↳ Two-factor + backup codes | `feed.js:230`, `routes/twofa.js:39` | M | 1 | |
 | ↳ Sessions (sign out others) | `feed.js:233`, `account-security.js:71` | M | 1 | |

@@ -118,15 +118,16 @@ test("toggle survives blocked storage: the choice still applies to this page vie
   assert.equal(doc.title, "(2) " + SITE);
 });
 
-test("wiring: session count into state, applied after the route title, on bell updates, beside quiet hours", () => {
+test("wiring: session count into state, applied after the route title, on bell updates, in Notification types", () => {
   const app = read("public/js/app.js");
   assert.match(app, /state\.unreadNotifications = session\.user \? normaliseTabCount\(session\.unreadNotifications\) : 0;/);
   assert.match(app, /setRouteTitle\(route\);\n\s*applyTabUnread\(document, state\.unreadNotifications, pageStorage\(\)\);/);
   assert.match(read("public/js/state.js"), /unreadNotifications: 0,/);
   assert.match(read("public/js/notifications.js"), /applyTabUnread\(document, count, pageStorage\(\)\)/);
-  // Trim list #8: the toggle rides the quiet-hours panel (Notifications group).
+  // Trim list #8: the toggle rides the Notification types panel (Notifications
+  // group); quiet hours were removed on 2026-12-15.
   assert.match(read("public/js/routes/feed.js"),
-    /quietHours\.append\(createQuietHoursControls\(document, storage, \{[\s\S]{0,200}\}\), createTabUnreadToggle\(document, storage, \(\) => state\.unreadNotifications\)\);/);
+    /renderNotificationPrefs\(account, \{\s*extras: \[createTabUnreadToggle\(document, storage, \(\) => state\.unreadNotifications\)\],\s*\}\);/);
   assert.match(read("public/styles.css"), /\.tab-unread-pref,/);
   assert.match(read("public/index.html"), /<link rel="modulepreload" href="\/js\/tab-unread\.js">/);
 });

@@ -29,7 +29,6 @@ import vm from "node:vm";
 import { anchorReplyCard, bindReplyHashChange, highlightReplyFromHash, parseReplyHash } from "../public/js/reply-anchor.js";
 import { buildThreadText, threadFileName } from "../public/js/thread-text.js";
 import { startReadingProgress, stopReadingProgress } from "../public/js/reading-progress.js";
-import { QUIET_HOURS_STORAGE_KEY, writeQuietHours } from "../public/js/quiet-hours.js";
 import { createLineSpacingPicker, LINE_SPACING_STORAGE_KEY } from "../public/js/reading-comfort.js";
 import { createContrastPicker, CONTRAST_STORAGE_KEY } from "../public/js/high-contrast.js";
 import { createPostCard, openEditForm, renderEditHistoryPanel } from "../public/js/render.js";
@@ -150,11 +149,6 @@ test("thread file name: RTL overrides, control chars, path and reserved chars ne
 
 // --- storage: wipe vs survive (v5.25, v5.27) -------------------------------------------
 
-test("quiet hours stores only enabled/start/end, never anything account-shaped", () => {
-  const storage = memoryStorage();
-  writeQuietHours(storage, { enabled: true, start: 1, end: 2, userId: 7, username: "ann", token: "t" });
-  assert.deepEqual(Object.keys(JSON.parse(storage.getItem(QUIET_HOURS_STORAGE_KEY))).sort(), ["enabled", "end", "start"]);
-});
 
 test("surviving reading prefs only ever store their fixed values", () => {
   const storage = memoryStorage();

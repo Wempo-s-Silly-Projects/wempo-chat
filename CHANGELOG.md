@@ -17,6 +17,9 @@ The live version is shown at <https://wempos-forum.com/api/version>.
   list it. The home highlights card keeps today's question and the newest
   members, just without the This week link. The staff pick still sits at the
   top of the Showcase gallery.
+- **Quiet hours** are gone from Settings. The unread count in the tab title,
+  the tab-icon badge and notification sounds no longer pause at night; the
+  tab-title switch now sits at the top of **Notification types**.
 
 ## [5.97.0]
 

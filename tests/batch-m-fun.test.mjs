@@ -489,13 +489,6 @@ test("sounds: an explicitly disabled toggle stays silent; enabling it plays one 
   assert.equal(played.length, 1);
   clock += 1000;
   assert.equal(await sounds.chimeForUnread(4, 5, env(base)), false, "rate limited");
-  clock += sounds.FUN_SOUND_MIN_GAP_MS;
-  const quiet = memoryStorage({
-    [settings.FUN_STORAGE_KEY]: JSON.stringify({ sounds: true }),
-    "forum-quiet-hours": JSON.stringify({ enabled: true, start: 0, end: 23 }),
-  });
-  const hour = new Date().getHours();
-  if (hour < 23) assert.equal(await sounds.chimeForUnread(5, 6, env({ ...base, storage: quiet })), false, "quiet hours win");
   assert.equal(played.length, 1);
 });
 

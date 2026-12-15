@@ -117,7 +117,7 @@ const REMOVAL = /\.removeItem\s*\(|(?:local|session)Storage\s*\.\s*clear\s*\(|st
 // v5.82.1: + emoji-picker.js (the vendored picker's per-member recents,
 // cleared by the wipe — security review L1).
 const REMOVAL_FILES = ["catch-up.js", "chat-mutes.js", "chat-pins.js", "drafts.js", "emoji-picker.js", "fun/settings.js", "gallery-picks.js", "invite.js",
-  "newcomer.js", "quiet-hours.js", "recent-searches.js", "share.js", "thread-outline.js"];
+  "newcomer.js", "recent-searches.js", "share.js", "thread-outline.js"];
 
 test("storage removals appear only in the account-scoped families", () => {
   const removers = [...sources].filter(([, src]) => REMOVAL.test(src)).map(([path]) => path).sort();

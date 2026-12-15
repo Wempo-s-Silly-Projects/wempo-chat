@@ -3782,8 +3782,6 @@ mark.search-hit {
 :root[data-text-size="larger"] { font-size: 125%; }
 .text-size-pref,
 .tab-unread-pref,
-.quiet-hours-toggle,
-.quiet-hours-range,
 .corner-pref {
   display: flex;
   align-items: center;

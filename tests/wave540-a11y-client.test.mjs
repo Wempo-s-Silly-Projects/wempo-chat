@@ -108,12 +108,18 @@ test("F1 panel: loads through api(), PUTs the muted list, shows a failure and pu
   await renderNotificationPrefs(failedLoad, { doc, apiFn });
   assert.equal(boxesIn(failedLoad).length, 0);
   assert.ok(failedLoad.textContent.trim().length > 0, "a load error line");
+  // Device-only extras (the tab-title unread switch) show even when the load fails.
+  const extra = doc.createElement("label");
+  extra.className = "tab-unread-pref";
+  const withExtras = new FakeNode("details");
+  await renderNotificationPrefs(withExtras, { doc, apiFn, extras: [extra] });
+  assert.ok(withExtras.querySelector(".tab-unread-pref"), "extras land in the panel");
 });
 
 test("F1 wiring: the settings area renders the panel; no HTML sinks; no storage", () => {
   const feed = read("public/js/routes/feed.js");
   assert.match(feed, /import \{ renderNotificationPrefs \} from "\.\.\/notification-prefs\.js";/);
-  assert.match(feed, /renderNotificationPrefs\(account\)/);
+  assert.match(feed, /renderNotificationPrefs\(account, \{/);
   const src = read("public/js/notification-prefs.js");
   assert.doesNotMatch(src, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
   assert.doesNotMatch(src, /localStorage|sessionStorage/);

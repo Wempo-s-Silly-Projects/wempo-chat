@@ -147,10 +147,10 @@ test("a hidden tab stays plain when the tab-unread opt-in or quiet hours say no"
   assert.deepEqual(hrefs(doc), [BADGED, BADGED], "opt-in on: badge");
 });
 
-test("the page-wide badge is gated on the tab-unread pref and quiet hours", () => {
+test("the page-wide badge is gated on the tab-unread pref (quiet hours are gone)", () => {
   const source = readFileSync(join(PUBLIC, "js", "tab-badge.js"), "utf8");
   assert.match(source, /readTabUnread\(/);
-  assert.match(source, /notificationAlertsAllowed\(/);
+  assert.doesNotMatch(source, /quiet-hours|notificationAlertsAllowed/);
 });
 
 test("setTabBadgeCount runs end to end: plain by default, badged once the tab-unread pref is on", async () => {

@@ -71,8 +71,9 @@ const syncBoxes = (boxes, muted) => {
 };
 
 // The settings panel: loads the member's list, saves on every change, and on
-// a failed save puts the boxes back to the last saved state.
-export async function renderNotificationPrefs(account, { doc = document, apiFn = api } = {}) {
+// a failed save puts the boxes back to the last saved state. `extras` are
+// device-only controls shown under the help line, even if the load fails.
+export async function renderNotificationPrefs(account, { doc = document, apiFn = api, extras = [] } = {}) {
   const panel = doc.createElement("section");
   panel.className = "panel notification-prefs-panel";
   const heading = doc.createElement("h2");
@@ -83,7 +84,7 @@ export async function renderNotificationPrefs(account, { doc = document, apiFn =
   const status = doc.createElement("p");
   status.className = "muted notification-prefs-status";
   status.setAttribute("role", "status");
-  panel.append(heading, help);
+  panel.append(heading, help, ...extras);
   account.append(panel);
   let data;
   try {

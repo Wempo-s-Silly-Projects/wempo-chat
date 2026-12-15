@@ -40,7 +40,7 @@ tree (commit f24fff5).
 | 5 | Bookmark folders vs saved-by-board chips | overlap | rows: `bookmark_folders` vs none | keep / merge into one filter row / remove one | merge into one filter row | Done: one filter row |
 | 6 | Copy link (card) vs Share menu Copy link | duplicate | none | keep v5.58 state / remove card copy | remove card copy where Share exists | Done in v5.58 |
 | 7 | "Open post" self-link on the thread page | duplicate | none | keep hidden / remove | remove (already hidden) | Skipped: live code that hides the self-link, low value |
-| 8 | Notification controls in six places | overlap | rows: muted kinds, `thread_mutes` | keep / group in one panel | group in one settings panel | Done: tab unread moved beside quiet hours (Notifications) |
+| 8 | Notification controls in six places | overlap | rows: muted kinds, `thread_mutes` | keep / group in one panel | group in one settings panel | Done: tab unread moved to Notifications; quiet hours removed 2026-12-15 |
 | 9 | Recent searches vs saved searches | overlap | rows: `saved_searches`; recent is browser-only | keep / merge / remove recent | keep both, explain | Keep |
 | 10 | Text size, reading comfort, high contrast, corners, reset | overlap (settings sprawl) | none (browser-only) | keep / merge into one "Display" panel | merge into one panel | Done: one Appearance panel, reset covers every display choice |
 | 11 | Home discovery stack (highlights, QOTD, newest members, showcase, This week, leaderboard) | overlap | none | keep / fold into This week / hide some | fold home boxes into one "This week" card | Done: one **This week** card on home |
@@ -170,7 +170,7 @@ Total: **22 candidates**. Gaps the owner asked to see are listed at the end.
 - **What**: notification kinds (settings), quiet hours (settings, device),
   unread count in the tab title (settings, device), Mute thread (thread
   More), "Unread only" (notifications page), chat mutes (chat widget).
-- **Where**: `notification-prefs.js` (111), `quiet-hours.js` (156),
+- **Where**: `notification-prefs.js` (111), `quiet-hours.js` (156, removed 2026-12-15),
   `tab-unread.js` (93), `api/thread-mutes.mjs`, `notification-filter.js`
   (66), `chat-mutes.js`.
 - **Overlaps**: all shape "what interrupts me", split across settings

@@ -21,7 +21,7 @@
 // Wave 5.56 (ORGANIZE #2, feature freeze): the account settings hub. Settings
 // used to be a collapsed <details> under the home feed with no nav entry; it
 // is now its own view at /?settings (the home page that already hosted it),
-// reached from the account menu, with its 14 panels split into 4 groups.
+// reached from the account menu, with its 13 panels split into 4 groups.
 // Nothing new is stored and no panel's controls change.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -48,11 +48,11 @@ const { renderAccountNavigation } = await import("../public/js/routes/account-na
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const doc = makeFakeDocument();
 
-// The 14 panels in the order renderAccountSettings builds them (backup codes
+// The 13 panels in the order renderAccountSettings builds them (backup codes
 // only render while two-factor is on). Without a loaded locale t() returns the
 // key, so each heading reads as its title key.
 const PANEL_TITLES = [
-  "feed.appearanceTitle", "quietHours.title", "notifPrefs.title",
+  "feed.appearanceTitle", "notifPrefs.title",
   "newcomer.onboardSettingTitle", "feed.changePasswordTitle", "twofa.title", "twofa.backupTitle", "account.sessionsTitle",
   "blocks.title", "follow.title", "feed.presenceTitle", "settings.dataTitle",
   "invite.title", "feed.deleteAccountTitle",
@@ -60,7 +60,7 @@ const PANEL_TITLES = [
 
 const EXPECTED_GROUPS = {
   "settingsGroups.appearance": ["feed.appearanceTitle"],
-  "settingsGroups.notifications": ["quietHours.title", "notifPrefs.title", "newcomer.onboardSettingTitle"],
+  "settingsGroups.notifications": ["notifPrefs.title", "newcomer.onboardSettingTitle"],
   "settingsGroups.people": ["blocks.title", "follow.title", "feed.presenceTitle"],
   "settingsGroups.account": [
     "feed.changePasswordTitle", "twofa.title", "twofa.backupTitle", "account.sessionsTitle",
@@ -97,7 +97,7 @@ test("/?settings is the settings view on the home page; a search or plain / keep
   assert.deepEqual(routeForPath("/", ""), { name: "home" });
 });
 
-test("the 14 settings panels land in 4 labelled groups, in a fixed order", () => {
+test("the 13 settings panels land in 4 labelled groups, in a fixed order", () => {
   const { root, groups } = hubFixture();
   assert.equal(groups.length, 4);
   assert.deepEqual(SETTINGS_GROUPS.map((group) => group.titleKey), Object.keys(EXPECTED_GROUPS));
@@ -111,7 +111,7 @@ test("the 14 settings panels land in 4 labelled groups, in a fixed order", () =>
     assert.deepEqual(panelTitlesIn(group), EXPECTED_GROUPS[groupHeadingText(group)]);
   }
   const placed = groups.flatMap(panelTitlesIn);
-  assert.equal(placed.length, 14);
+  assert.equal(placed.length, 13);
   assert.deepEqual([...placed].sort(), [...PANEL_TITLES].sort(), "every panel placed exactly once");
 });
 
