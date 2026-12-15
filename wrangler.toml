@@ -1,152 +1,23 @@
-name = "wempos-forum-beta"
-main = "worker.mjs"
-upload_source_maps = true
-minify = true
-compatibility_date = "2026-10-13"
+# SPDX-FileCopyrightText: 2026 ItsWempo
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Wempo Chat, BETA config. Production config comes later, with the owner's
+# OK, the same way the forum splits beta and release.
+name = "wempos-chat-beta"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-01"
 workers_dev = true
-[placement]
-mode = "smart"
-
-[vars]
-SITE_ORIGIN = "https://beta.wempos-forum.com"
-
-CAPTCHA = "altcha"
-ANUBIS_URL = "https://anubis-origin.wempos-forum.com"
-ANUBIS_PUBLIC_KEY_HEX = "6fdd436780f8e859a350e8a049bf4ca9bb090ee1f2c8a436fb3df644dd93bc8c"
-
-ACCOUNTS_ORIGIN = "https://accounts.wempos-forum.com"
-RELAY_WORKER_NAME = "wempos-forum-beta"
-
-ANALYTICS_ENABLED = "true"
-
-AUTOMOD_ENABLED = "true"
-
-SATURDAY_FOOLS = "on"
-
-VERSION = "6.0 Alpha 1"
-
-[triggers]
-crons = ["* * * * *", "17 3 * * *"]
 
 [assets]
-directory = "./public"
+directory = "public"
 binding = "ASSETS"
-not_found_handling = "single-page-application"
-# Dynamic routes go through the Smart-Placed Worker before SPA fallback.
-# Keep the big static bundles at the edge; the Worker still handles API, pages,
-# feeds, discovery, maintenance and honest 404s.
-run_worker_first = ["/*", "!/js/*", "!/locales/*", "!/icons/*", "!/styles.css", "!/responsive.css", "!/og-image.*", "!/favicon.ico"]
 
 [[d1_databases]]
-binding = "FORUM_DB"
-database_name = "wempo-forum-data-beta"
-database_id = "f823b616-2352-4e14-8298-d98e64097574"
+binding = "CHAT_DB"
+database_name = "wempo-chat-data-beta"
+# Created 2026-12-15 (owner-approved: own Worker + own D1).
+database_id = "ea52f7cf-1bff-473d-8f6d-f925056ee6c5"
 migrations_dir = "migrations"
 
-[[d1_databases]]
-binding = "SEARCH_DB"
-database_name = "wempo-forum-search-beta"
-database_id = "f5cb9645-e8bb-475b-bb23-5642f6b00ee9"
-migrations_dir = "migrations-search"
-
-[ai]
-binding = "AI"
-
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "wempos-forum-r2"
-
-[[ratelimits]]
-name = "READ_RATE_LIMITER"
-namespace_id = "614202610141001"
-[ratelimits.simple]
-limit = 180
-period = 60
-
-[[ratelimits]]
-name = "WRITE_RATE_LIMITER"
-namespace_id = "614202610141002"
-[ratelimits.simple]
-limit = 45
-period = 60
-
-[[ratelimits]]
-name = "GUEST_SESSION_RATE_LIMITER"
-namespace_id = "614202610141003"
-[ratelimits.simple]
-limit = 120
-period = 60
-
-[[ratelimits]]
-name = "REGISTER_RATE_LIMITER"
-namespace_id = "614202610141004"
-[ratelimits.simple]
-limit = 5
-period = 60
-
-[[ratelimits]]
-name = "LOGIN_RATE_LIMITER"
-namespace_id = "614202610141005"
-[ratelimits.simple]
-limit = 10
-period = 60
-
-[[ratelimits]]
-name = "SETUP_RATE_LIMITER"
-namespace_id = "614202610141006"
-[ratelimits.simple]
-limit = 5
-period = 60
-
-[[ratelimits]]
-name = "POST_WRITE_RATE_LIMITER"
-namespace_id = "614202610141007"
-[ratelimits.simple]
-limit = 20
-period = 60
-
-[[ratelimits]]
-name = "PASSWORD_CHANGE_RATE_LIMITER"
-namespace_id = "614202610141008"
-[ratelimits.simple]
-limit = 6
-period = 60
-
-[[ratelimits]]
-name = "REPORT_RATE_LIMITER"
-namespace_id = "614202610141009"
-[ratelimits.simple]
-limit = 5
-period = 60
-
-[[ratelimits]]
-name = "AVATAR_UPLOAD_RATE_LIMITER"
-namespace_id = "614202610141010"
-[ratelimits.simple]
-limit = 5
-period = 60
-
-[[ratelimits]]
-name = "REACTION_RATE_LIMITER"
-namespace_id = "614202610141011"
-[ratelimits.simple]
-limit = 30
-period = 60
-
-[[ratelimits]]
-name = "TOTP_RATE_LIMITER"
-namespace_id = "614202610141013"
-[ratelimits.simple]
-limit = 10
-period = 60
-
-[[ratelimits]]
-name = "IMAGE_UPLOAD_RATE_LIMITER"
-namespace_id = "614202610141012"
-[ratelimits.simple]
-limit = 5
-period = 60
-
-[[services]]
-binding = "ACCOUNTS_WORKER"
-service = "accounts"
+# Secrets (set with `wrangler secret put`, stdin only, never committed):
+#   PASSWORD_PEPPER   own pepper, NOT the forum's

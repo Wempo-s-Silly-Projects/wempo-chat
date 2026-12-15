@@ -1,8 +1,8 @@
 // Copyright 2026 ItsWempo
 //
-// This file is part of Wempo's Forum.
+// This file is part of Wempo Chat.
 //
-// Wempo's Forum is free software: you can redistribute it and/or modify it
+// Wempo Chat is free software: you can redistribute it and/or modify it
 // under the terms of the GNU Affero General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
@@ -18,19 +18,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
-// Test harness: a tiny D1-compatible adapter over node:sqlite (a REAL SQL
-// referee), a migrations loader, and makeEnv() — the env bindings the worker
-// touches (FORUM_DB, the rate-limiter map from constants.mjs, secrets, ASSETS).
+// Test harness: a tiny D1-compatible adapter over node:sqlite, adapted from
+// Wempo's Forum tests/helpers/d1.mjs (same author, same licence).
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { RATE_LIMIT_BINDINGS } from "../../constants.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const MIGRATIONS_DIR = join(ROOT, "migrations");
 export const TEST_PEPPER = "test-pepper-0123456789abcdef0123456789abcdef";
-export const TEST_RELAY_TOKEN = "relay-token-for-tests-0123456789";
 
 // D1 binds: undefined is a D1_TYPE_ERROR; booleans bind as 1/0.
 function normalizeBind(value) {
@@ -167,61 +164,11 @@ export function splitSql(text) {
 // Applies migrations/*.sql in order to a fresh in-memory DB. Each file runs
 // in one transaction (so PRAGMA defer_foreign_keys behaves like D1); a
 // statement node:sqlite refuses is skipped and recorded in `skipped`.
-export function loadSchema() {
+export function makeEnv() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON");
-  const skipped = [];
-  const files = readdirSync(MIGRATIONS_DIR).filter((name) => name.endsWith(".sql")).sort();
-  for (const file of files) {
-    sqlite.exec("BEGIN");
-    for (const statement of splitSql(readFileSync(join(MIGRATIONS_DIR, file), "utf8"))) {
-      try {
-        sqlite.exec(statement);
-      } catch (error) {
-        skipped.push({ file, statement: statement.slice(0, 120), error: error.message });
-      }
-    }
-    sqlite.exec("COMMIT");
+  for (const file of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith(".sql")).sort()) {
+    for (const statement of splitSql(readFileSync(join(MIGRATIONS_DIR, file), "utf8"))) sqlite.exec(statement);
   }
-  return { sqlite, db: new D1Database(sqlite), skipped, files };
-}
-
-// Limiter shape api/vendor/http.mjs rateLimit expects: env[binding].limit({key})
-// resolving { success }. Calls are recorded for assertions.
-export function makeLimiters(success = true) {
-  const calls = [];
-  const limiter = { calls, limit: async ({ key }) => { calls.push(key); return { success }; } };
-  return { limiter, bindings: Object.fromEntries(Object.values(RATE_LIMIT_BINDINGS).map((name) => [name, limiter])) };
-}
-
-export function makeAssets(handler) {
-  const requests = [];
-  return {
-    requests,
-    fetch: async (request) => {
-      requests.push(request);
-      if (handler) return handler(request);
-      return new Response("<!doctype html><html><head><title>t</title></head><body>shell</body></html>", {
-        status: 200,
-        headers: { "Content-Type": "text/html; charset=utf-8" },
-      });
-    },
-  };
-}
-
-export function makeEnv(overrides = {}) {
-  const schema = overrides.FORUM_DB ? null : loadSchema();
-  const { bindings } = makeLimiters();
-  return {
-    FORUM_DB: schema ? schema.db : undefined,
-    ...bindings,
-    PASSWORD_PEPPER: TEST_PEPPER,
-    RELAY_TOKEN: TEST_RELAY_TOKEN,
-    AGENT_TOKENS: "",
-    VERSION: "9.9.9-test",
-    COMMIT_SHA: "abc1234",
-    ASSETS: makeAssets(),
-    ...overrides,
-    ...(schema ? { __sqlite: schema.sqlite, __skipped: schema.skipped } : {}),
-  };
+  return { CHAT_DB: new D1Database(sqlite), PASSWORD_PEPPER: TEST_PEPPER, COMMIT_SHA: "test" };
 }
