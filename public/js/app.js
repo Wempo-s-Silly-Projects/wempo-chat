@@ -70,6 +70,7 @@ import { claimPendingInvite, createJoinPage, rememberInviteRef } from "./invite.
 // v4.0.1, v4.4) are loaded through route-modules.js since v5.84.
 // Wave 5.14: "Sign out everywhere else" lives in account-security.js.
 import { ACTIONS as accountSecurityActions } from "./account-security.js";
+import { showAccountsV2Banner, submitAccountsV2Upgrade } from "./accounts-v2.js";
 // Batch F: passkeys (settings section + the guest door button).
 import { ACTIONS as passkeyActions, FORM_HANDLERS as passkeyFormHandlers } from "./passkeys.js";
 // v4.0 profile wall: its module owns the render + the post/pin registrations.
@@ -148,6 +149,11 @@ async function prepareRouteContext(version) {
   if (session.user && !state.modNoticesShown) {
     state.modNoticesShown = true;
     showModNotices();
+  }
+  // Accounts v2: a legacy account sees the countdown banner once per page load.
+  if (session.user?.accountsV2 && !state.accountsV2BannerShown) {
+    state.accountsV2BannerShown = true;
+    showAccountsV2Banner(document, session.user.accountsV2);
   }
   return {
     session,
@@ -375,6 +381,10 @@ async function submitForm(form) {
   const handlers = {
     ...wallFormHandlers,
     ...passkeyFormHandlers,
+    "accounts-v2-upgrade": (form, formText) => submitAccountsV2Upgrade(formText, {
+      rerender: () => state.renderRoute(state.activeRoute),
+      setMessage,
+    }),
   };
   // v5.84: the route modules' submits (auth setup, composer create/reply,
   // post edit, profile, site search, appeals, desk, report, two-factor) are

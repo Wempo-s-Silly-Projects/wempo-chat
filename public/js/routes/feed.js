@@ -37,6 +37,7 @@ import { state } from "../state.js";
 import { renderHomeAccess } from "./auth.js";
 import { renderTotpSettings } from "./twofa.js";
 import { renderAccountSecurity } from "../account-security.js";
+import { createAccountsV2Panel } from "../accounts-v2.js";
 import { renderPasskeySettings } from "../passkeys.js";
 import { renderBlockedSettings } from "./blocks.js";
 import { renderFollowingSettings } from "../follows.js";
@@ -220,6 +221,8 @@ function renderAccountSettings(session, createFunExtrasPanel = null) {
   // kept in this browser's per-account dismiss map.
   account.append(createOnboardingPanel(document, session.user));
 
+  // Accounts v2 (2026-12-15): the upgrade form, or a done note once upgraded.
+  if (session.user.accountsV2) account.append(createAccountsV2Panel(document, session.user.accountsV2));
   const passwordPanel = createPanel(t("feed.changePasswordTitle"), t("feed.changePasswordNote"));
   passwordPanel.append(createForm(document, "password", [
     createInput(document, {

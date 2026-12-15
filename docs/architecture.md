@@ -83,6 +83,16 @@ this worker (`api/relay.mjs`) to check or set a password over a private
 service binding, guarded by a shared secret. After sign-in the member is sent
 back to the forum with a session.
 
+**Accounts v2 (rolling out, deadline Feb 1, 2027).** Members and staff are
+moving to accounts that live on the forum itself, and Wempo Accounts becomes
+employee-only. `users.account_version` marks each account: 1 for legacy
+accounts, 2 once upgraded (new sign-ups start at 2). Upgrading is
+`POST /api/me/accounts-v2/upgrade` from Settings: it checks the current
+password, stores a fresh one, flips the account to 2 and signs out other
+devices. Nothing is ever deleted. After the deadline, legacy accounts keep
+everything but can't use features whose routes call `requireAccountsV2`
+(`api/core/accounts-v2.mjs`); they can still upgrade at any time.
+
 ## Browser: `public/`
 
 - `public/index.html` is the single page shell. The worker serves it for any

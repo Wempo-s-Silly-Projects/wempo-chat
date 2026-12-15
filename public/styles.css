@@ -2784,6 +2784,22 @@ mark.search-hit {
   text-align: center;
 }
 
+/* Accounts v2 countdown (2026-12-15): same strip shape as the stale-build
+   banner, shown once per page load to accounts that haven't upgraded yet. */
+.accounts-v2-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.9rem;
+  background: var(--soft-green);
+  color: var(--green-dark);
+  border-bottom: 2px solid var(--green);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 /* The moderation desk (v4.2 redesign): a section-routed panel — sidebar rail
    of dedicated pages + an overview board. Rail is sticky on desktop,
    chips-row on narrow widths (responsive.css owns the narrow layer). */

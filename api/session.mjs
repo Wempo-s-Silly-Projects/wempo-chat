@@ -37,6 +37,7 @@ import { issueTotpChallenge } from "./twofa.mjs";
 import { invitedBy } from "./invites.mjs";
 import { blockFilterSql } from "./core/blocks.mjs";
 import { ACTIVE_BAN_SQL } from "./core/visibility.mjs";
+import { accountsV2Status, readAccountVersion } from "./core/accounts-v2.mjs";
 
 // Onboarding cards (v5.96.0 Part D): for an account's first 9 days (days
 // 0..8) the session carries the few facts the home page's cards decide from:
@@ -76,6 +77,8 @@ async function setupRequired(env) {
   return !row;
 }
 
+// Accounts v2: every account created from here on (first owner and new
+// sign-ups) is born v2; only rows that predate migration 0101 are legacy.
 async function storeUser(env, credentials, role = "member") {
   // role arrives in the PUBLIC vocabulary; users.role stores the frozen
   // pre-rename values, so translate on the way in (v3.1 rename).
@@ -89,14 +92,15 @@ async function storeUser(env, credentials, role = "member") {
     // literal is the STORED owner value ('admin'), not the public 'owner'.
     const insert = role === "owner"
       ? env.FORUM_DB.prepare(
-        "INSERT INTO users (username, username_key, password_salt, password_hash, role, bio, created_at) " +
-          "SELECT ?, ?, ?, ?, ?, '', ? WHERE NOT EXISTS " +
+        "INSERT INTO users (username, username_key, password_salt, password_hash, role, bio, created_at, " +
+          "account_version, accounts_v2_at) " +
+          "SELECT ?, ?, ?, ?, ?, '', ?, 2, ? WHERE NOT EXISTS " +
           "(SELECT 1 FROM users WHERE role = 'admin')",
-      ).bind(credentials.username, credentials.usernameKey, password.salt, password.hash, storedRole, now)
+      ).bind(credentials.username, credentials.usernameKey, password.salt, password.hash, storedRole, now, now)
       : env.FORUM_DB.prepare(
-        "INSERT INTO users (username, username_key, password_salt, password_hash, role, bio, created_at) " +
-          "VALUES (?, ?, ?, ?, ?, '', ?)",
-      ).bind(credentials.username, credentials.usernameKey, password.salt, password.hash, storedRole, now);
+        "INSERT INTO users (username, username_key, password_salt, password_hash, role, bio, created_at, " +
+          "account_version, accounts_v2_at) VALUES (?, ?, ?, ?, ?, '', ?, 2, ?)",
+      ).bind(credentials.username, credentials.usernameKey, password.salt, password.hash, storedRole, now, now);
     const result = await insert.run();
     if (role === "owner" && Number(result.meta?.changes) !== 1) {
       throw new HttpError(409, "First-time setup has already been completed.");
@@ -155,6 +159,8 @@ async function handleSessionRoute(request, env, url, path, method) {
           ...existing.user,
           invitedBy: await invitedBy(env, existing.user.id),
           onboarding: await onboardingFacts(env, existing.user),
+          // Accounts v2: version + deadline for the countdown banner.
+          accountsV2: accountsV2Status(await readAccountVersion(env, existing.user.id)),
         },
         csrfToken: existing.csrfToken,
         unreadNotifications: await unreadCount(env, existing.user.id, existing.user.role),
