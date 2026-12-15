@@ -18,13 +18,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
+import {
+  HttpError, createSession, currentAccount, destroySession, hashPassword, isValidPassword,
+  json, nowSeconds, readJson, requireSameOrigin, sessionCookie, verifyPassword,
+} from "./core.mjs";
 // Wempo Chat's own accounts: sign up, sign in, sign out, who am I.
 // Employee SSO through Wempo Accounts and forum-account linking are designed
 // in docs/plan.md and land in later commits.
-import { createSession, currentAccount, destroySession, requireSameOrigin, sessionCookie } from "./core/auth.mjs";
-import { nowSeconds } from "./core/crypto.mjs";
-import { HttpError, json, readJson } from "./core/http.mjs";
-import { hashPassword, isValidPassword, verifyPassword } from "./core/passwords.mjs";
 
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,32}$/;
 

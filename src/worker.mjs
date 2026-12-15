@@ -18,13 +18,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
+import { handleAccountRoutes } from "./accounts.mjs";
+import { handleDmRoutes, handleLobbyRoutes } from "./chat.mjs";
+import { errorResponse, json } from "./core.mjs";
 // Wempo Chat Worker entry: /api/* goes to the route modules, everything else
 // is served from public/ by the ASSETS binding.
-import { handleAccountRoutes } from "./accounts.mjs";
-import { errorResponse, json } from "./core/http.mjs";
-import { handleLobbyRoutes } from "./lobby.mjs";
 
-const ROUTES = [handleAccountRoutes, handleLobbyRoutes];
+const ROUTES = [handleAccountRoutes, handleLobbyRoutes, handleDmRoutes];
 
 export async function handleApi(request, env) {
   const url = new URL(request.url);

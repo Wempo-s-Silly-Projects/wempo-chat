@@ -19,10 +19,187 @@
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { DatabaseSync } from "node:sqlite";
 import { handleApi } from "../src/worker.mjs";
-import { makeEnv } from "./helpers/d1.mjs";
 
+// ---- D1 fake (adapted from Wempo's Forum tests/helpers/d1.mjs) ----
+// Test harness: a tiny D1-compatible adapter over node:sqlite, adapted from
+// Wempo's Forum tests/helpers/d1.mjs (same author, same licence).
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+export const MIGRATIONS_DIR = join(ROOT, "migrations");
+export const TEST_PEPPER = "test-pepper-0123456789abcdef0123456789abcdef";
+
+// D1 binds: undefined is a D1_TYPE_ERROR; booleans bind as 1/0.
+function normalizeBind(value) {
+  if (value === undefined) throw new TypeError("D1_TYPE_ERROR: Type 'undefined' not supported for value 'undefined'");
+  if (typeof value === "boolean") return value ? 1 : 0;
+  return value;
+}
+
+class D1Statement {
+  constructor(db, sql, params = []) {
+    this.db = db;
+    this.sql = sql;
+    this.params = params;
+  }
+
+  bind(...values) {
+    return new D1Statement(this.db, this.sql, values.map(normalizeBind));
+  }
+
+  // Executes synchronously; returns a D1-shaped result.
+  execute() {
+    const statement = this.db.prepare(this.sql);
+    if (statement.columns().length > 0) {
+      const results = statement.all(...this.params).map((row) => ({ ...row }));
+      return { success: true, results, meta: { changes: 0, last_row_id: 0, rows_read: results.length } };
+    }
+    const info = statement.run(...this.params);
+    return {
+      success: true,
+      results: [],
+      meta: { changes: Number(info.changes), last_row_id: Number(info.lastInsertRowid), rows_read: 0 },
+    };
+  }
+
+  async first(column) {
+    const { results } = this.execute();
+    const row = results[0] ?? null;
+    if (row === null) return null;
+    return column === undefined ? row : (row[column] ?? null);
+  }
+
+  async all() {
+    return this.execute();
+  }
+
+  async run() {
+    return this.execute();
+  }
+
+  async raw() {
+    return this.execute().results.map((row) => Object.values(row));
+  }
+}
+
+export class D1Database {
+  constructor(sqlite) {
+    this.sqlite = sqlite;
+  }
+
+  prepare(sql) {
+    return new D1Statement(this.sqlite, sql);
+  }
+
+  // D1 batches are one implicit transaction: any failure rolls all back.
+  async batch(statements) {
+    this.sqlite.exec("BEGIN");
+    try {
+      const results = statements.map((statement) => statement.execute());
+      this.sqlite.exec("COMMIT");
+      return results;
+    } catch (error) {
+      this.sqlite.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  async exec(sql) {
+    this.sqlite.exec(sql);
+    return { count: 1, duration: 0 };
+  }
+}
+
+// Splits a migration file into statements: respects quotes, comments, and
+// CREATE TRIGGER ... BEGIN ... END bodies.
+export function splitSql(text) {
+  const statements = [];
+  let buffer = "";
+  let index = 0;
+  while (index < text.length) {
+    const char = text[index];
+    const next = text[index + 1];
+    if (char === "-" && next === "-") {
+      const end = text.indexOf("\n", index);
+      index = end < 0 ? text.length : end + 1;
+      buffer += "\n";
+      continue;
+    }
+    if (char === "/" && next === "*") {
+      const end = text.indexOf("*/", index + 2);
+      index = end < 0 ? text.length : end + 2;
+      buffer += " ";
+      continue;
+    }
+    if (char === "'" || char === '"' || char === "`") {
+      let end = index + 1;
+      while (end < text.length) {
+        if (text[end] === char && text[end + 1] === char) { end += 2; continue; }
+        if (text[end] === char) break;
+        end += 1;
+      }
+      buffer += text.slice(index, end + 1);
+      index = end + 1;
+      continue;
+    }
+    if (char === ";") {
+      const inTrigger = /^\s*CREATE\s+(TEMP(ORARY)?\s+)?TRIGGER\b/i.test(buffer);
+      if (inTrigger && !/\bEND\s*$/i.test(buffer)) {
+        buffer += char;
+        index += 1;
+        continue;
+      }
+      if (buffer.trim()) statements.push(buffer.trim());
+      buffer = "";
+      index += 1;
+      continue;
+    }
+    buffer += char;
+    index += 1;
+  }
+  if (buffer.trim()) statements.push(buffer.trim());
+  return statements;
+}
+
+// Applies migrations/*.sql in order to a fresh in-memory DB. Each file runs
+// in one transaction (so PRAGMA defer_foreign_keys behaves like D1); a
+// statement node:sqlite refuses is skipped and recorded in `skipped`.
+export function makeEnv() {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec("PRAGMA foreign_keys = ON");
+  for (const file of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith(".sql")).sort()) {
+    for (const statement of splitSql(readFileSync(join(MIGRATIONS_DIR, file), "utf8"))) sqlite.exec(statement);
+  }
+  return { CHAT_DB: new D1Database(sqlite), PASSWORD_PEPPER: TEST_PEPPER, COMMIT_SHA: "test" };
+}
+
+// ---- license headers ----
+const SKIP = new Set(["node_modules", ".git", ".wrangler"]);
+
+function* walk(dir) {
+  for (const name of readdirSync(dir)) {
+    if (SKIP.has(name)) continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) yield* walk(path);
+    else if (/\.(m?js|css)$/.test(name)) yield path;
+  }
+}
+
+test("every .js/.mjs/.css file carries the AGPL notice and SPDX lines", () => {
+  for (const file of walk(".")) {
+    const text = readFileSync(file, "utf8");
+    assert.match(text, /GNU Affero General Public License/, file);
+    assert.match(text, /SPDX-License-Identifier: AGPL-3\.0-or-later/, file);
+    assert.match(text, /SPDX-FileCopyrightText: 2026 ItsWempo/, file);
+  }
+});
+
+// ---- API ----
 const ORIGIN = "https://chat.example";
 
 function req(path, { method = "GET", body, cookie, origin = ORIGIN } = {}) {
@@ -159,4 +336,45 @@ test("disabled accounts are signed out", async () => {
   await env.CHAT_DB.prepare("UPDATE accounts SET disabled_at = 1").run();
   const me = await call(env, "/api/me", { cookie });
   assert.equal(me.body.account, null);
+});
+
+test("dms: open a thread, send, read, and outsiders can't peek", async () => {
+  const env = makeEnv();
+  const alice = await signUp(env, "alice");
+  const bob = await signUp(env, "bob_b");
+  const carol = await signUp(env, "carol");
+  const open = await call(env, "/api/dms", { method: "POST", cookie: alice.cookie, body: { username: "bob_b" } });
+  assert.equal(open.status, 200);
+  const again = await call(env, "/api/dms", { method: "POST", cookie: bob.cookie, body: { username: "alice" } });
+  assert.equal(again.body.threadId, open.body.threadId, "one thread per pair");
+  const path = `/api/dms/${open.body.threadId}/messages`;
+  await call(env, path, { method: "POST", cookie: alice.cookie, body: { body: "hey bob" } });
+  const read = await call(env, path, { cookie: bob.cookie });
+  assert.deepEqual(read.body.messages.map((m) => [m.author, m.body]), [["alice", "hey bob"]]);
+  const peek = await call(env, path, { cookie: carol.cookie });
+  assert.equal(peek.status, 404);
+  const list = await call(env, "/api/dms", { cookie: bob.cookie });
+  assert.equal(list.body.threads[0].with.username, "alice");
+});
+
+test("dms: blocks stop new threads and new messages both ways", async () => {
+  const env = makeEnv();
+  const alice = await signUp(env, "alice");
+  const bob = await signUp(env, "bob_b");
+  const open = await call(env, "/api/dms", { method: "POST", cookie: alice.cookie, body: { username: "bob_b" } });
+  await call(env, "/api/blocks", { method: "POST", cookie: bob.cookie, body: { username: "alice" } });
+  const send = await call(env, `/api/dms/${open.body.threadId}/messages`, { method: "POST", cookie: alice.cookie, body: { body: "hi?" } });
+  assert.equal(send.body.error, "blocked");
+  const reopen = await call(env, "/api/dms", { method: "POST", cookie: bob.cookie, body: { username: "alice" } });
+  assert.equal(reopen.body.error, "blocked");
+  await call(env, "/api/blocks", { method: "DELETE", cookie: bob.cookie, body: { username: "alice" } });
+  const ok = await call(env, `/api/dms/${open.body.threadId}/messages`, { method: "POST", cookie: alice.cookie, body: { body: "hi!" } });
+  assert.equal(ok.status, 201);
+});
+
+test("dms: can't DM yourself or someone who doesn't exist", async () => {
+  const env = makeEnv();
+  const alice = await signUp(env, "alice");
+  assert.equal((await call(env, "/api/dms", { method: "POST", cookie: alice.cookie, body: { username: "alice" } })).body.error, "self_dm");
+  assert.equal((await call(env, "/api/dms", { method: "POST", cookie: alice.cookie, body: { username: "nobody" } })).body.error, "no_such_user");
 });
