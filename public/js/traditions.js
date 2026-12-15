@@ -20,10 +20,6 @@
 
 // Community traditions (wave 2026-11-21-14). Pure DOM builders — the caller
 // passes the document and does the fetch:
-//   isQotdBody        — does a thread open with "QOTD" (the Question of the
-//                       Day tradition)? Mirrors the server's prefix test.
-//   createQotdBanner  — the home feed's "Today's question" link, with a
-//                       "You answered" chip when the viewer already replied.
 //   createShowcaseGallery — the showcase board's image-first grid of tiles,
 //                       with the staff pick (v5.35) pinned on top.
 //   createStaffPickTile — the "Staff pick ⭐" tile (gallery).
@@ -34,28 +30,12 @@ import { t } from "./i18n.js";
 import { threadExcerpt } from "./profile-extras.js";
 import { freezeInPlace, GIF_MIME } from "./still-gif.js";
 
-const QOTD_PREFIX = /^[ \t\r\n]*qotd/i;
-
-export const isQotdBody = (body) => typeof body === "string" && QOTD_PREFIX.test(body);
-
 const make = (document, tag, className, text) => {
   const node = document.createElement(tag);
   node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 };
-
-export function createQotdBanner(document, qotd) {
-  const banner = make(document, "section", "qotd-banner");
-  banner.setAttribute("aria-label", t("traditions.qotdTitle"));
-  banner.append(make(document, "span", "qotd-label", t("traditions.qotdToday")));
-  const link = make(document, "a", "qotd-link", threadExcerpt(qotd.body));
-  link.href = "/posts/" + Number(qotd.id);
-  link.setAttribute("data-app-link", "");
-  banner.append(link);
-  if (qotd.answered) banner.append(make(document, "span", "role-badge qotd-answered", t("traditions.qotdAnswered")));
-  return banner;
-}
 
 // A tile's cover image. Under reduced motion a GIF cover shows its still
 // first frame; the tile is a link, so no play/pause button nests inside it —

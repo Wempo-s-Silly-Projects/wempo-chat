@@ -18,7 +18,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
-// Badge tooltips (Batch J): the role chips ("New", "You", "QOTD", the
+// Badge tooltips (Batch J): the role chips ("New", "You", the
 // thread-starter chip) explain themselves in a tooltip placed by the
 // vendored Floating UI (MIT), which flips and shifts it so it is never
 // clipped by the viewport. Unlike the native title it shows on keyboard

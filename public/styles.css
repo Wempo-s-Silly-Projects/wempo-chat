@@ -4012,25 +4012,8 @@ mark.search-hit {
 .my-reply-jump { margin: 0; }
 /* v4.30 next reply from the thread author (page view only). */
 .author-reply-jump { margin: 0; }
-/* v4.19 community traditions: the QOTD chip, today's question on the home
-   feed, and the showcase board's image-first gallery. Tokens only, so both
-   themes follow. */
-.qotd-chip { color: var(--green-dark); border-color: var(--green); }
-.qotd-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 0.7rem;
-  margin: 0 0 0.8rem;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--line);
-  border-inline-start: 4px solid var(--yellow);
-  border-radius: var(--button-radius);
-  background: var(--paper);
-}
-.qotd-label { font-weight: 700; }
-.qotd-link { overflow-wrap: anywhere; min-width: 0; flex: 1 1 12rem; }
-.qotd-answered { color: var(--green-dark); text-transform: none; }
+/* v4.19 community traditions: the showcase board's image-first gallery.
+   Tokens only, so both themes follow. */
 .showcase-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
@@ -4284,7 +4267,7 @@ mark.search-hit {
 .newcomer-invited { font-weight: 600; }
 
 /* v5.35 engagement: the "New 👋" chip, the staff pick tile (gallery), and
-   the home highlights (today's question + Newest members). Tokens only, so
+   the home highlights (Newest members). Tokens only, so
    every theme follows. */
 .role-badge-new { color: var(--green-dark); border-color: var(--green); text-transform: none; }
 .staff-pick-label { justify-self: start; color: var(--ink); border-color: var(--yellow); text-transform: none; }
@@ -4295,8 +4278,8 @@ mark.search-hit {
   border-radius: var(--button-radius);
   background: var(--paper);
 }
-/* Trim list #11: the home highlights card (today's question, newest members)
-   in one box above the feed. */
+/* Trim list #11: the home highlights card (newest members) in a box above
+   the feed. */
 .home-highlights {
   display: grid;
   gap: 0.6rem;
@@ -4306,7 +4289,6 @@ mark.search-hit {
   border-radius: var(--button-radius);
   background: var(--paper);
 }
-.home-highlights .qotd-banner { margin: 0; padding: 0.4rem 0.6rem; }
 .home-highlights .newest-members-title { font-size: 0.9rem; color: var(--muted); }
 .newest-members-title { margin: 0 0 0.4rem; font-size: 1rem; }
 .newest-members-list { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin: 0; padding: 0; list-style: none; }

@@ -21,11 +21,11 @@
 // Wave 5.12 security review (docs/archive/drafts/security-review-5.12.md): zero
 // confirmed defects in v5.8.0..v5.11.0, so these pin the riskiest surfaces
 // the review traced — the lobby @mention label parse in the bell filter,
-// the stored-role QOTD boundary, and publicChainSql at depth 2.
+// and publicChainSql at depth 2. (The stored-role QOTD pin went with the
+// Question of the Day feature.)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { archivePostRowsStatement } from "../api/core/archive.mjs";
-import { ROLE_ADMIN_DB, ROLE_MEMBER_DB, ROLE_OWNER_DB } from "../api/core/roles.mjs";
 import { chatMentionLabel } from "../api/notifications.mjs";
 import { makeEnv } from "./helpers/d1.mjs";
 import { call, forgeSession, now, seedBan, seedPost, seedUser } from "./helpers/seed.mjs";
@@ -82,24 +82,6 @@ test("wave512 pin: label-only rows outside the exact chat shape, or naming no ac
   labelRow(db, viewer, "Your appeal was accepted");
   const bell = await bellLabels(env, forgeSession(db, viewer));
   for (const needle of ["in chatroom", "nobodyhere", "Your appeal was accepted"]) assert.ok(bell.includes(needle), needle);
-});
-
-test("wave512 pin: QOTD keys on STORED roles, never on a role-looking username", async () => {
-  const env = makeEnv();
-  const db = env.__sqlite;
-  const ownerNamedMember = await seedUser(db, { username: "member", role: ROLE_OWNER_DB });
-  const adminNamedRegular = await seedUser(db, { username: "regular", role: ROLE_ADMIN_DB });
-  const memberNamedOwner = await seedUser(db, { username: "owner", role: ROLE_MEMBER_DB });
-  const memberNamedAdmin = await seedUser(db, { username: "admin", role: ROLE_MEMBER_DB });
-  const qotd = async () => (await json(env, "/api/traditions/qotd")).qotd;
-  seedPost(db, { authorId: memberNamedOwner, body: "QOTD: not the owner" });
-  seedPost(db, { authorId: memberNamedAdmin, body: "QOTD: not an admin" });
-  assert.equal(await qotd(), null);
-  const fromAdmin = seedPost(db, { authorId: adminNamedRegular, body: "QOTD: stored moderator is an admin" });
-  assert.equal((await qotd()).id, fromAdmin);
-  db.prepare("DELETE FROM posts").run();
-  const fromOwner = seedPost(db, { authorId: ownerNamedMember, body: "QOTD: stored admin is the owner" });
-  assert.equal((await qotd()).id, fromOwner);
 });
 
 async function depthTwoWorld({ rootHidden = false, rootAuthorBanned = false } = {}) {

@@ -54,8 +54,8 @@ page heading, so screen reader and keyboard users don't lose their place.
 
 ## What members see
 
-- A hidden post disappears from feeds, search, profiles, the showcase gallery,
-  Today's question banner and every other public list.
+- A hidden post disappears from feeds, search, profiles, the showcase gallery
+  and every other public list.
 - A member with an active ban has their threads left out of public lists
   until the ban ends or is lifted, without anyone editing those posts.
 - Hidden replies and replies by actively banned members don't count toward a

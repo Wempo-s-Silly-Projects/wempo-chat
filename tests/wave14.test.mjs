@@ -18,16 +18,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
-// Wave 2026-11-21-14: community traditions — the QOTD chip and today's
-// question on the home feed (with a "You answered" chip), and an image-first
-// gallery on the showcase board. Both routes obey the visibility law: hidden,
+// Wave 2026-11-21-14: community traditions — an image-first gallery on the
+// showcase board. (The Question of the Day half was removed; see
+// tests/qotd-removed.test.mjs.) The route obeys the visibility law: hidden,
 // banned and block-paired content never shows.
 import { test, before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { makeEnv } from "./helpers/d1.mjs";
 import { call, forgeSession, now, seedBan, seedPost, seedUser } from "./helpers/seed.mjs";
-import { createQotdBanner, createShowcaseGallery, isQotdBody } from "../public/js/traditions.js";
+import { createShowcaseGallery } from "../public/js/traditions.js";
 import { findByClass, countByClass, makeFakeDocument } from "./helpers/fake-dom.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -42,8 +42,7 @@ before(async () => {
   env = makeEnv();
   db = env.__sqlite;
   for (const name of ["author", "reader", "staff", "other"]) {
-    // QOTD authors (author, other) are site admins: only owner/admin QOTDs count
-    // (owner, Nov 21). Stored role "moderator" = public admin (api/core/roles.mjs).
+    // Stored role "moderator" = public admin (api/core/roles.mjs).
     u[name] = await seedUser(db, { username: name, role: name === "staff" ? "admin" : name === "reader" ? "member" : "moderator" });
     s[name] = forgeSession(db, u[name]);
   }
@@ -59,9 +58,6 @@ beforeEach(() => {
 
 const block = (blocker, blocked) =>
   db.prepare("INSERT INTO blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)").run(u[blocker], u[blocked], now());
-const ageBy = (postId, seconds) =>
-  db.prepare("UPDATE posts SET created_at = created_at - ? WHERE id = ?").run(seconds, postId);
-const qotd = async (who) => (await call(env, "/api/traditions/qotd", who ? { session: s[who] } : {})).json();
 const gallery = async (who) => (await call(env, "/api/traditions/showcase", who ? { session: s[who] } : {})).json();
 
 let attachmentSeq = 0;
@@ -78,77 +74,6 @@ const seedImage = (postId, { status = "approved", hash } = {}) => {
     .run(id, kind, new Uint8Array([137, 80, 78, 71]));
   return id;
 };
-
-// --- F1: today's QOTD ----------------------------------------------------------
-
-test("qotd: the newest visible root from the last day whose body starts with QOTD", async () => {
-  const old = seedPost(db, { authorId: u.author, body: "QOTD: yesterday's question" });
-  ageBy(old, 2 * 86400);
-  seedPost(db, { authorId: u.author, body: "not a question of the day" });
-  const first = seedPost(db, { authorId: u.author, body: "  qotd — favourite build?" });
-  const root = seedPost(db, { authorId: u.other, body: "plain thread" });
-  seedPost(db, { authorId: u.author, body: "QOTD in a reply is not a thread", parentId: root });
-  const body = await qotd(null);
-  assert.equal(body.qotd.id, first);
-  assert.equal(body.qotd.answered, false);
-  assert.deepEqual(Object.keys(body.qotd).sort(), ["answered", "board", "body", "createdAt", "id"]);
-  assert.doesNotMatch(JSON.stringify(body), /password|salt|email|ip_/i);
-});
-
-test("qotd: none from the last day is null", async () => {
-  const old = seedPost(db, { authorId: u.author, body: "QOTD stale" });
-  ageBy(old, 2 * 86400);
-  assert.equal((await qotd(null)).qotd, null);
-});
-
-test("qotd: a hidden QOTD never shows — not even to staff or its author", async () => {
-  const visible = seedPost(db, { authorId: u.other, body: "QOTD visible" });
-  seedPost(db, { authorId: u.author, body: "QOTD hidden", visibility: "hidden" });
-  for (const who of [null, "reader", "staff", "author"]) {
-    assert.equal((await qotd(who)).qotd.id, visible, String(who));
-  }
-});
-
-test("qotd: an actively banned author's QOTD vanishes; an expired ban restores it", async () => {
-  const id = seedPost(db, { authorId: u.author, body: "QOTD banned" });
-  seedBan(db, u.author, null);
-  assert.equal((await qotd(null)).qotd, null);
-  assert.equal((await qotd("reader")).qotd, null);
-  db.prepare("DELETE FROM bans").run();
-  seedBan(db, u.author, -60);
-  assert.equal((await qotd(null)).qotd.id, id);
-});
-
-test("qotd: a block pair hides the author's QOTD from the viewer both ways; guests still see it", async () => {
-  const fallback = seedPost(db, { authorId: u.other, body: "QOTD older" });
-  const blocked = seedPost(db, { authorId: u.author, body: "QOTD newer" });
-  block("author", "reader");
-  assert.equal((await qotd("reader")).qotd.id, fallback);
-  db.prepare("DELETE FROM blocks").run();
-  block("reader", "author");
-  assert.equal((await qotd("reader")).qotd.id, fallback);
-  assert.equal((await qotd(null)).qotd.id, blocked);
-});
-
-// --- F3: "You answered" ----------------------------------------------------------
-
-test("qotd answered: true once the viewer replied (level 1 or 2), false for others and guests", async () => {
-  const id = seedPost(db, { authorId: u.author, body: "QOTD answer me" });
-  assert.equal((await qotd("reader")).qotd.answered, false);
-  const reply = seedPost(db, { authorId: u.other, body: "my answer", parentId: id });
-  assert.equal((await qotd("other")).qotd.answered, true);
-  assert.equal((await qotd("reader")).qotd.answered, false);
-  seedPost(db, { authorId: u.reader, body: "nested answer", parentId: reply });
-  assert.equal((await qotd("reader")).qotd.answered, true);
-  assert.equal((await qotd(null)).qotd.answered, false);
-});
-
-test("qotd answered: the viewer's own reply under another thread does not count", async () => {
-  seedPost(db, { authorId: u.author, body: "QOTD today" });
-  const elsewhere = seedPost(db, { authorId: u.other, body: "elsewhere" });
-  seedPost(db, { authorId: u.reader, body: "reply", parentId: elsewhere });
-  assert.equal((await qotd("reader")).qotd.answered, false);
-});
 
 // --- F2: showcase gallery ----------------------------------------------------------
 
@@ -220,32 +145,13 @@ test("gallery: at most 24 tiles", async () => {
 });
 
 test("traditions routes: GET only", async () => {
-  for (const path of ["/api/traditions/qotd", "/api/traditions/showcase"]) {
+  for (const path of ["/api/traditions/showcase"]) {
     const response = await call(env, path, { method: "POST", session: s.reader, body: {} });
     assert.notEqual(response.status, 200, path);
   }
 });
 
 // --- Client ------------------------------------------------------------------------
-
-test("isQotdBody: QOTD at the start (any case, leading whitespace), nothing else", () => {
-  assert.equal(isQotdBody("QOTD: best game?"), true);
-  assert.equal(isQotdBody("  \n qotd what's up"), true);
-  assert.equal(isQotdBody("my QOTD answer"), false);
-  assert.equal(isQotdBody(""), false);
-  assert.equal(isQotdBody(null), false);
-});
-
-test("qotd banner: links to the thread, masks spoilers, chips 'You answered' only when answered", () => {
-  const banner = createQotdBanner(fakeDocument, { id: 7, body: "QOTD ||secret|| pick one", answered: false });
-  const link = findByClass(banner, "qotd-link");
-  assert.equal(link.href ?? link.attributes.href, "/posts/7");
-  assert.equal(link.attributes["data-app-link"], "");
-  assert.doesNotMatch(link.textContent, /secret/);
-  assert.equal(countByClass(banner, "qotd-answered"), 0);
-  const answered = createQotdBanner(fakeDocument, { id: 7, body: "QOTD x", answered: true });
-  assert.equal(countByClass(answered, "qotd-answered"), 1);
-});
 
 test("showcase gallery: one tile per item with a lazy versioned image; empty state otherwise", () => {
   const grid = createShowcaseGallery(fakeDocument, [
@@ -264,11 +170,8 @@ test("showcase gallery: one tile per item with a lazy versioned image; empty sta
   assert.ok(findByClass(empty, "empty-state"));
 });
 
-test("wiring: QOTD chip on cards, banner on home, gallery on the showcase board", () => {
-  const render = read("public/js/render.js");
-  assert.match(render, /isQotdBody\(post\.body\)/);
+test("wiring: gallery on the showcase board", () => {
   const feed = read("public/js/routes/feed.js");
-  assert.match(feed, /\/api\/traditions\/qotd/);
   assert.match(feed, /\/api\/traditions\/showcase/);
   assert.match(feed, /board\.slug === "showcase"/);
   const worker = read("worker.mjs");
@@ -278,8 +181,7 @@ test("wiring: QOTD chip on cards, banner on home, gallery on the showcase board"
 // --- Strings ---------------------------------------------------------------------
 
 test("strings: the new tradition keys exist in every locale, translated, placeholders intact", () => {
-  const keys = ["traditions.qotdTitle", "traditions.qotdToday", "traditions.qotdAnswered",
-    "traditions.galleryTitle", "traditions.galleryEmpty", "traditions.galleryLoadFailed", "traditions.galleryAlt"];
+  const keys = ["traditions.galleryTitle", "traditions.galleryEmpty", "traditions.galleryLoadFailed", "traditions.galleryAlt"];
   const en = JSON.parse(read("public/locales/en.json"));
   const files = readdirSync(new URL("../public/locales/", import.meta.url)).filter((name) => name.endsWith(".json"));
   assert.equal(files.length, 74);

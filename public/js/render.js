@@ -41,7 +41,6 @@ import { embedParagraph } from "./embeds/lazy.js";
 import { createReadAloud } from "./read-aloud.js";
 import { createQuoteCardButton } from "./quote-card-action.js";
 import { createRevealSpoilersButton, hasSpoilers } from "./reveal-spoilers.js";
-import { isQotdBody } from "./traditions.js";
 import { createFoldedBody, isLongPost } from "./long-post.js";
 import { DIFF_PANEL_CELL_BUDGET, appendWordDiff, diffWordsWithin } from "./word-diff.js";
 import { avatarSource } from "./profile-identity.js";
@@ -418,13 +417,6 @@ export const createPostCard = (post, document, currentUser = null) => {
     header.append(createElement(document, "span",
       "suggestion-badge suggestion-badge-" + post.suggestionStatus,
       post.suggestionStatus === "resolved" ? t("render.resolved") : t("render.declined")));
-  }
-  // QOTD chip (wave 2026-11-21-14 F1): root threads that open with "QOTD"
-  // carry the community's Question of the Day tag. Client-only, from the body.
-  if (!post.parent && isQotdBody(post.body)) {
-    const qotdChip = createElement(document, "span", "role-badge qotd-chip", "QOTD"); // i18n-ignore
-    qotdChip.setAttribute("title", t("traditions.qotdTitle"));
-    header.append(qotdChip);
   }
   article.append(header);
 

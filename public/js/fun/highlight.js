@@ -19,7 +19,7 @@
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
 // Hand-drawn label highlight (Batch M #3), behind "Animated badges and
-// highlights": the Staff Pick and Question of the Day labels get one
+// highlights": the Staff Pick label gets one
 // rough-notation underline the first time they scroll into view. Reduced
 // motion gets a plain static underline (CSS class) and loads nothing. The
 // dash keyframes live in styles.css: rough-notation would otherwise inject
@@ -27,7 +27,7 @@
 // injection flag is set before the first annotation.
 import { isFunOn, prefersReducedMotion } from "./settings.js";
 
-const LABELS = ".staff-pick-label, .qotd-label";
+const LABELS = ".staff-pick-label";
 const STATIC_CLASS = "fun-static-underline";
 const NOTE = Object.freeze({ type: "underline", color: "currentColor", strokeWidth: 2, iterations: 1, animationDuration: 800 });
 

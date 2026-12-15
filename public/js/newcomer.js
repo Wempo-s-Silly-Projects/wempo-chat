@@ -50,13 +50,18 @@ export const ONBOARDING_OFF = "onboarding-off";
 export const ONBOARDING_DAYS = 9;
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Each card owns the account days [from, until); `when` reads the session's
-// onboarding facts and never guesses (a missing fact skips the card).
+// onboarding facts (and the modules this forum has off) and never guesses
+// (a missing fact skips the card).
 export const ONBOARDING_CARDS = Object.freeze([
   Object.freeze({ id: WELCOME_CARD, from: 0, until: 1, when: () => true }),
   Object.freeze({ id: "onboard-say-hi", from: 1, until: 3, when: (facts) => facts.postCount === 0 }),
   Object.freeze({ id: "onboard-profile", from: 3, until: 5, when: (facts) => facts.profileDefault === true }),
   Object.freeze({ id: "onboard-stuck", from: 5, until: 8, when: (facts) => facts.postCount === 0 }),
-  Object.freeze({ id: "onboard-things", from: 8, until: ONBOARDING_DAYS, when: () => true }),
+  // Polls and chat are the whole card, so with both off there is nothing to show.
+  Object.freeze({
+    id: "onboard-things", from: 8, until: ONBOARDING_DAYS,
+    when: (facts, modulesOff) => !(modulesOff.has("polls") && modulesOff.has("chat")),
+  }),
 ]);
 
 // The account day `at` falls on (0 = the day they joined; negative before
@@ -121,7 +126,7 @@ export function isNewAccount(joinedAt, now = Date.now()) {
 }
 
 // The card to show this member now (at most one), as a list.
-export function pendingCards(user, dismissed, now = Date.now()) {
+export function pendingCards(user, dismissed, now = Date.now(), modulesOff = new Set()) {
   if (!user || !Number.isFinite(Number(user.id))) return [];
   const seen = isPlainObject(dismissed) ? dismissed : {};
   const tips = TIPS_CARD in seen ? [] : [TIPS_CARD];
@@ -135,7 +140,7 @@ export function pendingCards(user, dismissed, now = Date.now()) {
   const facts = isPlainObject(user.onboarding) ? user.onboarding : {};
   const today = ONBOARDING_OFF in seen ? null
     : ONBOARDING_CARDS.find((card) => day >= card.from && day < card.until);
-  if (today && !(today.id in seen) && today.when(facts)) return [today.id];
+  if (today && !(today.id in seen) && today.when(facts, modulesOff)) return [today.id];
   return tips;
 }
 
@@ -248,12 +253,11 @@ function oneLinkBody(document, cardId, user) {
   };
 }
 
-// Day 8: the Question of the Day, polls and the chat lobby (each module only
-// while it is on for this forum).
+// Day 8: polls and the chat lobby (each module only while it is on for this
+// forum).
 function thingsBody(document, modulesOff) {
   const list = document.createElement("ul");
   list.className = "newcomer-tips";
-  list.append(textNode(document, "li", "", t("newcomer.onboardThingsQotd")));
   if (!modulesOff.has("polls")) list.append(linkItem(document, "/c/polls", t("newcomer.onboardThingsPolls")));
   if (!modulesOff.has("chat")) {
     const item = document.createElement("li");
@@ -321,7 +325,7 @@ export function renderNewcomerCards(document, slot, user, {
   const mount = (cardId, moveFocus, dismissed) => {
     const card = createNewcomerCard(document, cardId, user, (dismissedId) => {
       const nowDismissed = dismissCard(storage, user.id, dismissedId, now);
-      const next = pendingCards(user, nowDismissed, now);
+      const next = pendingCards(user, nowDismissed, now, modulesOff);
       if (next.length) {
         mount(next[0], true, nowDismissed);
         return;
@@ -335,6 +339,6 @@ export function renderNewcomerCards(document, slot, user, {
     if (moveFocus) jumpToNode(card.querySelector(".newcomer-title"), { block: "nearest" });
   };
   const dismissed = readDismissed(storage, user.id);
-  const first = pendingCards(user, dismissed, now)[0];
+  const first = pendingCards(user, dismissed, now, modulesOff)[0];
   if (first) mount(first, false, dismissed);
 }

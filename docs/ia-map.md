@@ -44,7 +44,7 @@ Legend:
 | Newcomer cards | `feed.js:106` | M (new) | 0 | |
 | Feed tabs (Recent activity, boards) | `feed.js` `renderFeedTabs` | M | 0 | Trim list #16: the My posts tab is gone (header, phone bar and `/mine` remain) |
 | Composer (category select, attach, gallery, poll) | `feed.js:117`, `routes/composer.js:122-162` | M | 0 | Poll and gallery open dialogs (depth 1) |
-| Highlights card: today's QOTD, newest members | `feed.js` `renderHomeHighlightsCard`, `newest-members.js` | G M | 0 | Trim list #11: was three boxes (QOTD, highlights, newest members); the This week link went with `/week` (2026-12-15) |
+| Highlights card: newest members | `feed.js` `renderHomeHighlightsCard`, `newest-members.js` | G M | 0 | Trim list #11: was three boxes (QOTD, highlights, newest members); the This week link went with `/week` and today's question with QOTD (both 2026-12-15) |
 | Showcase gallery | `feed.js:509` | G M | 0 | |
 | Feed views (Active / Newest …) | `feed-views.js:37` | G M | 0 | |
 | Search filters + saved searches + recent searches | `feed.js:130-134` | G M | 0 (search only) | |
@@ -87,7 +87,7 @@ Rendered top to bottom by `routes/post.js:66-183`; the root card by
 | 1 | "Conversation" heading | `post.js:69` | G M | 0 | |
 | 2 | Author, badges, time, (edited) | `render.js:209-271` | G M | 0 | |
 | 3 | Edit history toggle (diff) | `render.js:274-278` | G M | 1 | already collapsed |
-| 4 | Pinned / suggestion / QOTD chips | `render.js:281-302` | G M | 0 | |
+| 4 | Pinned / suggestion chips | `render.js:281-302` | G M | 0 | |
 | 5 | Body, attachments (lightbox) | `render.js:305-322`, `:81` | G M | 0 | |
 | 6 | Poll (vote, unvote, close, deadline) | `polls.js:88,164` | G M S | 0 | |
 | 7 | Like / Dislike | `render.js:328-347` | G(disabled) M | 0 | |

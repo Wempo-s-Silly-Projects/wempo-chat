@@ -67,7 +67,7 @@ through every sign-in, sign-out and role change. Swept-count floor: 338
 | Group DM `/api/dm/groups/:id` | api/dm-groups.mjs:261 | members only (404), B K rows and member list | sweep |
 | DM images `/api/dm/images/:id` | api/dm-images.mjs:171 | membership, B K, revocation | tests/dm-images.test.mjs |
 | GIF library `/api/gifs` | api/gifs.mjs:211 | approved only, uploader B | sweep |
-| Traditions `/api/traditions/qotd`, `/showcase` | api/traditions.mjs:157 | H B K, roots only | sweep |
+| Traditions `/api/traditions/showcase` | api/traditions.mjs:117 | H B K, roots only | sweep |
 | Archive `/api/archive` | api/archive.mjs:34 | D (public-at-deletion only), B | sweep; wave510 F1 |
 | Notifications `/api/me/notifications` | api/notifications.mjs:286 | H B K (`viewablePostSql`), chat-mention actor B K, M (client) | sweep; wave510 F2; wave37–39 |
 | Session badge `/api/session` | api/session.mjs:102 | same predicate as the list | sweep; wave510 F2 |
@@ -91,7 +91,7 @@ through every sign-in, sign-out and role change. Swept-count floor: 338
 | Newest members `/api/members/newest` | api/newcomers.mjs:35 | B K (staff bypass K), name + approved avatar only, no join time | sweep (all viewers, new v5.42); wave 5.42 newest-members pin; wave535-week |
 | New chip (`isNew` on every post) | api/core/shapers.mjs:48 | rides only posts already visible; boolean computed in SQL, `created_at` never sent | wave535-week |
 | Staff pick flag (`staffPick` on every post) | api/core/shapers.mjs:52 | rides only posts already visible (newest pick) | wave535-week |
-| Staff pick of the week (gallery) | api/traditions.mjs:135 | H B K re-checked per read; hidden off for staff; an older pick never stands in | sweep (hidden newest pick over an older block-paired pick); wave 5.42 staff/owner pass |
+| Staff pick of the week (gallery) | api/traditions.mjs:95 | H B K re-checked per read; hidden off for staff; an older pick never stands in | sweep (hidden newest pick over an older block-paired pick); wave 5.42 staff/owner pass |
 | Staff pick writes `/api/admin/threads/:id/staff-pick` | api/staff-picks.mjs:81 | S (requireStaff + CSRF), only a public, unbanned Showcase root | wave535-week |
 | Invite claim `POST /api/me/invite` | api/invites.mjs:78 | B K at claim (inviter unbanned, no pair), once per new account; ignored claims answer the same | wave534-invites |
 | `session.user.invitedBy` | api/session.mjs:121 (api/invites.mjs:68) | O (own row), B K read-time | wave534-invites |

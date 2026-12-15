@@ -17,6 +17,11 @@ The live version is shown at <https://wempos-forum.com/api/version>.
   list it. The home highlights card keeps today's question and the newest
   members, just without the This week link. The staff pick still sits at the
   top of the Showcase gallery.
+- The **Question of the Day** is gone: no **Today's question** on the home
+  page, no QOTD chip on threads, no onboarding tip for it, and `GET
+  /api/traditions/qotd` no longer exists. Threads that start with "QOTD"
+  are still there as normal threads. The home highlights card now just shows
+  the newest members.
 
 ## [5.97.0]
 

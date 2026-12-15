@@ -149,7 +149,7 @@ Hiding is the forum's main tool, and it's always reversible:
 
 - Hidden posts and posts by actively banned members disappear from every
   public place: feeds, search, profiles, notifications, the Showcase gallery,
-  Today's question, tag pages, RSS feeds, link previews, saved
+  tag pages, RSS feeds, link previews, saved
   lists, counts and the leaderboard.
 - Staff still see them on the desk, with spoilers shown, so you can judge
   what was really posted.
@@ -160,9 +160,6 @@ Hiding is the forum's main tool, and it's always reversible:
 - **Updates board**: only admins can post there. Use it for site news.
 - **Suggestions**: members vote with likes and dislikes; mark each idea
   resolved or declined when it's handled.
-- **Question of the Day**: the owner posts it as a normal thread whose text
-  starts with "QOTD". The forum adds the chip and the home-feed banner
-  automatically for the next day.
 
 ## When something's wrong
 
