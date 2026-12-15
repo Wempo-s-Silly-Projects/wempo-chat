@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "Збігів: {count} з {total} відповідей",
   "profile.nextBadge": "Наступний значок: {badge} ({done} з {goal})",
   "profile.topBadge": "У вас найвищий значок.",
-  "feed.regularsHere": "Постійні учасники на цій сторінці:",
   "feed.resetAppearance": "Скинути вигляд",
   "feed.appearanceResetDone": "Вигляд повернуто до типових налаштувань.",
   "dm.newMessages.one": "{count} нове повідомлення",

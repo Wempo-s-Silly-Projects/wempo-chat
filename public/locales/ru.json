@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "Совпадений: {count} из {total} ответов",
   "profile.nextBadge": "Следующий значок: {badge} ({done} из {goal})",
   "profile.topBadge": "У вас самый высокий значок.",
-  "feed.regularsHere": "Завсегдатаи на этой странице:",
   "feed.resetAppearance": "Сбросить оформление",
   "feed.appearanceResetDone": "Оформление возвращено к настройкам по умолчанию.",
   "dm.newMessages.one": "{count} новое сообщение",

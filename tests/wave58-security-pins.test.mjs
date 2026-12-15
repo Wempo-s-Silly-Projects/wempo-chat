@@ -25,10 +25,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { toSentenceCase, isShouting } from "../public/js/caps-guard.js";
-import { createBoardRegulars } from "../public/js/board-regulars.js";
 import { replyMatches } from "../public/js/reply-filter.js";
 import { APPEARANCE_KEYS, resetAppearance } from "../public/js/appearance-reset.js";
-import { countByClass, makeFakeDocument } from "./helpers/fake-dom.mjs";
+import { makeFakeDocument } from "./helpers/fake-dom.mjs";
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
@@ -48,31 +47,6 @@ test("caps guard output is plain text: markup in the draft is never interpreted"
   const out = toSentenceCase(draft);
   assert.equal(out.toLowerCase(), draft.toLowerCase(), "only letter case changes");
   assert.equal(out.length, draft.length);
-});
-
-test("board regulars: crafted usernames stay text and cannot leave /users/", () => {
-  const doc = makeFakeDocument();
-  const evil = "<img src=x onerror=alert(1)>";
-  const dots = "../admin";
-  const author = (id, username) => ({ author: { id, username } });
-  const line = createBoardRegulars(doc, [author(1, evil), author(1, evil), author(2, dots), author(2, dots)]);
-  assert.equal(countByClass(line, "board-regular"), 2);
-  const links = Array.from(line.children).filter((node) => node.className === "board-regular");
-  assert.equal(links.length, 2);
-  const byText = new Map(links.map((link) => [link.textContent, link.getAttribute("href")]));
-  assert.equal(byText.get(evil), "/users/" + encodeURIComponent(evil));
-  assert.equal(byText.get(dots), "/users/..%2Fadmin", "a slash is encoded, so the link cannot climb out");
-  for (const link of links) {
-    assert.equal(link.children.length, 0, "the name is a text node, never parsed markup");
-    assert.ok(link.getAttribute("href").startsWith("/users/"));
-  }
-  const source = read("public/js/board-regulars.js");
-  assert.doesNotMatch(source, /innerHTML|insertAdjacentHTML|outerHTML/);
-});
-
-test("board regulars are never drawn on the staff-only Updates category", () => {
-  const source = read("public/js/routes/feed.js");
-  assert.match(source, /board\.staffOnly \? null : createBoardRegulars\(document, data\.feed\.posts\)/);
 });
 
 test("reply filter treats regex metacharacters literally (no RegExp from user input)", () => {

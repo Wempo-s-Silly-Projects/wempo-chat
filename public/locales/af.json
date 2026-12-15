@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "{count} van {total} antwoorde pas",
   "profile.nextBadge": "Volgende kenteken: {badge} ({done} van {goal})",
   "profile.topBadge": "Jy het die hoogste kenteken.",
-  "feed.regularsHere": "Gereelde besoekers op hierdie bladsy:",
   "feed.resetAppearance": "Stel voorkoms terug",
   "feed.appearanceResetDone": "Die voorkoms is terug na die verstekwaardes.",
   "dm.newMessages.one": "{count} nuwe boodskap",

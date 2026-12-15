@@ -63,7 +63,6 @@ import { applyTabUnread, createTabUnreadToggle } from "../tab-unread.js";
 import { createQuietHoursControls } from "../quiet-hours.js";
 import { loadFunExtras } from "../fun-gate.js";
 import { createAppearanceReset } from "../appearance-reset.js";
-import { createBoardRegulars } from "../board-regulars.js";
 import { createDataExportPanel, downloadMyData } from "../data-export.js";
 import { addSectionAnchors, createSettingsFilter } from "../settings-tools.js";
 import { renderModerationHistory } from "../mod-notices.js";
@@ -483,8 +482,6 @@ async function renderCategoryRoute(route, context, version) {
   }
   addHeading(main, board.label, 2);
   addText(document, main, "p", board.blurb, "muted");
-  const regulars = board.staffOnly ? null : createBoardRegulars(document, data.feed.posts);
-  if (regulars) main.append(regulars);
   if (board.slug === "showcase") renderShowcaseGallery();
   // Feed views (wave 33): not on Suggestions, which has its own order.
   if (board.slug !== SUGGESTIONS_BOARD) main.append(createFeedViews(document, "/c/" + board.slug, route.view));

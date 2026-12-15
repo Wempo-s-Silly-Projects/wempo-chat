@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "{count} risposte su {total} corrispondono",
   "profile.nextBadge": "Prossimo badge: {badge} ({done} su {goal})",
   "profile.topBadge": "Hai il badge più alto.",
-  "feed.regularsHere": "Habitué in questa pagina:",
   "feed.resetAppearance": "Ripristina aspetto",
   "feed.appearanceResetDone": "L'aspetto è tornato alle impostazioni predefinite.",
   "dm.newMessages.one": "{count} nuovo messaggio",

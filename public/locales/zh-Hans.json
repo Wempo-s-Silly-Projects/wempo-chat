@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "{total} 条回复中有 {count} 条匹配",
   "profile.nextBadge": "下一个徽章：{badge}（{done}/{goal}）",
   "profile.topBadge": "你已拥有最高徽章。",
-  "feed.regularsHere": "本页常客：",
   "feed.resetAppearance": "重置外观",
   "feed.appearanceResetDone": "外观已恢复为默认设置。",
   "dm.newMessages.one": "{count} 条新消息",

@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "{count} el {total} respondoj kongruas",
   "profile.nextBadge": "Sekva insigno: {badge} ({done} el {goal})",
   "profile.topBadge": "Vi havas la plej altan insignon.",
-  "feed.regularsHere": "Oftaj vizitantoj sur ĉi tiu paĝo:",
   "feed.resetAppearance": "Restarigi aspekton",
   "feed.appearanceResetDone": "La aspekto revenis al la defaŭltoj.",
   "dm.newMessages.one": "{count} nova mesaĝo",

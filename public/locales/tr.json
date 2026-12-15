@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "{total} yanıttan {count} tanesi eşleşiyor",
   "profile.nextBadge": "Sonraki rozet: {badge} ({goal} içinde {done})",
   "profile.topBadge": "En yüksek rozete sahipsiniz.",
-  "feed.regularsHere": "Bu sayfanın müdavimleri:",
   "feed.resetAppearance": "Görünümü sıfırla",
   "feed.appearanceResetDone": "Görünüm varsayılanlara döndü.",
   "dm.newMessages.one": "{count} yeni mesaj",

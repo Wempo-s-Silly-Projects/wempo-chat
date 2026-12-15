@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "{total}টা উত্তৰৰ ভিতৰত {count}টা মিলিছে",
   "profile.nextBadge": "পৰৱৰ্তী বেজ: {badge} ({goal}ৰ ভিতৰত {done})",
   "profile.topBadge": "আপোনাৰ শীৰ্ষ বেজটো আছে।",
-  "feed.regularsHere": "এই পৃষ্ঠাৰ নিয়মীয়া সদস্য:",
   "feed.resetAppearance": "ৰূপ পুনৰ ছেট কৰক",
   "feed.appearanceResetDone": "ৰূপ ডিফল্টলৈ উভতি গ'ল।",
   "dm.newMessages.one": "{count}টা নতুন বাৰ্তা",

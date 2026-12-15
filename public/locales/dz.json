@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "ལན་ {total} ལས་ {count} མཐུནམ་ཨིན།",
   "profile.nextBadge": "རྟགས་ཤུལ་མམ། {badge} ({goal} ལས་ {done})",
   "profile.topBadge": "ཁྱོད་ལུ་ རྟགས་མཐོ་ཤོས་ཡོད།",
-  "feed.regularsHere": "ཤོག་ལེབ་འདི་གུ་ རྒྱུན་དུ་འོང་མི་ཚུ།",
   "feed.resetAppearance": "ལྟ་སྣང་སླར་སྒྲིག",
   "feed.appearanceResetDone": "ལྟ་སྣང་ སྔོན་སྒྲིག་ལུ་ལོག་ཡི།",
   "dm.newMessages.one": "འཕྲིན་དོན་གསརཔ་ {count}",

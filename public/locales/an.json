@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "{count} de {total} respuestas coinciden",
   "profile.nextBadge": "Siguient insignia: {badge} ({done} de {goal})",
   "profile.topBadge": "Tiens a insignia mas alta.",
-  "feed.regularsHere": "Habituals d'ista pachina:",
   "feed.resetAppearance": "Restablir l'aparencia",
   "feed.appearanceResetDone": "L'aparencia ha tornau a os valors por defecto.",
   "dm.newMessages.one": "{count} mensache nuevo",

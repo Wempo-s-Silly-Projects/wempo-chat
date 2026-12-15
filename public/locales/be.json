@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "Адпавядаюць {count} з {total} адказаў",
   "profile.nextBadge": "Наступны значок: {badge} ({done} з {goal})",
   "profile.topBadge": "У вас найвышэйшы значок.",
-  "feed.regularsHere": "Пастаянныя ўдзельнікі на гэтай старонцы:",
   "feed.resetAppearance": "Скінуць выгляд",
   "feed.appearanceResetDone": "Выгляд вернуты да стандартнага.",
   "dm.newMessages.one": "{count} новае паведамленне",

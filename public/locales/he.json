@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "{count} מתוך {total} תגובות תואמות",
   "profile.nextBadge": "התג הבא: {badge} ({done} מתוך {goal})",
   "profile.topBadge": "יש לך את התג הגבוה ביותר.",
-  "feed.regularsHere": "קבועים בעמוד הזה:",
   "feed.resetAppearance": "איפוס המראה",
   "feed.appearanceResetDone": "המראה חזר לברירת המחדל.",
   "dm.newMessages.one": "הודעה חדשה אחת ({count})",

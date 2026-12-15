@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "{total} میں سے {count} جوابات ملتے ہیں",
   "profile.nextBadge": "اگلا بیج: {badge} ({goal} میں سے {done})",
   "profile.topBadge": "آپ کے پاس سب سے اونچا بیج ہے۔",
-  "feed.regularsHere": "اس صفحے کے مستقل ارکان:",
   "feed.resetAppearance": "ظاہری شکل ری سیٹ کریں",
   "feed.appearanceResetDone": "ظاہری شکل پہلے سے طے شدہ پر واپس آ گئی۔",
   "dm.newMessages.one": "{count} نیا پیغام",

@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "{count}/{total} vastauksesta täsmää",
   "profile.nextBadge": "Seuraava merkki: {badge} ({done}/{goal})",
   "profile.topBadge": "Sinulla on korkein merkki.",
-  "feed.regularsHere": "Vakiokävijät tällä sivulla:",
   "feed.resetAppearance": "Palauta ulkoasu",
   "feed.appearanceResetDone": "Ulkoasu on palautettu oletuksiin.",
   "dm.newMessages.one": "{count} uusi viesti",

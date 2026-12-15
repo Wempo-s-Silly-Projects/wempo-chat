@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "Mayankho {count} mwa {total} akugwirizana",
   "profile.nextBadge": "Chizindikiro chotsatira: {badge} ({done} mwa {goal})",
   "profile.topBadge": "Muli ndi chizindikiro chapamwamba.",
-  "feed.regularsHere": "Omwe amabwera pafupipafupi patsambali:",
   "feed.resetAppearance": "Bwezerani maonekedwe",
   "feed.appearanceResetDone": "Maonekedwe abwerera ku wamba.",
   "dm.newMessages.one": "Uthenga {count} watsopano",

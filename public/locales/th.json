@@ -1063,7 +1063,6 @@
   "replyFilter.matches.other": "ตรงกัน {count} จาก {total} การตอบกลับ",
   "profile.nextBadge": "เหรียญถัดไป: {badge} ({done} จาก {goal})",
   "profile.topBadge": "คุณมีเหรียญสูงสุดแล้ว",
-  "feed.regularsHere": "ขาประจำในหน้านี้:",
   "feed.resetAppearance": "รีเซ็ตรูปลักษณ์",
   "feed.appearanceResetDone": "รูปลักษณ์กลับเป็นค่าเริ่มต้นแล้ว",
   "dm.newMessages.one": "ข้อความใหม่ {count} ข้อความ",

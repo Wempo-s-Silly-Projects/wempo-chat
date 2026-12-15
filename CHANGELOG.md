@@ -21,6 +21,8 @@ The live version is shown at <https://wempos-forum.com/api/version>.
   and profiles don't show pronouns anymore. `PUT /api/me/pronouns` is gone
   too. Pronouns people already saved aren't deleted: they stay in the
   database and still show up in your own **Download my data** file.
+- **Regulars on this page** is gone: category pages no longer list the
+  members who started the most topics there.
 
 ## [5.97.0]
 
