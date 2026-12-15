@@ -20,10 +20,10 @@
 
 // Wave 5.24 security review of v5.19.0..v5.23.0
 // (docs/security-reviews/2026-11-21-v5.20-v5.23.md).
-// S1: pronouns saved before a word joined the filter are masked on the
-// profile at read time, the same as flair and banner text.
+// (The S1 pronouns pins left with the pronouns feature; the removal is
+// pinned in tests/pronouns-removed.test.mjs.)
 // Pins: TOTP algorithm can never move under a live or racing enrollment;
-// export never carries 2FA secrets; pronouns markup round-trips as text;
+// export never carries 2FA secrets;
 // an unsafe SOURCE_URL never reaches the footer href; print keeps the
 // source link; the new CI workflows stay read-only and pinned.
 import { test } from "node:test";
@@ -35,7 +35,6 @@ import { call, forgeSession, now, seedUser, sha256 } from "./helpers/seed.mjs";
 import { FakeNode, makeFakeDocument } from "./helpers/fake-dom.mjs";
 import { totpAt } from "../api/core/totp.mjs";
 import { issueTotpChallenge } from "../api/twofa.mjs";
-import { createPronouns } from "../public/js/profile-extras.js";
 import { paintSourceLink } from "../public/js/source-link.js";
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
@@ -90,23 +89,6 @@ async function loginStep(env, userId, code) {
   return post(env, "/api/auth/totp", { cookie: "__Host-wempo_session=" + guestToken, csrf: "guestcsrf" },
     { challenge, code });
 }
-
-// ---- S1: pronouns re-filtered at read ---------------------------------------
-
-test("S1: pronouns saved before a word joined the filter are masked on the profile", async () => {
-  const env = makeEnv();
-  const alice = await member(env);
-  const saved = await call(env, "/api/me/pronouns", {
-    method: "PUT", body: { pronouns: "badword/her" }, session: alice.session,
-  });
-  assert.equal(saved.status, 200);
-  env.__sqlite.prepare("INSERT INTO site_settings (key, value, updated_at) VALUES ('filtered_words', 'badword', ?)")
-    .run(now());
-  const profile = await (await call(env, "/api/users/alice")).json();
-  assert.equal(typeof profile.pronouns, "string");
-  assert.doesNotMatch(profile.pronouns, /badword/i);
-  assert.match(profile.pronouns, /\/her$/);
-});
 
 // ---- TOTP: the algorithm never moves under a live or racing enrollment ------
 
@@ -181,27 +163,6 @@ test("pin: Download my data carries no TOTP secret, pending secret or backup-cod
   assert.ok(!text.includes("PENDINGSECRETPENDINGSECRET234567"));
   for (const hash of hashes) assert.ok(!text.includes(hash));
   assert.doesNotMatch(text, /"[^"]*secret[^"]*"\s*:/i);
-});
-
-// ---- pronouns markup round-trips as text --------------------------------------
-
-test("pin: a pronouns XSS string is refused by the route; a stored one renders as text only", async () => {
-  const env = makeEnv();
-  const alice = await member(env);
-  const attack = "<img src=x onerror=alert(1)>";
-  const res = await call(env, "/api/me/pronouns", { method: "PUT", body: { pronouns: attack }, session: alice.session });
-  assert.equal(res.status, 400);
-  assert.equal((await res.json()).code, "pronouns_invalid");
-  // A row written around the route (the table only checks length) is still
-  // served as a JSON string and painted with textContent.
-  const stored = "<svg onload=alert(1)>";
-  env.__sqlite.prepare("INSERT INTO profile_pronouns (user_id, pronouns, updated_at) VALUES (?, ?, ?)")
-    .run(alice.id, stored, now());
-  const profile = await (await call(env, "/api/users/alice")).json();
-  assert.equal(profile.pronouns, stored);
-  const span = createPronouns(makeFakeDocument(), profile.pronouns);
-  assert.equal(span.textContent, stored);
-  assert.equal(span.children.length, 0);
 });
 
 // ---- SOURCE_URL: server stamp → client href -----------------------------------

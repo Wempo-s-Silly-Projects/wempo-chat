@@ -4202,8 +4202,6 @@ mark.search-hit {
 .appearance-reset { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block-start: 0.75rem; }
 .appearance-reset-status { margin: 0; }
 
-/* Wave 5.23 F2: optional pronouns, shown next to the name in the profile header. */
-.profile-pronouns { margin-inline-start: 0.5rem; color: var(--muted); font-size: 0.6em; font-weight: 400; }
 
 /* v5.38.0: custom status under the profile name, the pinned thread on top of
    the profile, and the poll's closing time. Theme tokens only. */

@@ -48,8 +48,15 @@ import { json, rateLimit } from "./core/http.mjs";
 import { socialsFromRow, SOCIAL_PLATFORMS } from "./core/shapers.mjs";
 import { normalizeTotpAlgorithm } from "./core/totp.mjs";
 import { readProfileHeader } from "./profile-header.mjs";
-import { readPronouns } from "./pronouns.mjs";
 import { EXPORT_SECTION_CAPS } from "../constants.mjs";
+
+// Pronouns saved before the feature was removed (the table is kept, not
+// wiped). "" when the member has no row.
+async function readStoredPronouns(db, userId) {
+  const row = await db.prepare("SELECT pronouns FROM profile_pronouns WHERE user_id = ? LIMIT 1")
+    .bind(Number(userId)).first();
+  return row ? String(row.pronouns) : "";
+}
 
 const EXPORT_FORMAT = "wempos-forum-export";
 const EXPORT_FORMAT_VERSION = 1;
@@ -90,8 +97,10 @@ async function readProfile(db, userId) {
     polytoriaUsername: row.polytoria_username,
     avatarStatus: row.avatar_status,
     socials: socialsFromRow(row),
-    // v5.23.0: opt-in pronouns; null when the member never set any.
-    pronouns: (await readPronouns(db, userId)) || null,
+    // Pronouns were removed as a feature, but rows saved before that still
+    // sit in profile_pronouns (migration 0062), so the member still gets
+    // their own copy here; null when they never set any.
+    pronouns: (await readStoredPronouns(db, userId)) || null,
     // Batch I: the member's own header pick ("" = plain, never picked).
     profileHeader: await readProfileHeader(db, userId),
     joinedAt: isoOrNull(row.created_at),

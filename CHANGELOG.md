@@ -17,6 +17,10 @@ The live version is shown at <https://wempos-forum.com/api/version>.
   list it. The home highlights card keeps today's question and the newest
   members, just without the This week link. The staff pick still sits at the
   top of the Showcase gallery.
+- **Pronouns on profiles.** The pronouns box is gone from the profile editor
+  and profiles don't show pronouns anymore. `PUT /api/me/pronouns` is gone
+  too. Pronouns people already saved aren't deleted: they stay in the
+  database and still show up in your own **Download my data** file.
 
 ## [5.97.0]
 

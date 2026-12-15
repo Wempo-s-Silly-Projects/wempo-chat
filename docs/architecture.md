@@ -49,7 +49,7 @@ paths to feature handlers, one module per area:
 | Area | Modules |
 |---|---|
 | Posts and threads | `posts.mjs`, `posts-feed.mjs`, `posts-write.mjs`, `replies.mjs`, `boards.mjs`, `polls.mjs`, `poll-deadlines.mjs`, `suggestions.mjs`, `traditions.mjs`, `tags.mjs`, `thread-summaries.mjs` (TL;DR), `thread-locks.mjs`, `thread-mutes.mjs`, `staff-picks.mjs` |
-| People | `profiles.mjs`, `profile-threads.mjs`, `profile-pin.mjs`, `profile-css.mjs`, `pronouns.mjs`, `user-status.mjs`, `avatars.mjs`, `wall.mjs`, `blocks.mjs`, `follows.mjs`, `private-notes.mjs`, `newcomers.mjs` (newest members), `leaderboard.mjs` |
+| People | `profiles.mjs`, `profile-threads.mjs`, `profile-pin.mjs`, `profile-css.mjs`, `user-status.mjs`, `avatars.mjs`, `wall.mjs`, `blocks.mjs`, `follows.mjs`, `private-notes.mjs`, `newcomers.mjs` (newest members), `leaderboard.mjs` |
 | Sign-in and accounts | `session.mjs`, `accounts.mjs`, `relay.mjs`, `twofa.mjs`, `account-security.mjs` (signed-in devices), `invites.mjs`, `export.mjs` |
 | Chat | `chat.mjs`, `dm-groups.mjs`, `dm-images.mjs`, `dm-reactions.mjs`, `dm-reports.mjs`, `conversation-search.mjs` |
 | Notifications and saving | `notifications.mjs` (also the notification-type settings), `mentions.mjs`, `subscriptions.mjs`, `bookmarks.mjs`, `bookmark-folders.mjs`, `search.mjs`, `saved-searches.mjs` |
@@ -114,7 +114,7 @@ The newest migrations, and what they add (all create new tables only):
 |---|---|
 | `0060_automod.sql` | AutoMod's action log, DM reports, AutoMod's view of profile edits |
 | `0061_totp_algorithm.sql` | the SHA-256 two-factor choice |
-| `0062_profile_pronouns.sql` | pronouns on profiles |
+| `0062_profile_pronouns.sql` | pronouns on profiles (feature removed; the table stays and only feeds the data export) |
 | `0063_page_view_counts.sql` | private visit totals (page type per day, referring sites) |
 | `0064_invites.sql` | invite links (who invited whom) |
 | `0065_featured_posts.sql` | staff picks and the staff-pick log |

@@ -32,7 +32,7 @@ my little small forum you can self host :3 **<https://wempos-forum.com>**.
   posts into folders, save searches, and choose which kinds of notification
   reach you!
 - **chat** a global chatroom, DMs, and GCs of up to 10 people, so you can chat with other forumers without going off-site:3
-- **profiles** with avatars, bios, pronouns, a custom status, a pinned post,
+- **profiles** with avatars, bios, a custom status, a pinned post,
   custom profile styling, milestone badges, recent posts, a wall where
   friends can leave messages, and private notes only you can see, you can make your profile as good as you!
 - **community traditions** QOTD posts from me, a

@@ -437,7 +437,6 @@ test("warning gate: publishing and contacting routes answer 403 warning_unacknow
     ["POST", `/api/users/${other}/wall`, { body: "wall" }],
     ["PATCH", "/api/me", { bio: "new bio" }],
     ["PUT", "/api/me/status", { text: "hi" }],
-    ["PUT", "/api/me/pronouns", { pronouns: "they/them" }],
   ];
   const counts = () => ["posts", "chat_messages", "dm_messages", "dm_group_messages", "wall_posts", "dm_threads", "dm_groups"]
     .map((table) => db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n).join(",");
@@ -496,7 +495,7 @@ test("warning: appeal allowed before acknowledging; an open appeal doesn't lift 
 
 test("completeness: every blocked surface calls the publishing gate", () => {
   const files = ["posts-write", "replies", "polls", "chat", "dm-groups", "dm-images", "wall", "profiles", "profile-header",
-    "profile-pin", "pronouns", "user-status", "avatars", "gifs", "tags", "suggestions", "mcp"];
+    "profile-pin", "user-status", "avatars", "gifs", "tags", "suggestions", "mcp"];
   for (const name of files) {
     const src = readFileSync(new URL(`../api/${name}.mjs`, import.meta.url), "utf8");
     assert.match(src, /assertCanPublish\(|assertNoUnackedWarning\(/, name);

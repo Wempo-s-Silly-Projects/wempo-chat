@@ -235,7 +235,7 @@ Staff and Members. More detail: [Chat and Who's Online](chat-widget.md).
 
 ## Your profile
 
-Your profile shows your avatar, bio, pronouns, socials, a "Member since"
+Your profile shows your avatar, bio, socials, a "Member since"
 date, your recent threads, and your milestone badge. Badges go by how much
 you've written (threads started plus replies):
 
