@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{total} хуравран {count} килӗшет",
   "profile.nextBadge": "Малашнехи паллӑ: {badge} ({done}/{goal})",
   "profile.topBadge": "Сирӗн чи ҫӳллӗ паллӑ пур.",
-  "feed.regularsHere": "Ку страницӑра яланах пулакансем:",
   "feed.resetAppearance": "Тирпейлӗха тасат",
   "feed.appearanceResetDone": "Тирпейлӗх яланхи пек пулчӗ.",
   "dm.newMessages.one": "{count} ҫӗнӗ ҫыру",

@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{count} از {total} پاسخ مطابقت دارند",
   "profile.nextBadge": "نشان بعدی: {badge} ({done} از {goal})",
   "profile.topBadge": "شما بالاترین نشان را دارید.",
-  "feed.regularsHere": "اعضای همیشگی این صفحه:",
   "feed.resetAppearance": "بازنشانی ظاهر",
   "feed.appearanceResetDone": "ظاهر به حالت پیش‌فرض برگشت.",
   "dm.newMessages.one": "{count} پیام جدید",

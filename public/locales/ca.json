@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{count} de {total} respostes coincideixen",
   "profile.nextBadge": "Insígnia següent: {badge} ({done} de {goal})",
   "profile.topBadge": "Tens la insígnia màxima.",
-  "feed.regularsHere": "Habituals en aquesta pàgina:",
   "feed.resetAppearance": "Restableix l'aparença",
   "feed.appearanceResetDone": "L'aparença torna a ser la predeterminada.",
   "dm.newMessages.one": "{count} missatge nou",

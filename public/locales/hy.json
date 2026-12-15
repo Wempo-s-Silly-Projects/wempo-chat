@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{count}-ը {total} պատասխանից համընկնում են",
   "profile.nextBadge": "Հաջորդ կրծքանշանը՝ {badge} ({done}/{goal})",
   "profile.topBadge": "Դուք ունեք ամենաբարձր կրծքանշանը։",
-  "feed.regularsHere": "Այս էջի մշտական այցելուները՝",
   "feed.resetAppearance": "Վերակայել արտաքին տեսքը",
   "feed.appearanceResetDone": "Արտաքին տեսքը վերադարձավ կանխադրվածին։",
   "dm.newMessages.one": "{count} նոր հաղորդագրություն",

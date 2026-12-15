@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{count} od {total} odgovora se poklapa",
   "profile.nextBadge": "Sledeća značka: {badge} ({done} od {goal})",
   "profile.topBadge": "Imate najvišu značku.",
-  "feed.regularsHere": "Stalni članovi na ovoj stranici:",
   "feed.resetAppearance": "Vrati izgled",
   "feed.appearanceResetDone": "Izgled je vraćen na podrazumevane postavke.",
   "dm.newMessages.one": "{count} nova poruka",

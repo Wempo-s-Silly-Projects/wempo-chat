@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{count} από {total} απαντήσεις ταιριάζουν",
   "profile.nextBadge": "Επόμενο σήμα: {badge} ({done} από {goal})",
   "profile.topBadge": "Έχετε το ανώτερο σήμα.",
-  "feed.regularsHere": "Τακτικά μέλη σε αυτή τη σελίδα:",
   "feed.resetAppearance": "Επαναφορά εμφάνισης",
   "feed.appearanceResetDone": "Η εμφάνιση επανήλθε στις προεπιλογές.",
   "dm.newMessages.one": "{count} νέο μήνυμα",

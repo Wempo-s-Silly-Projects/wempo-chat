@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{count} nga {total} përgjigje përputhen",
   "profile.nextBadge": "Distinktivi tjetër: {badge} ({done} nga {goal})",
   "profile.topBadge": "Ke distinktivin më të lartë.",
-  "feed.regularsHere": "Të rregulltit në këtë faqe:",
   "feed.resetAppearance": "Rivendos pamjen",
   "feed.appearanceResetDone": "Pamja u kthye te parazgjedhjet.",
   "dm.newMessages.one": "{count} mesazh i ri",

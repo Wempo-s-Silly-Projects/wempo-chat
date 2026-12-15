@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{count} av {total} svar matchar",
   "profile.nextBadge": "Nästa märke: {badge} ({done} av {goal})",
   "profile.topBadge": "Du har det högsta märket.",
-  "feed.regularsHere": "Stamgäster på den här sidan:",
   "feed.resetAppearance": "Återställ utseende",
   "feed.appearanceResetDone": "Utseendet är tillbaka till standard.",
   "dm.newMessages.one": "{count} nytt meddelande",

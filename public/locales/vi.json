@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{count} trên {total} trả lời khớp",
   "profile.nextBadge": "Huy hiệu tiếp theo: {badge} ({done}/{goal})",
   "profile.topBadge": "Bạn đã có huy hiệu cao nhất.",
-  "feed.regularsHere": "Thành viên quen thuộc trên trang này:",
   "feed.resetAppearance": "Đặt lại giao diện",
   "feed.appearanceResetDone": "Giao diện đã trở về mặc định.",
   "dm.newMessages.one": "{count} tin nhắn mới",

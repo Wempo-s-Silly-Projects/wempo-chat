@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "الردود المطابقة: {count} من {total}",
   "profile.nextBadge": "الشارة التالية: {badge} ({done} من {goal})",
   "profile.topBadge": "لديك أعلى شارة.",
-  "feed.regularsHere": "الأعضاء الدائمون في هذه الصفحة:",
   "feed.resetAppearance": "إعادة تعيين المظهر",
   "feed.appearanceResetDone": "عاد المظهر إلى الإعدادات الافتراضية.",
   "dm.newMessages.one": "{count} رسالة جديدة",

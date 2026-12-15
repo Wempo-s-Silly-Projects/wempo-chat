@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{total} में से {count} जवाब मेल खाते हैं",
   "profile.nextBadge": "अगला बैज: {badge} ({goal} में से {done})",
   "profile.topBadge": "आपके पास सबसे ऊँचा बैज है।",
-  "feed.regularsHere": "इस पेज के नियमित सदस्य:",
   "feed.resetAppearance": "दिखावट रीसेट करें",
   "feed.appearanceResetDone": "दिखावट डिफ़ॉल्ट पर वापस आ गई है।",
   "dm.newMessages.one": "{count} नया संदेश",

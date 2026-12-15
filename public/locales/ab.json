@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{total} аҭак рҟынтә {count} иақәшәоит",
   "profile.nextBadge": "Анаҩстәи адагь: {badge} ({goal} рҟынтә {done})",
   "profile.topBadge": "Еиҳа иҳаракыу адагь шәымоуп.",
-  "feed.regularsHere": "Ари адаҟьа аҿы есымша иаауа:",
   "feed.resetAppearance": "Аҿаԥшыра ацҟьара",
   "feed.appearanceResetDone": "Аҿаԥшыра истандарту ахь иргьежьуп.",
   "dm.newMessages.one": "{count} ацҳамҭа ҿыц",

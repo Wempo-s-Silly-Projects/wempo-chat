@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{count} a {total} gorthyp a dhesedh",
   "profile.nextBadge": "Nessa arwodh: {badge} ({done} a {goal})",
   "profile.topBadge": "Yma dhis an arwodh ughella.",
-  "feed.regularsHere": "Gwestoryon reyth war an folenn ma:",
   "feed.resetAppearance": "Dassettya semlans",
   "feed.appearanceResetDone": "An semlans yw dewhelys dhe'n defowtow.",
   "dm.newMessages.one": "{count} messach nowydh",

@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{count} van {total} reacties komen overeen",
   "profile.nextBadge": "Volgende badge: {badge} ({done} van {goal})",
   "profile.topBadge": "Je hebt de hoogste badge.",
-  "feed.regularsHere": "Vaste bezoekers op deze pagina:",
   "feed.resetAppearance": "Weergave herstellen",
   "feed.appearanceResetDone": "De weergave staat weer op de standaardwaarden.",
   "dm.newMessages.one": "{count} nieuw bericht",

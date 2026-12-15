@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "Zhoduje sa {count} z {total} odpovedí",
   "profile.nextBadge": "Ďalší odznak: {badge} ({done} z {goal})",
   "profile.topBadge": "Máte najvyšší odznak.",
-  "feed.regularsHere": "Štamgasti na tejto stránke:",
   "feed.resetAppearance": "Obnoviť vzhľad",
   "feed.appearanceResetDone": "Vzhľad je späť na predvolenom nastavení.",
   "dm.newMessages.one": "{count} nová správa",

@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{total} ޖަވާބުގެ ތެރެއިން {count} ދިމާވޭ",
   "profile.nextBadge": "ދެން ލިބޭނެ ބެޖް: {badge} ({goal} ގެ ތެރެއިން {done})",
   "profile.topBadge": "ތިބާގެ އަތުގައި އެންމެ މަތީ ބެޖް އެބަހުރި.",
-  "feed.regularsHere": "މި ޞަފްޙާގެ ގަވާއިދުން އަންނަ މީހުން:",
   "feed.resetAppearance": "ފެނުން ރީސެޓްކުރޭ",
   "feed.appearanceResetDone": "ފެނުން ޑިފޯލްޓަށް އެނބުރި ގެނެވިއްޖެ.",
   "dm.newMessages.one": "{count} އައު މެސެޖު",

@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "ပြန်ကြားချက် {total} ခုအနက် {count} ခု ကိုက်ညီသည်",
   "profile.nextBadge": "နောက်ဘက်ချ်: {badge} ({goal} အနက် {done})",
   "profile.topBadge": "သင်သည် အမြင့်ဆုံးဘက်ချ်ကို ရရှိထားသည်။",
-  "feed.regularsHere": "ဤစာမျက်နှာရှိ ပုံမှန်လာသူများ:",
   "feed.resetAppearance": "အသွင်အပြင် ပြန်သတ်မှတ်ရန်",
   "feed.appearanceResetDone": "အသွင်အပြင်ကို မူလအတိုင်း ပြန်ထားပြီးပါပြီ။",
   "dm.newMessages.one": "စာအသစ် {count} စောင်",

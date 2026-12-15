@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{count} от {total} отговора съвпадат",
   "profile.nextBadge": "Следваща значка: {badge} ({done} от {goal})",
   "profile.topBadge": "Имате най-високата значка.",
-  "feed.regularsHere": "Редовни участници на тази страница:",
   "feed.resetAppearance": "Нулиране на външния вид",
   "feed.appearanceResetDone": "Външният вид е върнат към настройките по подразбиране.",
   "dm.newMessages.one": "{count} ново съобщение",

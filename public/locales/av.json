@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{total} жавабалдаса {count} рекъола",
   "profile.nextBadge": "Хадусеб значок: {badge} ({goal} ялдаса {done})",
   "profile.topBadge": "Дуда бищунго тӏасиябги значок буго.",
-  "feed.regularsHere": "Гьаб гьумералда даимал гӏахьалчаги:",
   "feed.resetAppearance": "Сипат тӏоцебесеб гьаласиялде буссинабизе",
   "feed.appearanceResetDone": "Сипат гӏадатияб гьаласиялде буссана.",
   "dm.newMessages.one": "{count} цӏияб кагъат",

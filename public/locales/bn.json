@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "{total}টি উত্তরের মধ্যে {count}টি মিলেছে",
   "profile.nextBadge": "পরবর্তী ব্যাজ: {badge} ({goal}-এর মধ্যে {done})",
   "profile.topBadge": "আপনার কাছে সর্বোচ্চ ব্যাজ আছে।",
-  "feed.regularsHere": "এই পাতার নিয়মিত সদস্যরা:",
   "feed.resetAppearance": "চেহারা রিসেট করুন",
   "feed.appearanceResetDone": "চেহারা ডিফল্টে ফিরে গেছে।",
   "dm.newMessages.one": "{count}টি নতুন বার্তা",

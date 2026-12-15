@@ -1062,7 +1062,6 @@
   "replyFilter.matches.other": "Pasuje {count} z {total} odpowiedzi",
   "profile.nextBadge": "Następna odznaka: {badge} ({done} z {goal})",
   "profile.topBadge": "Masz najwyższą odznakę.",
-  "feed.regularsHere": "Stali bywalcy na tej stronie:",
   "feed.resetAppearance": "Przywróć wygląd",
   "feed.appearanceResetDone": "Wygląd wrócił do ustawień domyślnych.",
   "dm.newMessages.one": "{count} nowa wiadomość",
