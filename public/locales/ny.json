@@ -916,7 +916,6 @@
   "security.strength3": "Amphamvu",
   "security.strength4": "Amphamvu kwambiri",
   "security.strengthLabel": "Mphamvu ya mawu achinsinsi",
-  "security.suggestPassphrase": "Pangirani mawu achinsinsi atali",
   "twofa.backupIntro": "Mukataya pulogalamu yanu yotsimikizira, khodi yosungira imakulowetsani kamodzi. Khodi iliyonse imagwira ntchito kamodzi kokha.",
   "twofa.backupShownOnce": "Khodi iliyonse imakulowetsani kamodzi. Zikuoneka tsopano lokha — zikopereni kapena zilembeni.",
   "twofa.backupTitle": "Makhodi osungira",

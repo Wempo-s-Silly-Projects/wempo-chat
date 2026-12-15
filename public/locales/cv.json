@@ -916,7 +916,6 @@
   "security.strength3": "Вӑйлӑ",
   "security.strength4": "Питӗ вӑйлӑ",
   "security.strengthLabel": "Пароль вӑйӗ",
-  "security.suggestPassphrase": "Пароль фразине сӗнесси",
   "twofa.backupIntro": "Authenticator ҫухатсан резерв код сире пӗр хут кӗртет. Кашни код пӗр хут ӗҫлет.",
   "twofa.backupShownOnce": "Кашни код пӗр хут кӗртет. Вӗсене халӗ ҫеҫ кӑтартаҫҫӗ — копила е ҫырса ил.",
   "twofa.backupTitle": "Резерв кодсем",

@@ -916,7 +916,6 @@
   "security.strength3": "Mạnh",
   "security.strength4": "Rất mạnh",
   "security.strengthLabel": "Độ mạnh mật khẩu",
-  "security.suggestPassphrase": "Gợi ý cụm mật khẩu",
   "twofa.backupIntro": "Nếu bạn mất ứng dụng xác thực, một mã dự phòng sẽ cho bạn đăng nhập một lần. Mỗi mã chỉ dùng được một lần.",
   "twofa.backupShownOnce": "Mỗi mã cho bạn đăng nhập một lần. Các mã này chỉ hiện lúc này thôi — hãy sao chép hoặc ghi lại.",
   "twofa.backupTitle": "Mã dự phòng",

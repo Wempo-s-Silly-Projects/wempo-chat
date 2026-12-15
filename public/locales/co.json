@@ -916,7 +916,6 @@
   "security.strength3": "Forte",
   "security.strength4": "Assai forte",
   "security.strengthLabel": "Forza di a parolla d'ordine",
-  "security.suggestPassphrase": "Prupone una frasa d'ordine",
   "twofa.backupIntro": "S'è vo perdite u vostru autenticatore, un codice di salvezza vi cunnette una volta. Ogni codice funziona una sola volta.",
   "twofa.backupShownOnce": "Ogni codice vi cunnette una volta. Sò mostrati solu avà — cupiateli o scriviteli.",
   "twofa.backupTitle": "Codici di salvezza",

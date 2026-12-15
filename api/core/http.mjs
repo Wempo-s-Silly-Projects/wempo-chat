@@ -86,7 +86,7 @@ export function json(data, status = 200, headers = {}) {
 // vendor set. Slate 2026-11-22-e replaced the cdnjs polyfill service with a
 // self-hosted core-js build. Since 2026-12-13 (owner decision) the vendored
 // libraries load from jsDelivr: script-src, style-src, font-src (KaTeX) and
-// connect-src (emojibase, the EFF wordlist) admit only its /npm/ path, every
+// connect-src (emojibase) admit only its /npm/ path, every
 // file there is pinned to a version and checked by SRI (public/js/vendor-cdn.js),
 // and script-src admits the inline import map by its exact hash.
 // Splices run on the policy AFTER securityHeaders has retired Turnstile (its

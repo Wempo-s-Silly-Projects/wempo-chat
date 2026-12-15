@@ -916,7 +916,6 @@
   "security.strength3": "Силна",
   "security.strength4": "Много силна",
   "security.strengthLabel": "Сила на паролата",
-  "security.suggestPassphrase": "Предложи парола-фраза",
   "twofa.backupIntro": "Ако изгубиш приложението си за удостоверяване, резервният код те вписва еднократно. Всеки код важи само веднъж.",
   "twofa.backupShownOnce": "Всеки код те вписва веднъж. Показват се само сега — копирай ги или ги запиши.",
   "twofa.backupTitle": "Резервни кодове",

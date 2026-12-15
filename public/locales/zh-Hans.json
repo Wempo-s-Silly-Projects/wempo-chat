@@ -916,7 +916,6 @@
   "security.strength3": "强",
   "security.strength4": "非常强",
   "security.strengthLabel": "密码强度",
-  "security.suggestPassphrase": "推荐一个密码短语",
   "twofa.backupIntro": "如果你弄丢了身份验证器，可以用备用码登录一次。每个备用码只能用一次。",
   "twofa.backupShownOnce": "每个备用码只能登录一次。这些备用码只在此刻显示——请复制或抄下来。",
   "twofa.backupTitle": "备用码",

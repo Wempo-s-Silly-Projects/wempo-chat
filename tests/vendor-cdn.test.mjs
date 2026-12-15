@@ -158,12 +158,12 @@ test("api() fetches vendor JSON from its pinned copy with SRI and no credentials
     return new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
   };
   try {
-    await api("/js/vendor/eff-wordlist/wordlist.json");
+    await api("/js/vendor/emojibase/bn/data.json");
     await api("/api/ping");
   } finally {
     globalThis.fetch = original;
   }
-  const pin = vendorPin("/js/vendor/eff-wordlist/wordlist.json");
+  const pin = vendorPin("/js/vendor/emojibase/bn/data.json");
   assert.equal(calls[0][0], pin.url);
   assert.equal(calls[0][1].integrity, pin.integrity);
   assert.equal(calls[0][1].credentials, "omit");

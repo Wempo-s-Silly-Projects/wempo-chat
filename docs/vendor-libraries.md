@@ -56,7 +56,7 @@ shorter form.
 - **Classic scripts and stylesheets** are created through
   `pinVendorElement()`, which sets the pinned URL, `integrity` and
   `crossorigin="anonymous"`.
-- **JSON data** (emojibase, the EFF wordlist) goes through `api()`, which
+- **JSON data** (emojibase) goes through `api()`, which
   swaps in the pinned URL and passes the integrity to `fetch`.
 - **CSP** (`api/core/http.mjs`): `script-src`, `style-src`, `font-src` (KaTeX's
   fonts) and `connect-src` admit `https://cdn.jsdelivr.net/npm/` only, the
@@ -132,7 +132,6 @@ committed or deployed. (`pnpm vendor:fetch` runs it on its own.)
 | [cursor-effects](https://www.jsdelivr.com/package/npm/cursor-effects?version=1.0.18) | 1.0.18 | MIT | `cursor-effects.browser.js` |
 | [dompurify](https://www.jsdelivr.com/package/npm/dompurify?version=3.5.0) | 3.5.0 | MPL-2.0 OR Apache-2.0 | `purify.min.js` |
 | [driver.js](https://www.jsdelivr.com/package/npm/driver.js?version=1.14.0) | 1.14.0 | MIT | `driver.css`, `driver.js.iife.js` |
-| [eff-diceware-passphrase](https://www.jsdelivr.com/package/npm/eff-diceware-passphrase?version=3.0.0) | 3.0.0 | CC-BY-4.0 | `eff-wordlist/wordlist.json` |
 | [emojibase-data](https://www.jsdelivr.com/package/npm/emojibase-data?version=18.0.0) | 18.0.0 | MIT | `emojibase/` (48 files) |
 | [exifr](https://www.jsdelivr.com/package/npm/exifr?version=7.1.3) | 7.1.3 | MIT | `exifr/lite.esm.mjs` |
 | [franc-min](https://www.jsdelivr.com/package/npm/franc-min?version=6.2.0) | 6.2.0 | MIT | `franc-min/data.js`, `franc-min/expressions.js` |

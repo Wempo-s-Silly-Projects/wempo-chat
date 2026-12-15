@@ -916,7 +916,6 @@
   "security.strength3": "Tugev",
   "security.strength4": "Väga tugev",
   "security.strengthLabel": "Parooli tugevus",
-  "security.suggestPassphrase": "Soovita paroolifraasi",
   "twofa.backupIntro": "Kui kaotad oma autentimisrakenduse, logib varukood sind ühe korra sisse. Iga kood töötab ainult üks kord.",
   "twofa.backupShownOnce": "Iga kood logib sind ühe korra sisse. Neid näidatakse ainult praegu — kopeeri või kirjuta need üles.",
   "twofa.backupTitle": "Varukoodid",

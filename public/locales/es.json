@@ -916,7 +916,6 @@
   "security.strength3": "Fuerte",
   "security.strength4": "Muy fuerte",
   "security.strengthLabel": "Seguridad de la contraseña",
-  "security.suggestPassphrase": "Sugerir una frase de contraseña",
   "twofa.backupIntro": "Si pierdes tu autenticador, un código de respaldo te deja entrar una vez. Cada código funciona una sola vez.",
   "twofa.backupShownOnce": "Cada código te deja entrar una vez. Solo se muestran ahora: cópialos o anótalos.",
   "twofa.backupTitle": "Códigos de respaldo",

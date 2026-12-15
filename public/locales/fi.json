@@ -916,7 +916,6 @@
   "security.strength3": "Vahva",
   "security.strength4": "Erittäin vahva",
   "security.strengthLabel": "Salasanan vahvuus",
-  "security.suggestPassphrase": "Ehdota salalausetta",
   "twofa.backupIntro": "Jos menetät todennussovelluksesi, varakoodi kirjaa sinut sisään kerran. Jokainen koodi toimii vain kerran.",
   "twofa.backupShownOnce": "Jokainen koodi kirjaa sinut sisään kerran. Ne näytetään vain nyt — kopioi tai kirjoita ne ylös.",
   "twofa.backupTitle": "Varakoodit",

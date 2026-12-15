@@ -916,7 +916,6 @@
   "security.strength3": "Forte",
   "security.strength4": "Molto forte",
   "security.strengthLabel": "Robustezza della password",
-  "security.suggestPassphrase": "Suggerisci una passphrase",
   "twofa.backupIntro": "Se perdi la tua app di autenticazione, un codice di backup ti fa accedere una volta. Ogni codice funziona una sola volta.",
   "twofa.backupShownOnce": "Ogni codice ti fa accedere una volta. Vengono mostrati solo adesso — copiali o scrivili da qualche parte.",
   "twofa.backupTitle": "Codici di backup",

@@ -916,7 +916,6 @@
   "security.strength3": "Kuat",
   "security.strength4": "Sangat kuat",
   "security.strengthLabel": "Kekuatan kata laluan",
-  "security.suggestPassphrase": "Cadangkan frasa laluan",
   "twofa.backupIntro": "Jika anda kehilangan pengesah anda, kod sandaran melog masuk anda sekali. Setiap kod hanya berfungsi sekali.",
   "twofa.backupShownOnce": "Setiap kod melog masuk anda sekali. Kod ini hanya dipaparkan sekarang — salin atau catatkannya.",
   "twofa.backupTitle": "Kod sandaran",

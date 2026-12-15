@@ -916,7 +916,6 @@
   "security.strength3": "I fortë",
   "security.strength4": "Shumë i fortë",
   "security.strengthLabel": "Forca e fjalëkalimit",
-  "security.suggestPassphrase": "Sugjero një frazë kalimi",
   "twofa.backupIntro": "Nëse humbet aplikacionin e vërtetimit, një kod rezervë të fut një herë. Çdo kod funksionon vetëm një herë.",
   "twofa.backupShownOnce": "Çdo kod të fut një herë. Shfaqen vetëm tani — kopjoji ose shkruaji diku.",
   "twofa.backupTitle": "Kodet rezervë",

@@ -916,7 +916,6 @@
   "security.strength3": "Ныҡлы",
   "security.strength4": "Бик ныҡлы",
   "security.strengthLabel": "Серһүҙ ныҡлығы",
-  "security.suggestPassphrase": "Серле һөйләм тәҡдим итергә",
   "twofa.backupIntro": "Аутентификаторҙы юғалтһағыҙ, запас код менән бер тапҡыр инергә була. Һәр код бер тапҡыр ғына эшләй.",
   "twofa.backupShownOnce": "Һәр код менән бер тапҡыр инергә була. Улар хәҙер генә күрһәтелә — күсереп алығыҙ йәки яҙып ҡуйығыҙ.",
   "twofa.backupTitle": "Запас кодтар",

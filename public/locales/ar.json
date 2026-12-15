@@ -916,7 +916,6 @@
   "security.strength3": "قوية",
   "security.strength4": "قوية جدًا",
   "security.strengthLabel": "قوة كلمة المرور",
-  "security.suggestPassphrase": "اقتراح عبارة مرور",
   "twofa.backupIntro": "إذا فقدت تطبيق المصادقة، يتيح لك رمز احتياطي تسجيل الدخول مرة واحدة. كل رمز يعمل مرة واحدة فقط.",
   "twofa.backupShownOnce": "كل رمز يُسجّل دخولك مرة واحدة. هذه الرموز تظهر الآن فقط — انسخها أو دوّنها.",
   "twofa.backupTitle": "الرموز الاحتياطية",

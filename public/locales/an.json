@@ -916,7 +916,6 @@
   "security.strength3": "Fuerte",
   "security.strength4": "Muit fuerte",
   "security.strengthLabel": "Fortaleza d'a clau",
-  "security.suggestPassphrase": "Sucherir una frase de clau",
   "twofa.backupIntro": "Si pierdes l'autenticador, un codigo de reserva te deixa dentrar una vegada. Cada codigo funciona una sola vegada.",
   "twofa.backupShownOnce": "Cada codigo te deixa dentrar una vegada. Nomás s'amuestran agora — copia-los u apunta-los.",
   "twofa.backupTitle": "Codigos de reserva",

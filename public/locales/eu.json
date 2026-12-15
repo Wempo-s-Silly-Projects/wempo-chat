@@ -916,7 +916,6 @@
   "security.strength3": "Sendoa",
   "security.strength4": "Oso sendoa",
   "security.strengthLabel": "Pasahitzaren sendotasuna",
-  "security.suggestPassphrase": "Iradoki pasaesaldi bat",
   "twofa.backupIntro": "Zure autentifikatzailea galtzen baduzu, babeskopia-kode batek behin hasten dizu saioa. Kode bakoitzak behin bakarrik funtzionatzen du.",
   "twofa.backupShownOnce": "Kode bakoitzak behin hasten dizu saioa. Orain bakarrik erakusten dira — kopiatu edo idatzi itzazu.",
   "twofa.backupTitle": "Babeskopia-kodeak",

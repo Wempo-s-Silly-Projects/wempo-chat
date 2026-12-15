@@ -26,8 +26,6 @@ export const BATCHF_VENDOR_PINS = Object.freeze({
     "a0cff253e44455cd57a9f77371b3006a8c8f6c4158d85d48a7e2f7f5d648a282",
   "public/js/vendor/altcha-lib/v1/index.js":
     "2a14af1cd2800ee68afc944cde4dad5622fe1b0bd66e930411332338cb6b85c8",
-  "public/js/vendor/eff-wordlist/wordlist.json":
-    "2356977166b8de4eb3ab328fe584c54f83d6dd7ddd1fb18d56ecb8b801a28556",
   "public/js/vendor/qrcode-generator/qrcode.mjs":
     "ea91d7118a5395289170da848b7c6758b996163bfbccf312591ab65a4911b7c0",
   "public/js/vendor/simplewebauthn-browser/helpers/base64URLStringToBuffer.js":

@@ -916,7 +916,6 @@
   "security.strength3": "강함",
   "security.strength4": "매우 강함",
   "security.strengthLabel": "비밀번호 강도",
-  "security.suggestPassphrase": "암호 문구 추천",
   "twofa.backupIntro": "인증 앱을 잃어버리면 백업 코드로 한 번 로그인할 수 있어요. 각 코드는 한 번만 쓸 수 있어요.",
   "twofa.backupShownOnce": "각 코드로 한 번씩 로그인할 수 있어요. 지금만 보여 주니 복사하거나 적어 두세요.",
   "twofa.backupTitle": "백업 코드",

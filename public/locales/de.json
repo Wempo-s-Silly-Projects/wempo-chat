@@ -916,7 +916,6 @@
   "security.strength3": "Stark",
   "security.strength4": "Sehr stark",
   "security.strengthLabel": "Passwortstärke",
-  "security.suggestPassphrase": "Passphrase vorschlagen",
   "twofa.backupIntro": "Wenn du deine Authenticator-App verlierst, meldet dich ein Backup-Code einmalig an. Jeder Code funktioniert nur ein einziges Mal.",
   "twofa.backupShownOnce": "Jeder Code meldet dich einmal an. Sie werden nur jetzt angezeigt – kopier sie oder schreib sie auf.",
   "twofa.backupTitle": "Backup-Codes",

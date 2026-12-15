@@ -916,7 +916,6 @@
   "security.strength3": "強い",
   "security.strength4": "非常に強い",
   "security.strengthLabel": "パスワードの強度",
-  "security.suggestPassphrase": "パスフレーズを提案",
   "twofa.backupIntro": "認証アプリをなくしたときは、バックアップコードで一度だけログインできます。各コードは1回しか使えません。",
   "twofa.backupShownOnce": "各コードで一度だけログインできます。表示されるのは今だけなので、コピーするか書き留めておいてください。",
   "twofa.backupTitle": "バックアップコード",

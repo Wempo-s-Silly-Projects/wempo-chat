@@ -916,7 +916,6 @@
   "security.strength3": "Sterkt",
   "security.strength4": "Svært sterkt",
   "security.strengthLabel": "Passordstyrke",
-  "security.suggestPassphrase": "Foreslå en passordfrase",
   "twofa.backupIntro": "Hvis du mister autentisereren din, logger en reservekode deg inn én gang. Hver kode fungerer bare én gang.",
   "twofa.backupShownOnce": "Hver kode logger deg inn én gang. De vises bare nå — kopier eller skriv dem ned.",
   "twofa.backupTitle": "Reservekoder",

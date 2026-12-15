@@ -916,7 +916,6 @@
   "security.strength3": "ጠንካራ",
   "security.strength4": "በጣም ጠንካራ",
   "security.strengthLabel": "የይለፍ ቃል ጥንካሬ",
-  "security.suggestPassphrase": "የይለፍ ሐረግ ጠቁም",
   "twofa.backupIntro": "ማረጋገጫ መተግበሪያዎን ካጡ፣ የመጠባበቂያ ኮድ አንድ ጊዜ ያስገባዎታል። እያንዳንዱ ኮድ የሚሠራው አንድ ጊዜ ብቻ ነው።",
   "twofa.backupShownOnce": "እያንዳንዱ ኮድ አንድ ጊዜ ያስገባዎታል። እነዚህ የሚታዩት አሁን ብቻ ነው — ይቅዷቸው ወይም ይጻፏቸው።",
   "twofa.backupTitle": "የመጠባበቂያ ኮዶች",

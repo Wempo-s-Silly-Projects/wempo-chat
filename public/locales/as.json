@@ -916,7 +916,6 @@
   "security.strength3": "শক্তিশালী",
   "security.strength4": "অতি শক্তিশালী",
   "security.strengthLabel": "পাছৱৰ্ডৰ শক্তি",
-  "security.suggestPassphrase": "এটা পাছফ্ৰেজ পৰামৰ্শ দিয়ক",
   "twofa.backupIntro": "যদি আপুনি প্ৰমাণীকৰণ এপ হেৰুৱায়, এটা বেকআপ ক'ডে আপোনাক এবাৰ চাইন ইন কৰায়। প্ৰতিটো ক'ড এবাৰহে কাম কৰে।",
   "twofa.backupShownOnce": "প্ৰতিটো ক'ডে আপোনাক এবাৰ চাইন ইন কৰায়। এইবোৰ কেৱল এতিয়াহে দেখুওৱা হৈছে — কপি কৰক বা লিখি ৰাখক।",
   "twofa.backupTitle": "বেকআপ ক'ড",

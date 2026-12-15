@@ -916,7 +916,6 @@
   "security.strength3": "Strong",
   "security.strength4": "Strong tumas",
   "security.strengthLabel": "Paoa blong paswod",
-  "security.suggestPassphrase": "Givim wan pasfres",
   "twofa.backupIntro": "Sapos yu lusum aplikesen blong yu, wan bakap kod i letem yu saen in wan taem. Wanwan kod i wok wan taem nomo.",
   "twofa.backupShownOnce": "Wanwan kod i letem yu saen in wan taem. Oli soem naoia nomo — kopi o raetem daon.",
   "twofa.backupTitle": "Bakap kod",

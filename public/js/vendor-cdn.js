@@ -42,7 +42,7 @@
 //  - Classic scripts, stylesheets and the modulepreload hint go through
 //    pinVendorElement(): pinned URL, integrity, crossorigin="anonymous" (so
 //    no cookies or credentials ever go to the CDN).
-//  - JSON data (emojibase, the EFF wordlist) is fetched with its integrity.
+//  - JSON data (emojibase) is fetched with its integrity.
 // SELF_HOSTED_VENDOR stays same-origin and committed: three files no
 // registry tarball has a byte-identical copy of (Prism's custom download
 // build, the core-js-builder bundle, and picmo's stylesheet lifted out of its
@@ -89,7 +89,6 @@ export const VENDOR_PINS = Object.freeze([
   ["cursor-effects.browser.js", "cursor-effects@1.0.18/dist/browser.js", "sha384-FMINDQUdC3urm7GrtpM8jjwMf+IaoB4aRmEclDNrRhm3xXKvXq2xt7AgG83Thpk8", "MIT"],
   ["driver.css", "driver.js@1.14.0/dist/driver.css", "sha384-BJfO5/tOobs3YQKlK7AV19ilZxd21Hf8EaBcHREEzsJqlntNPqPWP27BSUqHQ45G", "MIT"],
   ["driver.js.iife.js", "driver.js@1.14.0/dist/driver.js.iife.js", "sha384-0fSBYDd+zN+yo/szH/rAT0tN30dPGCDcfyS9XXEQtz/tXLMqBh/ewu0KDMlZQKjQ", "MIT"],
-  ["eff-wordlist/wordlist.json", "eff-diceware-passphrase@3.0.0/wordlist.json", "sha384-JqR/13RC3T0PaDa+CvMS0Cq10DeK7uc1ge0KFlXTO5N3Ys/Hz1NR9Lei/ggHWrnE", "CC-BY-4.0"],
   ["emojibase/bn/data.json", "emojibase-data@18.0.0/bn/data.json", "sha384-k+ITzWgjq19UvWhEnd1VnOMi92RfCtxGs6e3P86jin8HSJus2Y9LBjkiCA3AwbYb", "MIT"],
   ["emojibase/bn/messages.json", "emojibase-data@18.0.0/bn/messages.json", "sha384-NZW2HOtmY5VxUNxh2veNj9ZrvQEx1GScxJsjCgWoQduphhVTVw6Z41/2FMPee1pA", "MIT"],
   ["emojibase/da/data.json", "emojibase-data@18.0.0/da/data.json", "sha384-eSC1NMBf5vwmmdPJBLHt5BYQVGIqEra+hwZJbRmGVjgdVy3qEANTfANCcOkEyB6t", "MIT"],

@@ -916,7 +916,6 @@
   "security.strength3": "Güclü",
   "security.strength4": "Çox güclü",
   "security.strengthLabel": "Parolun gücü",
-  "security.suggestPassphrase": "Parol ifadəsi təklif et",
   "twofa.backupIntro": "Autentifikatorunu itirsən, ehtiyat kod səni bir dəfə daxil edir. Hər kod yalnız bir dəfə işləyir.",
   "twofa.backupShownOnce": "Hər kod səni bir dəfə daxil edir. Onlar yalnız indi göstərilir — kopyala və ya yaz.",
   "twofa.backupTitle": "Ehtiyat kodlar",

@@ -34,7 +34,6 @@ import { state } from "../state.js";
 import { t } from "../i18n.js";
 import { wempoAccountsSignInUrl } from "../sso.js";
 import { passkeySignInButton } from "../passkeys.js";
-import { attachPassphraseButton } from "../passphrase.js";
 import { attachStrengthMeter } from "../password-strength.js";
 
 // The home route's guest rung (§4b): the door panel — no local forms, just
@@ -68,13 +67,10 @@ function setupForm() {
       description: t("auth.setupSecretHelp"),
     }),
   ], t("auth.createOwner")));
-  // Batch F: client-only strength meter + passphrase suggester on the new
-  // password; neither sends the password anywhere, no new rule beyond 12.
+  // Batch F: client-only strength meter on the new password; it never
+  // sends the password anywhere, no new rule beyond 12.
   const passwordInput = panel.querySelector("#setup-password");
-  if (passwordInput) {
-    attachStrengthMeter(document, passwordInput);
-    attachPassphraseButton(document, passwordInput);
-  }
+  if (passwordInput) attachStrengthMeter(document, passwordInput);
   return panel;
 }
 

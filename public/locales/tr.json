@@ -916,7 +916,6 @@
   "security.strength3": "Güçlü",
   "security.strength4": "Çok güçlü",
   "security.strengthLabel": "Parola gücü",
-  "security.suggestPassphrase": "Parola cümlesi öner",
   "twofa.backupIntro": "Doğrulayıcı uygulamanı kaybedersen, bir yedek kod seni bir kez içeri alır. Her kod yalnızca bir kez çalışır.",
   "twofa.backupShownOnce": "Her kod bir girişlik. Yalnızca şimdi gösteriliyorlar — kopyala ya da bir yere yaz.",
   "twofa.backupTitle": "Yedek kodlar",

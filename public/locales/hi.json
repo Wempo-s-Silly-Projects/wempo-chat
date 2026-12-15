@@ -916,7 +916,6 @@
   "security.strength3": "मज़बूत",
   "security.strength4": "बहुत मज़बूत",
   "security.strengthLabel": "पासवर्ड की मज़बूती",
-  "security.suggestPassphrase": "पासफ़्रेज़ सुझाएँ",
   "twofa.backupIntro": "अगर आपका ऑथेंटिकेटर खो जाए, तो एक बैकअप कोड से एक बार साइन इन हो सकता है। हर कोड सिर्फ़ एक बार चलता है।",
   "twofa.backupShownOnce": "हर कोड से एक बार साइन इन होता है। ये सिर्फ़ अभी दिख रहे हैं — कॉपी कर लो या लिख लो।",
   "twofa.backupTitle": "बैकअप कोड",

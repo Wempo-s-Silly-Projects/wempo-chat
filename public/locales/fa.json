@@ -916,7 +916,6 @@
   "security.strength3": "قوی",
   "security.strength4": "خیلی قوی",
   "security.strengthLabel": "قدرت گذرواژه",
-  "security.suggestPassphrase": "پیشنهاد عبارت عبور",
   "twofa.backupIntro": "اگر برنامهٔ احراز هویتتان را گم کنید، یک کد پشتیبان یک بار شما را وارد می‌کند. هر کد فقط یک بار کار می‌کند.",
   "twofa.backupShownOnce": "هر کد یک بار شما را وارد می‌کند. این کدها فقط همین حالا نشان داده می‌شوند — کپی کنید یا یادداشت کنید.",
   "twofa.backupTitle": "کدهای پشتیبان",

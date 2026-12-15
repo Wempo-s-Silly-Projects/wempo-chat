@@ -916,7 +916,6 @@
   "security.strength3": "Ницкъ болу",
   "security.strength4": "ЧогӀа ницкъ болу",
   "security.strengthLabel": "Паролан ницкъ",
-  "security.suggestPassphrase": "Паролан фраза хьахо",
   "twofa.backupIntro": "Authenticator йомлуш, ӏалашйина код цкъа чу гӏо. Хӏора код цкъа бен ца лелало.",
   "twofa.backupShownOnce": "Хӏора код цкъа чу гӏо. Уьш хӏинца бен ца гойту — копи йе я яздан.",
   "twofa.backupTitle": "Ӏалашйина кодаш",

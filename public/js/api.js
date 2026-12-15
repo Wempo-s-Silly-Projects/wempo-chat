@@ -131,7 +131,7 @@ const sessionStore = () => {
 export const api = async (path, {
   method = "GET", body, idempotencyKey, idempotent = false, signal, as, retry,
 } = {}) => {
-  // GETs of vendor data (emojibase, the EFF wordlist) go to their pinned
+  // GETs of vendor data (emojibase) go to their pinned
   // jsDelivr copy with its integrity (public/js/vendor-cdn.js).
   const pin = method === "GET" ? vendorPin(path) : null;
   const response = await fetchWithRetry(pin ? pin.url : path, {

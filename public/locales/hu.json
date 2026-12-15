@@ -916,7 +916,6 @@
   "security.strength3": "Erős",
   "security.strength4": "Nagyon erős",
   "security.strengthLabel": "Jelszó erőssége",
-  "security.suggestPassphrase": "Jelmondat javaslása",
   "twofa.backupIntro": "Ha elveszíted a hitelesítődet, egy tartalékkód egyszer beléptet. Minden kód csak egyszer használható.",
   "twofa.backupShownOnce": "Minden kód egyszer léptet be. Ezek csak most láthatók — másold ki vagy írd fel őket.",
   "twofa.backupTitle": "Tartalékkódok",

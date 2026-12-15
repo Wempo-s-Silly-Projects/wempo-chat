@@ -916,7 +916,6 @@
   "security.strength3": "Silné",
   "security.strength4": "Velmi silné",
   "security.strengthLabel": "Síla hesla",
-  "security.suggestPassphrase": "Navrhnout heslovou frázi",
   "twofa.backupIntro": "Když ztratíš ověřovací aplikaci, záložní kód tě jednou přihlásí. Každý kód funguje jen jednou.",
   "twofa.backupShownOnce": "Každý kód tě přihlásí jednou. Zobrazují se jen teď — zkopíruj si je nebo je opiš.",
   "twofa.backupTitle": "Záložní kódy",

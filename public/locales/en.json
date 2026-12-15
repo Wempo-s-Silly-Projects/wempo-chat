@@ -916,7 +916,6 @@
   "security.strength3": "Strong",
   "security.strength4": "Very strong",
   "security.strengthLabel": "Password strength",
-  "security.suggestPassphrase": "Suggest a passphrase",
   "twofa.backupIntro": "If you lose your authenticator, a backup code signs you in once. Each code works a single time.",
   "twofa.backupShownOnce": "Each code signs you in once. These are shown only now — copy or write them down.",
   "twofa.backupTitle": "Backup codes",

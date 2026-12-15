@@ -916,7 +916,6 @@
   "security.strength3": "Sterk",
   "security.strength4": "Baie sterk",
   "security.strengthLabel": "Wagwoordsterkte",
-  "security.suggestPassphrase": "Stel 'n wagfrase voor",
   "twofa.backupIntro": "As jy jou verifikasie-app verloor, meld 'n rugsteunkode jou een keer aan. Elke kode werk net een keer.",
   "twofa.backupShownOnce": "Elke kode meld jou een keer aan. Hulle word net nou gewys — kopieer of skryf hulle neer.",
   "twofa.backupTitle": "Rugsteunkodes",

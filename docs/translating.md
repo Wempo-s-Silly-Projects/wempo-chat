@@ -67,8 +67,7 @@ pnpm test
 - **Security wording must be precise.** These are different things, and
   each needs its own word in your language:
   - **password**: what you type to sign in;
-  - **passphrase**: a password made of several words (the forum can suggest
-    one);
+  - **passphrase**: a password made of several words;
   - **secret**: the two-factor (TOTP) setup key that your authenticator app
     stores;
   - **passkey**: a device-held sign-in key that replaces the password;
@@ -86,7 +85,7 @@ A back-translation review of the rarer locales (forum v5.81.0, 2026-11-22)
 found these problems. Some may be fixed by the time you read this, so check
 the current file first.
 
-**Top 10 fixes** (security wording first):
+**Top 9 fixes** (security wording first):
 
 1. `security.captchaFailed` is stale in all 35 reviewed locales, and in
    es, fr and de. The English now says the CAPTCHA **check
@@ -103,15 +102,13 @@ the current file first.
    (introOn, currentPasswordHelp).
 6. **ce** `twofa.generateWarn` may invert the meaning. A native check is
    needed.
-7. **hr** `security.suggestPassphrase` says "suggest a password"
-   ("zaporka"), so the idea of a passphrase is lost.
-8. **sr** mixed Cyrillic and Latin within one page. Serbian is now split
+7. **sr** mixed Cyrillic and Latin within one page. Serbian is now split
    into `sr` (Cyrillic) and the generated `sr-Latn`. Check that `sr.json` is
    fully Cyrillic.
-9. **my** `safety.linkWarningContinue` drops "anyway", so the escape button
+8. **my** `safety.linkWarningContinue` drops "anyway", so the escape button
    on the link warning reads as the normal path. bi and ab have similar
    problems.
-10. **be** (and **bs** `counts.threads.other`): the `.other` plural is wrong
+9. **be** (and **bs** `counts.threads.other`): the `.other` plural is wrong
     for 2 to 4. Use the label form described under Plurals.
 
 Also worth a native check: **cv** renders "two-factor" as words that read as

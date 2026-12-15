@@ -916,7 +916,6 @@
   "security.strength3": "مضبوط",
   "security.strength4": "بہت مضبوط",
   "security.strengthLabel": "پاس ورڈ کی مضبوطی",
-  "security.suggestPassphrase": "پاس فریز تجویز کریں",
   "twofa.backupIntro": "اگر آپ کی تصدیقی ایپ کھو جائے تو بیک اپ کوڈ ایک بار آپ کو سائن اِن کرا دیتا ہے۔ ہر کوڈ صرف ایک بار چلتا ہے۔",
   "twofa.backupShownOnce": "ہر کوڈ ایک بار سائن اِن کراتا ہے۔ یہ صرف ابھی دکھائے جا رہے ہیں — کاپی کر لیں یا لکھ لیں۔",
   "twofa.backupTitle": "بیک اپ کوڈز",

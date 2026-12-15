@@ -916,7 +916,6 @@
   "security.strength3": "Forta",
   "security.strength4": "Tre forta",
   "security.strengthLabel": "Forteco de pasvorto",
-  "security.suggestPassphrase": "Proponi pasfrazon",
   "twofa.backupIntro": "Se vi perdas vian aŭtentigilon, rezerva kodo ensalutigas vin unufoje. Ĉiu kodo funkcias nur unu fojon.",
   "twofa.backupShownOnce": "Ĉiu kodo ensalutigas vin unufoje. Ili estas montrataj nur nun — kopiu aŭ notu ilin.",
   "twofa.backupTitle": "Rezervaj kodoj",

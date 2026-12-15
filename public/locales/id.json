@@ -916,7 +916,6 @@
   "security.strength3": "Kuat",
   "security.strength4": "Sangat kuat",
   "security.strengthLabel": "Kekuatan kata sandi",
-  "security.suggestPassphrase": "Sarankan frasa sandi",
   "twofa.backupIntro": "Kalau authenticator-mu hilang, kode cadangan bisa dipakai untuk masuk sekali. Setiap kode hanya berlaku satu kali.",
   "twofa.backupShownOnce": "Setiap kode bisa dipakai masuk sekali. Kode ini hanya ditampilkan sekarang — salin atau catat baik-baik.",
   "twofa.backupTitle": "Kode cadangan",

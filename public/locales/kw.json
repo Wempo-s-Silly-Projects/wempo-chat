@@ -916,7 +916,6 @@
   "security.strength3": "Krev",
   "security.strength4": "Krev dres eghen",
   "security.strengthLabel": "Krevder an ger-tremena",
-  "security.suggestPassphrase": "Profya lavar-tremena",
   "twofa.backupIntro": "Mar kellydh dha app dilysa, kod gwith a'th omgelm unnweyth. Pub kod a ober unnweyth yn unnik.",
   "twofa.backupShownOnce": "Pub kod a'th omgelm unnweyth. Diskwedhys yns lemmyn yn unnik — kopi po skrif i.",
   "twofa.backupTitle": "Kodow gwith",

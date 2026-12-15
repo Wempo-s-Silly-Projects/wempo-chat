@@ -916,7 +916,6 @@
   "security.strength3": "חזקה",
   "security.strength4": "חזקה מאוד",
   "security.strengthLabel": "חוזק הסיסמה",
-  "security.suggestPassphrase": "הצעת משפט סיסמה",
   "twofa.backupIntro": "אם איבדתם את אפליקציית האימות, קוד גיבוי מאפשר להתחבר פעם אחת. כל קוד עובד פעם אחת בלבד.",
   "twofa.backupShownOnce": "כל קוד מאפשר להתחבר פעם אחת. הקודים מוצגים רק עכשיו — העתיקו או רשמו אותם.",
   "twofa.backupTitle": "קודי גיבוי",

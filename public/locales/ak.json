@@ -916,7 +916,6 @@
   "security.strength3": "Ɛyɛ den",
   "security.strength4": "Ɛyɛ den yiye",
   "security.strengthLabel": "Ahoɔden a password no wɔ",
-  "security.suggestPassphrase": "Kyerɛ passphrase bi",
   "twofa.backupIntro": "Sɛ wo authenticator yera a, backup kood bi ma wo hyɛ mu prɛko. Kood biara yɛ adwuma prɛko pɛ.",
   "twofa.backupShownOnce": "Kood biara ma wo hyɛ mu prɛko. Wɔkyerɛ eyinom seesei nkutoo — kɔ fa anaa kyerɛw to hɔ.",
   "twofa.backupTitle": "Backup kood",

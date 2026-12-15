@@ -916,7 +916,6 @@
   "security.strength3": "Starkt",
   "security.strength4": "Mycket starkt",
   "security.strengthLabel": "Lösenordsstyrka",
-  "security.suggestPassphrase": "Föreslå en lösenfras",
   "twofa.backupIntro": "Om du tappar bort din autentiserare loggar en reservkod in dig en gång. Varje kod fungerar bara en gång.",
   "twofa.backupShownOnce": "Varje kod loggar in dig en gång. De visas bara nu — kopiera eller skriv ner dem.",
   "twofa.backupTitle": "Reservkoder",

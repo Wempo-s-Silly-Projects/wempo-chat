@@ -916,7 +916,6 @@
   "security.strength3": "Jaka",
   "security.strength4": "Vrlo jaka",
   "security.strengthLabel": "Jačina lozinke",
-  "security.suggestPassphrase": "Predloži frazu lozinke",
   "twofa.backupIntro": "Ako izgubiš aplikaciju za autentifikaciju, rezervni kod te prijavljuje jednom. Svaki kod vrijedi samo jednom.",
   "twofa.backupShownOnce": "Svaki kod te prijavljuje jednom. Prikazuju se samo sada — kopiraj ih ili zapiši.",
   "twofa.backupTitle": "Rezervni kodovi",

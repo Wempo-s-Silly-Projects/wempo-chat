@@ -916,7 +916,6 @@
   "security.strength3": "Malakas",
   "security.strength4": "Napakalakas",
   "security.strengthLabel": "Lakas ng password",
-  "security.suggestPassphrase": "Magmungkahi ng passphrase",
   "twofa.backupIntro": "Kapag nawala ang authenticator mo, isang backup code ang magpapa-sign in sa iyo nang isang beses. Isang beses lang gumagana ang bawat code.",
   "twofa.backupShownOnce": "Isang beses ka lang makakapag-sign in sa bawat code. Ngayon lang ito ipapakita — kopyahin o isulat ito.",
   "twofa.backupTitle": "Mga backup code",

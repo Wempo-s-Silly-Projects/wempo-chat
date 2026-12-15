@@ -916,7 +916,6 @@
   "security.strength3": "Culmi",
   "security.strength4": "Kaxxa culmi",
   "security.strengthLabel": "Sirrih culmi doorit",
-  "security.suggestPassphrase": "Sirrih fooca yaybaxis",
   "twofa.backupIntro": "Ku authenticator bayissek, backup koodu inki adda ku culsiisa. Koodu inkih inki adda yekke taamitta.",
   "twofa.backupShownOnce": "Koodu inkih inki adda ku culsiisa. Away yekke ubulta — xagis hinnay kutub.",
   "twofa.backupTitle": "Backup koodu",

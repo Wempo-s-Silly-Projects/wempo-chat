@@ -916,7 +916,6 @@
   "security.strength3": "Puternică",
   "security.strength4": "Foarte puternică",
   "security.strengthLabel": "Puterea parolei",
-  "security.suggestPassphrase": "Sugerează o frază-parolă",
   "twofa.backupIntro": "Dacă îți pierzi aplicația de autentificare, un cod de rezervă te conectează o dată. Fiecare cod funcționează o singură dată.",
   "twofa.backupShownOnce": "Fiecare cod te conectează o dată. Acestea sunt afișate doar acum — copiază-le sau notează-le.",
   "twofa.backupTitle": "Coduri de rezervă",

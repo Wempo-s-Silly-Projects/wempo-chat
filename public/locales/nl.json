@@ -916,7 +916,6 @@
   "security.strength3": "Sterk",
   "security.strength4": "Zeer sterk",
   "security.strengthLabel": "Wachtwoordsterkte",
-  "security.suggestPassphrase": "Wachtzin voorstellen",
   "twofa.backupIntro": "Ben je je authenticator kwijt, dan logt een back-upcode je één keer in. Elke code werkt maar één keer.",
   "twofa.backupShownOnce": "Elke code logt je één keer in. Ze worden alleen nu getoond — kopieer ze of schrijf ze op.",
   "twofa.backupTitle": "Back-upcodes",

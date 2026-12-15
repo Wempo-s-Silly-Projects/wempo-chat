@@ -916,7 +916,6 @@
   "security.strength3": "Silne",
   "security.strength4": "Bardzo silne",
   "security.strengthLabel": "Siła hasła",
-  "security.suggestPassphrase": "Zaproponuj frazę hasła",
   "twofa.backupIntro": "Jeśli stracisz aplikację uwierzytelniającą, kod zapasowy pozwoli ci zalogować się jeden raz. Każdy kod działa tylko raz.",
   "twofa.backupShownOnce": "Każdy kod loguje cię jeden raz. Widać je tylko teraz — skopiuj je albo zapisz.",
   "twofa.backupTitle": "Kody zapasowe",
