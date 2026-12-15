@@ -21,11 +21,10 @@
 // Wave 2026-11-21-3 F2 (spoiler tags) + F3 (composer preview).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { maskSpoilers, parseInline, revealSpoiler } from "../public/js/markdown.js";
-import { createComposePreview } from "../public/js/compose-preview.js";
 
-import { FakeNode, makeFakeDocument } from "./helpers/fake-dom.mjs";
+import { makeFakeDocument } from "./helpers/fake-dom.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -96,45 +95,16 @@ test("spoiler styling exists and keeps the text unreadable until revealed", () =
   assert.match(css, /\.spoiler-revealed\s*\{/);
 });
 
-// --- F3: composer preview --------------------------------------------------------
+// --- composer preview: removed 2026-12-15 (owner ask) --------------------------
 
-test("preview toggle renders the draft through the post renderer, never edits it", () => {
-  const field = new FakeNode("textarea");
-  field.value = "hello **world** ||shh||";
-  const wrapper = createComposePreview(field, fakeDocument);
-  const button = Array.from(wrapper.children).find((node) => node.tagName === "BUTTON");
-  const pane = Array.from(wrapper.children).find((node) => node.tagName === "DIV");
-  assert.equal(button.type, "button");
-  assert.equal(button.getAttribute("aria-pressed"), "false");
-  assert.equal(pane.hidden, true);
-  button.dispatch("click");
-  assert.equal(button.getAttribute("aria-pressed"), "true");
-  assert.equal(pane.hidden, false);
-  assert.match(pane.textContent, /hello world shh/);
-  field.value = "changed";
-  field.dispatch("input");
-  assert.match(pane.textContent, /changed/);
-  assert.equal(field.value, "changed");
-  button.dispatch("click");
-  assert.equal(pane.hidden, true);
-  assert.equal(button.getAttribute("aria-pressed"), "false");
-});
-
-test("an empty draft previews as a friendly note", () => {
-  const field = new FakeNode("textarea");
-  field.value = "   ";
-  const wrapper = createComposePreview(field, fakeDocument);
-  Array.from(wrapper.children).find((node) => node.tagName === "BUTTON").dispatch("click");
-  const pane = Array.from(wrapper.children).find((node) => node.tagName === "DIV");
-  assert.equal(pane.children.length, 1);
-  assert.match(pane.children[0].className, /compose-preview-empty/);
-});
-
-test("composer wires the preview; module uses the shared renderer, no innerHTML/api", () => {
+test("the composer no longer ships a preview pane or side-by-side split", () => {
+  assert.equal(existsSync(new URL("../public/js/compose-preview.js", import.meta.url)), false);
   const composer = read("public/js/routes/composer.js");
-  assert.match(composer, /from "\.\.\/compose-preview\.js"/);
-  assert.match(composer, /createComposePreview\(bodyField, document\)/);
-  const module = read("public/js/compose-preview.js");
-  assert.match(module, /renderBodyBlocks/);
-  assert.doesNotMatch(module, /innerHTML|\bapi\(/);
+  assert.doesNotMatch(composer, /compose-preview|createComposePreview/);
+  assert.doesNotMatch(read("public/styles.css"), /\.compose-(preview|split)/);
+  assert.doesNotMatch(read("public/js/vendor-cdn.js"), /"split\.js"/);
+  const en = JSON.parse(read("public/locales/en.json"));
+  for (const key of ["composer.preview", "composer.previewEmpty", "composer.previewLabel", "composer.sideBySide"]) {
+    assert.equal(en[key], undefined, key);
+  }
 });

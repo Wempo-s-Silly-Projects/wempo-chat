@@ -214,7 +214,6 @@ export const VENDOR_PINS = Object.freeze([
   ["simplewebauthn-browser/methods/startRegistration.js", "@simplewebauthn/browser@14.0.0/esm/methods/startRegistration.js", "sha384-YOE/t7rnbCJfeZWc/mHoNgOSw6ZfhOreiej4swq4BWJZc/0leDyQvdD0gorfEIHf", "MIT"],
   ["simplewebauthn-browser/types/dom.js", "@simplewebauthn/browser@14.0.0/esm/types/dom.js", "sha384-z0dQZuTpVhlJhRpzBVjQTCgdq+BUSh89DMD4c8ea5gn4XTF+416jeLVKPWSl2O8q", "MIT"],
   ["simplewebauthn-browser/types/index.js", "@simplewebauthn/browser@14.0.0/esm/types/index.js", "sha384-z0dQZuTpVhlJhRpzBVjQTCgdq+BUSh89DMD4c8ea5gn4XTF+416jeLVKPWSl2O8q", "MIT"],
-  ["split.js", "split.js@1.6.5/dist/split.es.js", "sha384-I81k5cyqt19uxytNdpUOKIdnod8IDVHe6UX+HlnX1nzhjeeLkbtjLkKVJaKKeFdM", "MIT"],
   ["splitting.min.js", "splitting@1.1.0/dist/splitting.min.js", "sha384-4xKCEoe7sOCJeUwo9HheqN+yYVNglF+fjekGEZx4DcdgbJWToC2k5MgQ+6T9sfUT", "MIT"],
   ["svg-pan-zoom.min.js", "svg-pan-zoom@3.6.2/dist/svg-pan-zoom.min.js", "sha384-GGX4llYprEPGp9w5caepn95YWAEflHnsA5ewt+Y+cBEb95og5cXKllnWKSELlzbx", "BSD-2-Clause"],
   ["tablesort.min.js", "tablesort@5.7.1/dist/tablesort.min.js", "sha384-beENgmGAXe2heHwpOiRWeaGw802FMb4hqyUR0AmGa5DNA/33A5n/xQf/wEe6hteL", "MIT"],

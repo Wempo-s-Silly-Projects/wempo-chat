@@ -44,7 +44,6 @@ import { COMPOSER_MAX_CHARS } from "../composer-limits.js";
 import { attachDraftAutosave, clearFormDraft, draftKey } from "../drafts.js";
 import { attachMentionPicker } from "../mention-lazy.js";
 import { t, tn } from "../i18n.js";
-import { createComposePreview } from "../compose-preview.js";
 import { attachPasteAndDrop, confirmPendingFiles, dismissPendingFiles } from "../composer-paste.js";
 import { funSwitchOn, loadFunExtras } from "../fun-gate.js";
 import { createDraftNotice } from "../draft-notice.js";
@@ -102,8 +101,6 @@ function createComposer(name, label, buttonLabel, postID = null,
   attachMentionPicker(bodyField, document);
   // Caps guard (wave 5.5 F1): a shouting note + one-click fix, local only.
   form.append(createCapsGuard(bodyField, document));
-  // Live Preview toggle (wave 2026-11-21-3): client-only, opt-in per click.
-  form.append(createComposePreview(bodyField, document));
   // Paste / drop an image (wave 30): staged as pending until Attach.
   form.append(attachPasteAndDrop(form, bodyField, document,
     (notices) => setMessage(notices.join(" "), true)));

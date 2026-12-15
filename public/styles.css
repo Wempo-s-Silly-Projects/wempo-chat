@@ -3763,19 +3763,6 @@ mark.search-hit {
   user-select: text;
 }
 
-/* Composer Preview (wave 2026-11-21-3): live pane under the textarea. */
-.compose-preview { display: flex; flex-direction: column; gap: 0.4rem; margin-block: 0.4rem; }
-.compose-preview-toggle { align-self: flex-start; }
-.compose-preview-toggle[aria-pressed="true"] { border-color: var(--focus); }
-.compose-preview-pane {
-  padding: 0.6rem 0.8rem;
-  border: 1px dashed var(--line);
-  border-radius: 6px;
-  background: var(--paper);
-  overflow-wrap: anywhere;
-}
-.compose-preview-empty { margin: 0; color: var(--muted); }
-
 /* Reader text size (wave 2026-11-21-4, appearance pref): everything is sized
    in rem, so the root font-size scales the whole forum. */
 :root[data-text-size="large"] { font-size: 112.5%; }
@@ -4810,21 +4797,6 @@ th[aria-sort="descending"]::after { content: " \2193"; }
   z-index: 30;
   bottom: 100%;
   inset-inline-start: 0.75rem;
-}
-.compose-split-toggle { align-self: flex-start; }
-.compose-split-toggle[aria-pressed="true"] { border-color: var(--focus); }
-.compose-split {
-  display: flex;
-  align-items: stretch;
-  gap: 0;
-}
-.compose-split > * { min-width: 0; }
-.compose-split > .compose-preview-pane { overflow: auto; }
-.compose-split > .gutter {
-  flex: none;
-  cursor: col-resize;
-  background: var(--line);
-  border-radius: 4px;
 }
 form[data-form] .form-field textarea[name="body"],
 .chat-widget-input {

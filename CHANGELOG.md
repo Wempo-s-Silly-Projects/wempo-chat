@@ -12,6 +12,9 @@ The live version is shown at <https://wempos-forum.com/api/version>.
 
 ### Removed
 
+- **Composer preview.** The Preview button and the Side by side split under
+  the post box are gone; what you type is what gets posted. The split.js
+  library they used is dropped from the pinned browser libraries too.
 - The **This week** page is gone: `/week` is now an honest 404, `GET
   /api/week` no longer exists, and the sitemap and the **Browse** menu don't
   list it. The home highlights card keeps today's question and the newest

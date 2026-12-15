@@ -19,11 +19,11 @@
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
 // Batch H: the post composer and chat input. Pins the vendored libraries
-// (text-field-edit, turndown, picmo + emojibase data, fuzzysort, split.js)
+// (text-field-edit, turndown, picmo + emojibase data, fuzzysort)
 // byte for byte with their REUSE licensing; the native-undo insertion route
 // every formatting insertion takes; the formatting toolbar; rich-HTML paste
 // to Markdown (with no script, image or javascript: link surviving); fuzzy
-// @mention ranking; the lazy emoji picker; the side-by-side preview; textarea
+// @mention ranking; the lazy emoji picker; textarea
 // autogrow; and the new composer.* strings in every locale.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -41,15 +41,13 @@ import {
   EMOJIBASE_LOCALES, EMOJIBASE_PATH, PICMO_CSS_HREF, emojibaseLocaleFor, openEmojiPicker, picmoI18n,
 } from "../public/js/emoji-picker.js";
 import { COMPOSER_AUTOGROW_MAX_PX, attachAutogrow } from "../public/js/autogrow.js";
-import { createComposePreview } from "../public/js/compose-preview.js";
-import { FakeNode, findByClass, makeFakeDocument } from "./helpers/fake-dom.mjs";
+import { FakeNode, makeFakeDocument } from "./helpers/fake-dom.mjs";
 import { MiniDOMParser } from "./helpers/mini-html.mjs";
 import { VENDOR_PINS, vendorLicense } from "../public/js/vendor-cdn.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
 const sha256 = (path) => createHash("sha256").update(readFileSync(new URL(path, ROOT))).digest("hex");
-const tick = () => new Promise((resolve) => setImmediate(resolve));
 globalThis.HTMLElement ??= class {};
 
 // A document that behaves like the browser's editing host: insertText edits
@@ -124,7 +122,6 @@ const VENDOR = {
   "public/js/vendor/picmo.js": "c6aa345305d1c49eacba7284a8b2aa7b2c55269ec21e5a469b2bfe9798d8efb7",
   "public/js/vendor/picmo.css": "6b936549eab1202e96b3b06f4976dd5ba464fc59aeb71a1d74ad5247ccc9b59c",
   "public/js/vendor/fuzzysort.min.js": "42ff4ca9327e099983adba294d9fefb76079068d9afc438177dd99030ad61781",
-  "public/js/vendor/split.js": "cbec679982e03b4ac4e7d94acd5b1cc0a650e8257091b1577d157fcbf5556124",
 };
 const EMOJIBASE_TREE_SHA256 = "0824e8ba4bd1bbf601565cff69a7dc8a8081b89655f2d1a4b568e8d5d8dc5f40";
 
@@ -142,7 +139,7 @@ test("the vendored emojibase-data 18.0.0 tree (data + messages per locale) is pi
 });
 
 test("every composer library is pinned MIT; the self-hosted picmo.css keeps its own MIT block", () => {
-  for (const path of ["text-field-edit.js", "turndown.js", "picmo.js", "fuzzysort.min.js", "split.js"]) {
+  for (const path of ["text-field-edit.js", "turndown.js", "picmo.js", "fuzzysort.min.js"]) {
     assert.equal(vendorLicense("public/js/vendor/" + path), "MIT", path);
   }
   for (const [path, , , license] of VENDOR_PINS.filter(([path]) => path.startsWith("emojibase/"))) {
@@ -451,53 +448,6 @@ test("the emoji picker lazy-loads once, reads local emojibase data, and inserts 
   assert.equal(head.querySelectorAll("link").length, 1, "the stylesheet is linked once");
 });
 
-// ------------------------------------------------------------- side by side
-
-test("on wide screens the preview can sit side by side, splitting via a lazy split.js", async () => {
-  const document = makeFakeDocument();
-  const form = new FakeNode("form");
-  const fieldWrapper = new FakeNode("div");
-  fieldWrapper.className = "form-field";
-  const bodyField = new FakeNode("textarea");
-  bodyField.value = "**hi**";
-  fieldWrapper.append(bodyField);
-  form.append(fieldWrapper);
-  const calls = [];
-  const preview = createComposePreview(bodyField, document, {
-    matchMedia: () => ({ matches: true, addEventListener() {} }),
-    loadSplit: async () => (elements, options) => {
-      calls.push({ elements, options });
-      return { destroy: () => calls.push("destroy") };
-    },
-  });
-  form.append(preview);
-  const toggle = findByClass(preview, "compose-split-toggle");
-  assert.ok(toggle, "a side-by-side toggle");
-  assert.equal(toggle.hidden, false);
-  assert.equal(toggle.textContent, "composer.sideBySide");
-  toggle.dispatch("click");
-  await tick();
-  const split = findByClass(form, "compose-split");
-  assert.ok(split, "a split container");
-  const pane = findByClass(form, "compose-preview-pane");
-  assert.equal(pane.hidden, false, "the preview opens with the split");
-  assert.equal(calls[0].elements[0], fieldWrapper);
-  assert.equal(calls[0].elements[1], pane);
-  assert.equal(toggle.getAttribute("aria-pressed"), "true");
-  toggle.dispatch("click");
-  await tick();
-  assert.equal(calls.at(-1), "destroy");
-  assert.equal(findByClass(form, "compose-split"), null);
-  assert.equal(fieldWrapper.parentNode, form);
-});
-
-test("narrow screens never see the side-by-side toggle", () => {
-  const preview = createComposePreview(new FakeNode("textarea"), makeFakeDocument(), {
-    matchMedia: () => ({ matches: false, addEventListener() {} }),
-  });
-  assert.equal(findByClass(preview, "compose-split-toggle").hidden, true);
-});
-
 // ------------------------------------------------------------- autogrow
 
 test("autogrow is CSS field-sizing first, with a capped JS fallback only when unsupported", () => {
@@ -551,7 +501,7 @@ test("quotes prefill through the undo path", async () => {
 
 const NEW_KEYS = [
   "composer.toolbarLabel", "composer.emoji", "composer.emojiNotFound", "composer.emojiError",
-  "composer.emojiRecents", "composer.emojiRecentsNone", "composer.emojiClear", "composer.sideBySide",
+  "composer.emojiRecents", "composer.emojiRecentsNone", "composer.emojiClear",
 ];
 
 test("the new composer.* strings exist, non-empty, in every locale as one contiguous block", () => {

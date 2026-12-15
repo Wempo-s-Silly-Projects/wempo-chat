@@ -159,7 +159,6 @@ committed or deployed. (`pnpm vendor:fetch` runs it on its own.)
 | [rough-notation](https://www.jsdelivr.com/package/npm/rough-notation?version=0.5.1) | 0.5.1 | MIT | `rough-notation.iife.js` |
 | [screenfull](https://www.jsdelivr.com/package/npm/screenfull?version=6.0.2) | 6.0.2 | MIT | `screenfull.js` |
 | [signature_pad](https://www.jsdelivr.com/package/npm/signature_pad?version=5.1.5) | 5.1.5 | MIT | `signature_pad.umd.min.js` |
-| [split.js](https://www.jsdelivr.com/package/npm/split.js?version=1.6.5) | 1.6.5 | MIT | `split.js` |
 | [splitting](https://www.jsdelivr.com/package/npm/splitting?version=1.1.0) | 1.1.0 | MIT | `splitting.min.js` |
 | [svg-pan-zoom](https://www.jsdelivr.com/package/npm/svg-pan-zoom?version=3.6.2) | 3.6.2 | BSD-2-Clause | `svg-pan-zoom.min.js` |
 | [tablesort](https://www.jsdelivr.com/package/npm/tablesort?version=5.7.1) | 5.7.1 | MIT | `tablesort.min.js`, `tablesort.number.min.js` |
