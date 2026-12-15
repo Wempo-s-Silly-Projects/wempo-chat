@@ -118,7 +118,7 @@ button.
 
 Other things you'll find on a post:
 
-- The **TL;DR** sits with the first post.
+- The **TL;DR** sits at the top of the post.
 - Replies you haven't seen yet get a **New** mark, with a button to jump to
   where you left off.
 - A small strip above the replies shows how many people are talking and a
