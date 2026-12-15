@@ -794,7 +794,6 @@
   "render.deleteThread": "Eliminar este hilo",
   "render.dislike": "No me gusta",
   "render.earlierVersions": "Versiones anteriores (las más nuevas primero)",
-  "render.currentVersion": "Versión actual",
   "render.editPost": "Editar esta publicación",
   "render.editPostLabel": "Editar publicación",
   "render.edited": "(editado)",

@@ -473,7 +473,7 @@ export const ACTIONS = {
       return;
     }
     const data = await api(`/api/posts/${encodeURIComponent(button.dataset.postId)}/edits`);
-    article.append(renderEditHistoryPanel(document, data.edits, article.postBody));
+    article.append(renderEditHistoryPanel(document, data.edits));
   },
 };
 

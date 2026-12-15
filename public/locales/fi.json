@@ -794,7 +794,6 @@
   "render.deleteThread": "Poista tämä ketju",
   "render.dislike": "En tykkää",
   "render.earlierVersions": "Aiemmat versiot (uusin ensin)",
-  "render.currentVersion": "Nykyinen versio",
   "render.editPost": "Muokkaa tätä viestiä",
   "render.editPostLabel": "Muokkaa viestiä",
   "render.edited": "(muokattu)",

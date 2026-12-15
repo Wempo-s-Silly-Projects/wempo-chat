@@ -36,6 +36,9 @@ The live version is shown at <https://wempos-forum.com/api/version>.
 ### Removed
 
 - The rough read-time estimate on posts (the reading progress bar stays).
+- The word diff in edit history. Earlier versions of a post show as plain
+  text again, and the extra "Current version" row is gone (the post itself
+  is right there). Stored edits are untouched.
 
 ## [5.96.0] - 2026-11-24
 

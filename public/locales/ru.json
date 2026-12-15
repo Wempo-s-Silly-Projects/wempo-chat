@@ -794,7 +794,6 @@
   "render.deleteThread": "Удалить эту тему",
   "render.dislike": "Дизлайк",
   "render.earlierVersions": "Прежние версии (сначала новые)",
-  "render.currentVersion": "Текущая версия",
   "render.editPost": "Изменить этот пост",
   "render.editPostLabel": "Изменить пост",
   "render.edited": "(изменено)",

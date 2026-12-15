@@ -794,7 +794,6 @@
   "render.deleteThread": "གླེང་མོལ་འདི་བཏོན་གཏང་།",
   "render.dislike": "མི་དགའ།",
   "render.earlierVersions": "ཧེ་མའི་ཐོན་རིམ། (གསར་ཤོས་ཧེ་མ།)",
-  "render.currentVersion": "ད་ལྟོའི་ཐོན་རིམ།",
   "render.editPost": "ཡིག་བཀོད་འདི་ཞུན་དག་འབད།",
   "render.editPostLabel": "ཡིག་བཀོད་ཞུན་དག",
   "render.edited": "(ཞུན་དག་འབད་ཡོདཔ།)",

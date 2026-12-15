@@ -794,7 +794,6 @@
   "render.deleteThread": "このスレッドを削除",
   "render.dislike": "よくないね",
   "render.earlierVersions": "以前のバージョン（新しい順）",
-  "render.currentVersion": "現在のバージョン",
   "render.editPost": "この投稿を編集",
   "render.editPostLabel": "投稿を編集",
   "render.edited": "（編集済み）",

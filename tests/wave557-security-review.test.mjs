@@ -103,7 +103,7 @@ test("thread page: the slow-mode form is built only for staff, the tag editor on
 
 test("no client module touched in v5.53-v5.56 has an HTML sink", () => {
   for (const path of [
-    "public/js/thread-actions.js", "public/js/settings-groups.js", "public/js/word-diff.js",
+    "public/js/thread-actions.js", "public/js/settings-groups.js",
     "public/js/render.js", "public/js/router.js", "public/js/app.js", "public/js/icons.js",
     "public/js/routes/account-nav.js", "public/js/routes/feed.js", "public/js/routes/post.js",
   ]) {

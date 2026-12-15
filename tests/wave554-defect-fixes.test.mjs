@@ -22,18 +22,14 @@
 // were `todo` pins in tests/wave545-security-review.test.mjs and
 // tests/wave549-security-review.test.mjs (now real tests); this file adds the
 // MCP twin and plan/bind pins for M1, the note/saved-search control-character
-// rules for L1, the edit-history diff budget (M2) and the lock upsert's root
-// re-check (L2).
+// rules for L1 and the lock upsert's root re-check (L2). The edit-history
+// diff budget (M2) left with the word diff itself (removed in 5.97.0).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeEnv } from "./helpers/d1.mjs";
 import { call, forgeSession, now, seedPost, seedUser, sha256 } from "./helpers/seed.mjs";
-import { makeFakeDocument } from "./helpers/fake-dom.mjs";
-import { bestOf } from "./helpers/timing.mjs";
 import { D1_MAX_BOUND_PARAMS, THREAD_REPLY_INSERT_SQL, THREAD_REPLY_INSERT_STAGED_SQL } from "../constants.mjs";
 import { SLOW_MODE_CHECK_SQL, SLOW_MODE_INSERT_GUARD_SQL } from "../api/admin-tools.mjs";
-import { DIFF_MAX_WORDS } from "../public/js/word-diff.js";
-import { renderEditHistoryPanel } from "../public/js/render.js";
 
 const AGENT_TOKEN = "w554-agent-token-0123456789abcdefghijklmn";
 
@@ -194,38 +190,6 @@ test("L1: saved-search name and q refuse every C0 control with a 400", async () 
   }
   assert.equal(count(w.db, "saved_searches"), 0);
   assert.equal((await saveSearch(w, { name: "cats", q: "cats" })).status, 201);
-});
-
-// ---------------------------------------------------------------- M2
-
-const words = (n, prefix = "w") => Array.from({ length: n }, (_, i) => prefix + i).join(" ");
-const entriesOf = (panel) => [...panel.children].filter((n) => String(n.className).includes("edit-history-entry"));
-const hasMarks = (entry) => {
-  const walk = (node) => (node.children ? [...node.children] : []).some((child) =>
-    /edit-diff-(ins|del)/.test(String(child.className)) || walk(child));
-  return walk(entry);
-};
-
-test("M2: a post with 100 worst-case edits renders its panel without diffing all of them", () => {
-  const a = words(DIFF_MAX_WORDS);
-  const b = words(DIFF_MAX_WORDS, "v");
-  const edits = Array.from({ length: 100 }, (_, i) => ({ editedAt: "2026-11-21T12:00:00Z", body: i % 2 ? a : b }));
-  let panel;
-  const elapsed = bestOf(() => { panel = renderEditHistoryPanel(makeFakeDocument(), edits, a); }, 3, 1500);
-  const entries = entriesOf(panel);
-  assert.equal(entries.length, 101, "every version still renders");
-  const diffed = entries.filter(hasMarks).length;
-  assert.ok(diffed <= 2, "diffed " + diffed + " of 101");
-  assert.ok(elapsed < 1500, "panel " + elapsed.toFixed(0) + " ms");
-  // Past the budget a version shows its plain full text.
-  assert.equal(entries[100].textContent.endsWith(edits[99].body), true);
-});
-
-test("M2: a panel of many small edits still diffs every version inside the budget", () => {
-  const edits = Array.from({ length: 100 }, (_, i) => ({ editedAt: "2026-11-21T12:00:00Z", body: "the quick fox number " + i }));
-  const panel = renderEditHistoryPanel(makeFakeDocument(), edits, "the quick fox number now");
-  const entries = entriesOf(panel);
-  assert.equal(entries.filter(hasMarks).length, 100, "all but the oldest diff");
 });
 
 // ---------------------------------------------------------------- L2

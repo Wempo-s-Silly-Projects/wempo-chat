@@ -794,7 +794,6 @@
   "render.deleteThread": "删除这个主题帖",
   "render.dislike": "踩",
   "render.earlierVersions": "历史版本（最新的在前）",
-  "render.currentVersion": "当前版本",
   "render.editPost": "编辑这个帖子",
   "render.editPostLabel": "编辑帖子",
   "render.edited": "（已编辑）",

@@ -794,7 +794,6 @@
   "render.deleteThread": "حذف هذا الموضوع",
   "render.dislike": "عدم إعجاب",
   "render.earlierVersions": "النسخ السابقة (الأحدث أولًا)",
-  "render.currentVersion": "النسخة الحالية",
   "render.editPost": "تعديل هذا المنشور",
   "render.editPostLabel": "تعديل المنشور",
   "render.edited": "(معدّل)",

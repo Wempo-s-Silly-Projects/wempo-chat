@@ -794,7 +794,6 @@
   "render.deleteThread": "Supprimer cette discussion",
   "render.dislike": "Je n’aime pas",
   "render.earlierVersions": "Versions précédentes (les plus récentes d’abord)",
-  "render.currentVersion": "Version actuelle",
   "render.editPost": "Modifier ce post",
   "render.editPostLabel": "Modifier le post",
   "render.edited": "(modifié)",

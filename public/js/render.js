@@ -43,7 +43,6 @@ import { createQuoteCardButton } from "./quote-card-action.js";
 import { createRevealSpoilersButton, hasSpoilers } from "./reveal-spoilers.js";
 import { isQotdBody } from "./traditions.js";
 import { createFoldedBody, isLongPost } from "./long-post.js";
-import { DIFF_PANEL_CELL_BUDGET, appendWordDiff, diffWordsWithin } from "./word-diff.js";
 import { avatarSource } from "./profile-identity.js";
 import { applyReaderSafety } from "./reader-safety.js";
 
@@ -836,22 +835,7 @@ export const closeEditForm = (article) => {
 // GET /api/posts/:id/edits, newest first, as plain text rows. Bodies are user
 // content — textContent only, never markup. An empty lineage still renders a
 // muted placeholder so the toggle never feels broken.
-// Word diff (v5.50.0): with the card's current body, a "Current version" row
-// leads; every row then marks its words inserted/deleted against the version
-// before it (the oldest stays plain). Both sides are masked BEFORE the diff,
-// so a spoiler never surfaces on either side; past the diff's word bound the
-// row falls back to the plain full version.
-// Diff budget (v5.54): the whole panel spends at most DIFF_PANEL_CELL_BUDGET
-// LCS cells; a version whose diff would overrun what is left shows plain, so
-// a post with many large edits never freezes the tab.
-function editDiffBody(document, older, newer, budget) {
-  const within = diffWordsWithin(maskSpoilers(older), maskSpoilers(newer), budget);
-  if (!within) return null;
-  const node = appendWordDiff(document, createElement(document, "p", "edit-history-body"), within.runs);
-  return { node, cells: within.cells };
-}
-
-export function renderEditHistoryPanel(document, edits, currentBody) {
+export function renderEditHistoryPanel(document, edits) {
   const panel = createElement(document, "div", "edit-history-panel");
   const title = createElement(document, "p", "edit-history-title", t("render.earlierVersions"));
   panel.append(title);
@@ -859,27 +843,15 @@ export function renderEditHistoryPanel(document, edits, currentBody) {
     panel.append(createElement(document, "p", "edit-history-empty", t("render.noEarlierVersions")));
     return panel;
   }
-  const versions = typeof currentBody === "string" ? [{ current: true, body: currentBody }, ...edits] : edits;
-  let budget = DIFF_PANEL_CELL_BUDGET;
-  versions.forEach((edit, index) => {
+  for (const edit of edits) {
     const entry = createElement(document, "div", "edit-history-entry");
-    let time;
-    if (edit.current) {
-      time = createElement(document, "p", "edit-history-time", t("render.currentVersion"));
-    } else {
-      time = createElement(document, "time", "edit-history-time");
-      time.dateTime = edit.editedAt;
-      stampTime(time, edit.editedAt);
-    }
-    const older = versions[index + 1];
-    const diffed = older && budget > 0
-      ? editDiffBody(document, String(older.body ?? ""), String(edit.body ?? ""), budget)
-      : null;
-    if (diffed) budget -= diffed.cells;
+    const time = createElement(document, "time", "edit-history-time");
+    time.dateTime = edit.editedAt;
+    stampTime(time, edit.editedAt);
     // Earlier versions show as plain text, so their spoilers stay masked.
-    const body = diffed?.node ?? createElement(document, "p", "edit-history-body", maskSpoilers(edit.body));
+    const body = createElement(document, "p", "edit-history-body", maskSpoilers(edit.body));
     entry.append(time, body);
     panel.append(entry);
-  });
+  }
   return panel;
 }

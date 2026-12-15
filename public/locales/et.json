@@ -794,7 +794,6 @@
   "render.deleteThread": "Kustuta see lõim",
   "render.dislike": "Ei meeldi",
   "render.earlierVersions": "Varasemad versioonid (uuemad eespool)",
-  "render.currentVersion": "Praegune versioon",
   "render.editPost": "Muuda seda postitust",
   "render.editPostLabel": "Muuda postitust",
   "render.edited": "(muudetud)",

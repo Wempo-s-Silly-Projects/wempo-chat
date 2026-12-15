@@ -794,7 +794,6 @@
   "render.deleteThread": "ลบกระทู้นี้",
   "render.dislike": "ไม่ชอบ",
   "render.earlierVersions": "เวอร์ชันก่อนหน้า (ใหม่สุดก่อน)",
-  "render.currentVersion": "เวอร์ชันปัจจุบัน",
   "render.editPost": "แก้ไขโพสต์นี้",
   "render.editPostLabel": "แก้ไขโพสต์",
   "render.edited": "(แก้ไขแล้ว)",

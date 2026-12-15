@@ -794,7 +794,6 @@
   "render.deleteThread": "刪除這個討論串",
   "render.dislike": "倒讚",
   "render.earlierVersions": "歷史版本（最新的在前）",
-  "render.currentVersion": "目前版本",
   "render.editPost": "編輯這則貼文",
   "render.editPostLabel": "編輯貼文",
   "render.edited": "（已編輯）",

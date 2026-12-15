@@ -4445,11 +4445,6 @@ mark.search-hit {
 .thread-tldr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .thread-tldr-status:empty { display: none; }
 
-/* Edit history word diff (v5.50.0): marks carry an underline/strike, not
-   color alone, so they read in every theme and without color vision. */
-.edit-diff-ins { text-decoration: underline; text-decoration-thickness: 2px; color: var(--success-ink); background: none; }
-.edit-diff-del { text-decoration: line-through; color: var(--muted); background: none; }
-
 /* Thread page declutter (v5.55, docs/ia-map.md): the root card's row keeps
    Like, Dislike, Share and More; open panels drop below the row at full width
    (order: 1), so the buttons never jump. Icon-only controls inside More show
