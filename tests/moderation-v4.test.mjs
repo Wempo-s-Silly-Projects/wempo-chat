@@ -495,7 +495,7 @@ test("warning: appeal allowed before acknowledging; an open appeal doesn't lift 
 
 test("completeness: every blocked surface calls the publishing gate", () => {
   const files = ["posts-write", "replies", "polls", "chat", "dm-groups", "dm-images", "wall", "profiles", "profile-header",
-    "profile-pin", "user-status", "avatars", "gifs", "tags", "suggestions", "mcp"];
+    "profile-pin", "user-status", "avatars", "gifs", "suggestions", "mcp"];
   for (const name of files) {
     const src = readFileSync(new URL(`../api/${name}.mjs`, import.meta.url), "utf8");
     assert.match(src, /assertCanPublish\(|assertNoUnackedWarning\(/, name);

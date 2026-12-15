@@ -21,8 +21,8 @@
 // v5.57 security review of v5.53-v5.56 (docs/security-reviews/2026-11-22-v5.53-v5.56.md).
 // Pins that lock verified behaviour: the v5.55 menus never hand a staff tool
 // to a guest, member or author (admin and owner both get it); the thread page
-// builds the slow-mode form and the tag editor only for the roles that had
-// them; no client module touched in the range has an HTML sink; a raced
+// builds the slow-mode form only for staff (the tag editor this pinned too
+// left with thread tags on 2026-12-15); no client module touched in the range has an HTML sink; a raced
 // slow-mode refusal over MCP carries the slow-mode text. L3 (fixed in v5.59):
 // a raced, refused reply no longer bumps the thread.
 import { test } from "node:test";
@@ -91,14 +91,11 @@ test("v5.55 menus: guests, members and the author never get a Staff menu or a st
   }
 });
 
-test("thread page: the slow-mode form is built only for staff, the tag editor only for the author and staff", () => {
+test("thread page: the slow-mode form is built only for staff", () => {
   const post = read("public/js/routes/post.js");
   assert.match(post,
     /if \(!post\.parent && \(viewer\?\.role === "owner" \|\| viewer\?\.role === "admin"\)\) \{\s*(\/\/[^\n]*\n\s*)*staffForms\.push\(createSlowModeForm\(/);
   assert.equal((post.match(/createSlowModeForm\(/g) || []).length, 1);
-  assert.match(post, /if \(!canEdit\) return null;\s*return createTagEditor\(/);
-  assert.match(post,
-    /const canEdit = Boolean\(viewer\) && \(isStaffViewer \|\| Number\(post\.author\?\.id\) === Number\(viewer\.id\)\);\s*const \[own, all\]/);
 });
 
 test("no client module touched in v5.53-v5.56 has an HTML sink", () => {

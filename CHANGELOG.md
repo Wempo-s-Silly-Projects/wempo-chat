@@ -24,11 +24,6 @@ The live version is shown at <https://wempos-forum.com/api/version>.
 
 ## [5.97.0]
 
-### Added
-
-- A **Tags** page (`/tags`, in **Browse**) lists every tag on the forum; each
-  opens its tag page.
-
 ### Changed
 
 - Posts have one toolbar above the replies: **Jump to** (latest reply, my
@@ -50,6 +45,12 @@ The live version is shown at <https://wempos-forum.com/api/version>.
 ### Removed
 
 - The rough read-time estimate on posts (the reading progress bar stays).
+- Thread tags are gone: the tag chips and **Edit tags** on threads, the tag
+  pages (`/tag/<name>` and `/tags`, which was in **Browse**), the desk's
+  **Tags** section and the `/api/tags`, `/api/admin/tags` and
+  `/api/posts/:id/tags` endpoints. Migration `0101_drop_thread_tags.sql`
+  drops the `thread_tags` and `forum_tags` tables, so existing tags are
+  deleted when it is applied.
 
 ## [5.96.0] - 2026-11-24
 

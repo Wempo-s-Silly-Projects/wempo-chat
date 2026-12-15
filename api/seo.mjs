@@ -45,7 +45,6 @@ import { BRANDING_DEFAULTS } from "./branding.mjs";
 import { boardHead } from "./boards.mjs";
 import { POST_ROW_SQL, publicReplyCountSql, titleOf } from "./discovery.mjs";
 import { feedPath } from "./feeds.mjs";
-import { findTagBySlug } from "./tags.mjs";
 import { routeForPath } from "../public/js/router.js";
 
 const DESCRIPTION_MAX = 150;
@@ -222,18 +221,6 @@ async function pageHead(request, env, url, site, origin) {
       description: boardHead(route.board).blurb,
       canonical: origin + "/c/" + route.board,
       board: route.board,
-    };
-  }
-  // Thread tags (v5.44): a known tag's label (staff-written, word-filtered,
-  // public) names the page; an unknown slug gets the generic noindexed head.
-  if (route.name === "tag") {
-    const tag = await findTagBySlug(env.FORUM_DB, route.slug).catch(() => null);
-    if (!tag) return { ...generic, canonical: "", noindex: true };
-    return {
-      ...generic,
-      title: `${tag.label} — ${site.name}`,
-      description: `Threads tagged ${tag.label} on ${site.name}.`,
-      canonical: origin + "/tag/" + tag.slug,
     };
   }
   const record = await recordHead(request, env, route, origin, site);

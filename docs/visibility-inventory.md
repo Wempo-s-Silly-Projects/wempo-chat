@@ -43,6 +43,10 @@ fixture's own `/api/session` and `/api/posts/:id` payloads for a guest, a
 member, both pair sides, an admin and the owner, walking the nav reuse cache
 through every sign-in, sign-out and role change. Swept-count floor: 338
 (was 326).
+Thread tags were removed on 2026-12-15 (migration 0101 drops their tables):
+the tag listing, tag page head, a thread's chips and the tag list left the
+sweep, along with the tag writes and the staff tag-listing pass. Swept-count
+floor: 322 (was 338).
 `tests/wave40-cross-route-visibility.test.mjs` and
 `tests/wave40-visibility-routes.test.mjs` are the older sweeps, kept as-is.
 
@@ -124,11 +128,6 @@ through every sign-in, sign-out and role change. Swept-count floor: 338
 | Staff-note writes `POST /api/admin/members/:id/notes`, `DELETE …/notes/:noteId` | api/staff-tools.mjs:170, :197 | S; no member-facing read, export, feed, search, MCP tool or head joins `member_notes` | sweep (`STAFFNOTETXT` forbidden on every route, the noted member's own included); wave 5.52 staff-write pass |
 | DM reaction writes `PUT/DELETE /api/dm/messages/:id/reaction` | api/dm-reactions.mjs:64 | participants only (404 to anyone else, staff included), banned author's message 404, K (403 either way) | wave 5.44 sweep pin; wave544-dm-reactions |
 | DM reactions in the 1:1 thread read | api/chat.mjs:382, api/dm-reactions.mjs:89 | participants only (rides the thread gate), B on reactors, K: the other side's reactions dropped while the pair (or their ban) holds; read-time | wave 5.52 DM reaction pin (both ways + unblock control); mutation-checked |
-| Tag list `/api/tags` | api/tags.mjs:121 | staff-written labels only, no post or member data | sweep (all viewers, new v5.52) |
-| Tag writes `POST /api/admin/tags`, `DELETE /api/admin/tags/:id` | api/tags.mjs:246 | S, word filter at create | wave 5.52 staff-write pass; wave544-thread-tags |
-| A thread's tags `GET/PUT /api/posts/:id/tags` | api/tags.mjs:181 | GET: H B K via `canViewPost` (404); PUT: root, author or staff, `canViewPost` first | sweep (chips on the public root); wave 5.44 sweep pin (hidden, banned, pair = 404) |
-| Tag listing `/api/tags/:slug/posts` | api/tags.mjs:218 | H B K roots (`banFilterSql`, `viewablePostSql`, `viewerBlockFilterSql`); hidden off for staff too (public face); reply tally viewer-aware; M | sweep (all viewers); wave 5.44 sweep pin; wave 5.52 staff pass |
-| Tag page head `/tag/:slug` | api/seo.mjs:208 | label only, unknown slug = generic noindexed head | sweep (all viewers); wave 5.52 staff pass |
 | Thread mute writes `PUT/DELETE /api/posts/:id/mute` | api/thread-mutes.mjs:51 | O; H B K via `canViewPost` (404, no write); roots only | wave 5.52 mute pass (hidden, banned, pair both ways); mutation-checked; wave546-thread-mutes |
 | `viewerMuted` on the thread detail | api/posts-feed.mjs:568 | O (caller's own PK probe; guests no field) | wave 5.52 mute pass (5 other viewers incl. owner + admin read false) |
 | Thread mute in every fan-out (`mutedThreadSql`) | api/notifications.mjs:65 (insert :88), api/follows.mjs:77 | write-side only; the muted recipient gets no row; label-only rows never match | wave 5.52 mute pass (fan-out control); wave546 |

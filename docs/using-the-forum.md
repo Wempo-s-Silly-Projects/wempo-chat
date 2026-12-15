@@ -38,7 +38,7 @@ does not); left unticked it works with every app.
 The header at the top of every page has:
 
 - the forum's name, which takes you home,
-- **Browse**: Suggestions, Deleted posts, Leaderboard, Rules and Tags,
+- **Browse**: Suggestions, Deleted posts, Leaderboard and Rules,
 - **Saved posts**, **My posts**, **Account settings** and the notification
   bell (when you're signed in),
 - **Account**: your profile, the keyboard shortcuts list and **Sign out**
@@ -89,8 +89,6 @@ page always shows the whole thing.
   time, from 1 hour to 30 days; the poll shows "Closes in …" and stops taking
   votes when the time comes. The thread's author and staff can change or
   clear the closing time while the poll is open.
-- **Tags**: on your own thread, **Edit tags** (in **More**, under **This
-  post**) lets you add up to 3 of the tags the staff have created.
 - **TL;DR**: on your own thread you can add a short summary (up to 280
   characters). It shows in a **TL;DR** box above the replies. Save an empty
   box to remove it.
@@ -113,16 +111,14 @@ The first post of a thread keeps four buttons: **Like**, **Dislike**,
 - **Reading**: Read aloud, Show spoilers, Download as text.
 - **Following**: Subscribe, Mute thread, Save post.
 - **Sharing**: Copy link, and a link to the post.
-- **This post**: Edit, Delete, Report and Edit tags (when they apply to you).
+- **This post**: Edit, Delete and Report (when they apply to you).
 
 Menus open with their button and close with Esc, which puts you back on the
 button.
 
 Other things you'll find on a thread:
 
-- **Tags** and the **TL;DR** sit with the first post. Each tag opens its own
-  page, `/tag/<name>`, listing the threads with that tag, newest first.
-  **Tags** in **Browse** (`/tags`) lists every tag on the forum.
+- The **TL;DR** sits with the first post.
 - Replies you haven't seen yet get a **New** mark, with a button to jump to
   where you left off.
 - A small strip above the replies shows how many people are talking and a
