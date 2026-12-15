@@ -7,12 +7,12 @@ who want to know every trick.
 ## Guests: looking around
 
 You don't need an account to read. Guests can browse every board, open
-threads, search, and see profiles, the Rules page and the leaderboard.
+posts, search, and see profiles, the Rules page and the leaderboard.
 
-To post, reply, react, chat or subscribe to threads, you'll need an account.
+To post, reply, react, chat or subscribe to posts, you'll need an account.
 
 Prefer a feed reader? The forum has RSS feeds: `/feed.xml` for the newest
-public threads, and `/c/<board>/feed.xml` for one board. Most feed readers
+public posts, and `/c/<board>/feed.xml` for one board. Most feed readers
 find them on their own when you give them the forum's address.
 
 ## Getting an account and signing in
@@ -56,15 +56,15 @@ language menu.
 |---|---|
 | General | Everyday chatter about whatever's on your mind |
 | Game development | Devlogs, works in progress, and hangout builds |
-| Showcase | Show off what you made. Opens with an image gallery of its threads |
+| Showcase | Show off what you made. Opens with an image gallery of its posts |
 | Help & Bugs | Something broke or you're stuck? Ask here |
 | Suggestions | Ideas for the forum, ranked by votes (likes minus dislikes) with #1, #2... numbers. Admins can mark them resolved or declined |
 | Updates | Site news from the admins. Everyone can read and reply; only admins can post |
 
-The front page and each board have two views: **Active** (threads with recent
-replies come first) and **Newest** (threads in the order they were started).
-The feed shows 20 threads at a time; **Load older posts** brings the next 20.
-Very long posts are folded in the feed behind **Show more**, but the thread
+The front page and each board have two views: **Active** (posts with recent
+replies come first) and **Newest** (posts in the order they were written).
+The feed shows 20 posts at a time; **Load older posts** brings the next 20.
+Very long posts are folded in the feed behind **Show more**, but the post
 page always shows the whole thing.
 
 ## Writing posts and replies
@@ -83,13 +83,13 @@ page always shows the whole thing.
 - **Images**: attach up to three images (JPEG, PNG, WebP or GIF, 10 MiB or
   less each), paste or drag them into the box, or pick from the community
   **GIF gallery**. Images are checked by the mods before they show publicly.
-- **Polls**: attach a poll to a new thread. A live preview shows it as you
+- **Polls**: attach a poll to a new post. A live preview shows it as you
   type, and you'll get a warning if two options say the same thing. Voters
   can change their vote while the poll is open. You can also pick a closing
   time, from 1 hour to 30 days; the poll shows "Closes in …" and stops taking
-  votes when the time comes. The thread's author and staff can change or
+  votes when the time comes. The post's author and staff can change or
   clear the closing time while the poll is open.
-- **TL;DR**: on your own thread you can add a short summary (up to 280
+- **TL;DR**: on your own post you can add a short summary (up to 280
   characters). It shows in a **TL;DR** box above the replies. Save an empty
   box to remove it.
 - **Quoting**: select part of a reply before pressing **Quote** to quote just
@@ -103,20 +103,20 @@ page always shows the whole thing.
   (underlined) and removed (struck through) in each version. Cancelling an
   edit after you've changed something asks before throwing your changes away.
 
-## Reading threads
+## Reading posts
 
-The first post of a thread keeps four buttons: **Like**, **Dislike**,
+A post keeps four buttons: **Like**, **Dislike**,
 **Share** and **More**. **More** holds everything else, in groups:
 
 - **Reading**: Read aloud, Show spoilers, Download as text.
-- **Following**: Subscribe, Mute thread, Save post.
+- **Following**: Subscribe, Mute post, Save post.
 - **Sharing**: Copy link, and a link to the post.
 - **This post**: Edit, Delete and Report (when they apply to you).
 
 Menus open with their button and close with Esc, which puts you back on the
 button.
 
-Other things you'll find on a thread:
+Other things you'll find on a post:
 
 - The **TL;DR** sits with the first post.
 - Replies you haven't seen yet get a **New** mark, with a button to jump to
@@ -125,16 +125,16 @@ Other things you'll find on a thread:
   link to the most-liked reply.
 - One toolbar sits above the replies. **Jump to** opens **Jump to latest
   reply**, **Jump to my reply**, **Next reply from the author** and **Back to
-  the first post** (each when it applies); threads with 8 or more replies
+  the post** (each when it applies); posts with 8 or more replies
   also list every reply there, with its author and how long ago it was
   posted. Whether Jump to is open is remembered in this browser until you
   sign out. **Fold all replies** and **Filter replies** sit beside it.
-- Replies from the thread's starter carry an **Author** chip; your own posts
+- Replies from the post's author carry an **Author** chip; your own replies
   carry a **You** chip. Members who joined in the last 7 days carry a
   **New 👋** chip.
 - **Fold** a reply (or **Fold all replies**, in the toolbar) to shrink it to
   its author line.
-- **Filter replies**: on threads with three or more replies, type a word to
+- **Filter replies**: on posts with three or more replies, type a word to
   show only the replies that mention it.
 - **Show spoilers** uncovers every spoiler in a post at once.
 - **Read aloud** reads a post to you, using only voices that run on your own
@@ -143,23 +143,23 @@ Other things you'll find on a thread:
   the arrow buttons or arrow keys.
 - Copy a link to any post or reply in one click. Code blocks have a copy
   button too.
-- **Locked threads** say "This thread is locked" and have no reply box. You
+- **Locked posts** say "This post is locked" and have no reply box. You
   can still read them and react.
-- **Slow mode**: a thread may say "Slow mode: one reply every …". If you
+- **Slow mode**: a post may say "Slow mode: one reply every …". If you
   reply again too soon you're asked to wait.
 
-### Sharing a thread
+### Sharing a post
 
 **Share** opens your device's share menu when it has one. Otherwise it opens
 a small menu: copy the link, or share to X, Bluesky, Reddit or your own
-Mastodon server. Only the thread's address and title go into the link, and
+Mastodon server. Only the post's address and title go into the link, and
 nothing is loaded from those sites. The Mastodon server you type is
 remembered in this browser until you sign out.
 
 ### Keyboard shortcuts
 
-Once you're inside a thread, **J** and **K** move to the next and previous
-post. The **Keyboard shortcuts** link beside that hint (also in the
+Once you're inside a post, **J** and **K** move to the next and previous
+reply. The **Keyboard shortcuts** link beside that hint (also in the
 **Account** menu) lists every key the forum knows, including Ctrl+Enter, the
 image viewer's arrow keys, and Esc.
 
@@ -173,13 +173,13 @@ image viewer's arrow keys, and Esc.
   folder** on a saved post, or open a folder to rename it, delete it or take
   posts out. Deleting a folder keeps its posts saved. Only you see your
   folders.
-- **Subscribe to this thread** to get notified about new replies (unsubscribe
+- **Subscribe to this post** to get notified about new replies (unsubscribe
   the same way).
-- **Mute thread** stops every notification that comes from that thread
-  (replies, @mentions, new-thread alerts) until you unmute it. Nobody else is
+- **Mute post** stops every notification that comes from that post
+  (replies, @mentions, new-post alerts) until you unmute it. Nobody else is
   affected.
 - **Follow a member** with the **Follow** button on their profile. You get a
-  notification when they start a new public thread. You can follow up to 200
+  notification when they write a new public post. You can follow up to 200
   members, and nobody else can see who you follow or who follows you.
 
 ## Searching
@@ -198,9 +198,9 @@ Type in the search box in the header. On the results page you can:
 
 ## Notifications
 
-Replies, mentions, wall posts, new threads from members you follow and
+Replies, mentions, wall posts, new posts from members you follow and
 friends who joined with your invite link land in the bell. Several replies
-on the same thread are grouped into one row. The Notifications page groups
+on the same post are grouped into one row. The Notifications page groups
 everything under Today, Yesterday and Earlier, shows when each one arrived,
 and has an **Unread only** checkbox.
 
@@ -232,8 +232,8 @@ Staff and Members. More detail: [Chat and Who's Online](chat-widget.md).
 ## Your profile
 
 Your profile shows your avatar, bio, socials, a "Member since"
-date, your recent threads, and your milestone badge. Badges go by how much
-you've written (threads started plus replies):
+date, your recent posts, and your milestone badge. Badges go by how much
+you've written (posts plus replies):
 
 | Badge | Contributions |
 |---|---|
@@ -249,8 +249,8 @@ More things you can do on your own profile:
 
 - **Status**: up to 60 characters and one emoji, shown under your name. Pick
   when it clears (never, 1 hour, 4 hours, today or 1 week).
-- **Pin to profile**: pin one of your own public threads to the top of your
-  profile from your recent threads. **Unpin** removes it.
+- **Pin to profile**: pin one of your own public posts to the top of your
+  profile from your recent posts. **Unpin** removes it.
 
 On someone else's profile, signed-in members can **Follow** them and keep
 **Your private note** about them (up to 280 characters). Only you can ever see
@@ -262,10 +262,10 @@ avatars and profile CSS are reviewed by the mods before they show publicly.
 
 ## Community traditions
 
-- **Question of the Day**: the owner posts a thread starting with "QOTD". It
+- **Question of the Day**: the owner writes a post starting with "QOTD". It
   gets a QOTD chip, and the highlights card on the home page shows it as
   **Today's question**, with a **You answered** chip once you've replied.
-- **Staff pick**: staff can choose one Showcase thread as the **Staff pick ⭐**.
+- **Staff pick**: staff can choose one Showcase post as the **Staff pick ⭐**.
   It sits at the top of the Showcase gallery.
 - **Newest members**: the highlights card on the home page lists the five
   newest members, so you can say hi.
@@ -292,8 +292,8 @@ section** list, and four groups:
     title is hidden on this device. Off until you turn it on. The optional
     unread count in the browser tab title is switched on here too.
   - **Notification types**: one checkbox for each kind of notification
-    (replies to your posts, replies in threads you subscribed to, mentions in
-    posts, mentions in chat, new threads from members you follow, friends who
+    (replies to your posts, replies on posts you subscribed to, mentions in
+    posts, mentions in chat, new posts from members you follow, friends who
     joined with your invite link). Everything starts ticked.
 - **People & privacy**:
   - **Blocks**: members you've blocked. Their posts and messages stay out of
@@ -315,7 +315,7 @@ translated, so write in whatever language you like.)
 ### Download my data
 
 **Download my data** saves a file with what you wrote and set: your profile,
-posts and replies, saved posts, followed threads, blocks, wall posts you wrote,
+posts and replies, saved posts, followed posts, blocks, wall posts you wrote,
 the direct messages you sent, your reactions on direct messages, your private
 notes, your saved searches and the TL;DR summaries you wrote. It never
 includes passwords, two-factor secrets, sign-in sessions, network addresses,
@@ -325,7 +325,7 @@ included).
 ### Signing out
 
 Signing out clears your drafts, read marks, pinned and muted chats, GIF
-recents, recent searches, the thread outline setting, quiet hours, your
+recents, recent searches, the post outline setting, quiet hours, your
 Mastodon server and dismissed cards from this browser. Device settings like
 theme, text size and language stay.
 
@@ -346,7 +346,7 @@ theme, text size and language stay.
 
 The forum keeps private visit totals so the people who run it can see how
 it is used. For each day it counts how many times each kind of page was
-opened (the home page, a thread, a profile, a board...) and, when you arrive
+opened (the home page, a post, a profile, a board...) and, when you arrive
 from another site, the name of that site (just the name, never the page you
 came from). That's all. It does not store your IP address, your account,
 your browser details or the address of the page you opened, it sets no

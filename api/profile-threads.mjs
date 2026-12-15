@@ -45,7 +45,7 @@ export async function handleProfileThreadsRoute(request, env, url, path, method)
   const viewer = session && session.user ? session.user : null;
   if (viewer && !isStaff(viewer) && Number(viewer.id) !== authorId &&
     (await blockPairExists(env, viewer.id, authorId))) {
-    throw new HttpError(403, "Those threads are not available.");
+    throw new HttpError(403, "Those posts are not available.");
   }
   const rows = (await env.FORUM_DB.prepare(
     "SELECT p.id, p.body, p.board, p.created_at FROM posts p " +

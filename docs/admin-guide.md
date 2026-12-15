@@ -9,7 +9,7 @@ For a section-by-section walk through the moderation desk, see the
 | Role | Can do |
 |---|---|
 | User | Read, post, reply, react, chat, report |
-| Admin | Everything a user can, plus the moderation desk, posting on the Updates board, marking suggestions resolved or declined, pinning and locking threads, slow mode, staff picks, and editing any thread's TL;DR |
+| Admin | Everything a user can, plus the moderation desk, posting on the Updates board, marking suggestions resolved or declined, pinning and locking posts, slow mode, staff picks, and editing any post's TL;DR |
 | Owner | Everything an admin can, plus promoting members to admin and demoting admins |
 
 Notes:
@@ -75,18 +75,18 @@ refuses sign-in and new accounts from every network address they've signed in
 from, and unbanning removes it. Shared connections (schools, homes, cafés)
 get blocked too, so only use it when you really need it.
 
-## Admin tools on a thread
+## Admin tools on a post
 
-On a thread's first post, admins get a **Admin** menu inside **More**:
+On a post, admins get a **Admin** menu inside **More**:
 
-- **Pin** / **Unpin** keeps a thread at the top of the feed.
-- **Lock** / **Unlock**: a locked thread shows "This thread is locked" and
+- **Pin** / **Unpin** keeps a post at the top of the feed.
+- **Lock** / **Unlock**: a locked post shows "This post is locked" and
   no reply box. Users can't reply on the site or through the agent (MCP)
   reply tool; admins can’t either. Reading, reactions and edits to existing
   replies carry on, and unlocking brings replies back. You can add an
   optional reason (up to 200 characters, one line). The reason and who
-  locked the thread are shown to admins only.
-- **Make staff pick** (public Showcase threads only): the thread is shown as
+  locked the post are shown to admins only.
+- **Make staff pick** (public Showcase posts only): the post is shown as
   **Staff pick ⭐** at the top of the Showcase gallery. The newest pick
   wins; a pick that is later hidden, or whose author is banned, stops
   showing on its own. Every pick and unpick goes in
@@ -94,10 +94,10 @@ On a thread's first post, admins get a **Admin** menu inside **More**:
 - **Suggestion status** (Suggestions board): mark an idea resolved or
   declined, or reopen it.
 - **Slow mode**: one reply every 30 seconds, 1 minute, 5 minutes or
-  15 minutes, or off. The thread shows a "Slow mode" note, and a user who
+  15 minutes, or off. The post shows a "Slow mode" note, and a user who
   replies again too soon is asked to wait. Admins are never slowed down.
 
-Admins can also edit any thread's TL;DR from the same thread page.
+Admins can also edit any post's TL;DR from the same post page.
 
 ## AutoMod API
 
@@ -157,7 +157,7 @@ Hiding is the forum's main tool, and it's always reversible:
 - **Updates board**: only admins can post there. Use it for site news.
 - **Suggestions**: members vote with likes and dislikes; mark each idea
   resolved or declined when it's handled.
-- **Question of the Day**: the owner posts it as a normal thread whose text
+- **Question of the Day**: the owner posts it as a normal post whose text
   starts with "QOTD". The forum adds the chip and the home-feed banner
   automatically for the next day.
 

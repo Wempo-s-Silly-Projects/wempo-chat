@@ -192,15 +192,15 @@ async function handleThreadPinRoute(request, env, url, path, method) {
   await assertNotBanned(env, session.user.id);
   const threadId = Number(match[1]);
   if (!Number.isSafeInteger(threadId) || threadId < 1) {
-    throw new HttpError(404, "Thread not found.");
+    throw new HttpError(404, "That post could not be found.");
   }
   const thread = await db.prepare(
     "SELECT id, parent_id, pinned_at FROM posts WHERE id = ? LIMIT 1",
   ).bind(threadId).first();
-  if (!thread) throw new HttpError(404, "Thread not found.");
+  if (!thread) throw new HttpError(404, "That post could not be found.");
   // Root-only: a reply has no pin of its own.
   if (thread.parent_id !== null && thread.parent_id !== undefined) {
-    throw new HttpError(400, "Only thread roots can be pinned.");
+    throw new HttpError(400, "Only a post can be pinned, not a reply.");
   }
   const now = nowSeconds();
   if (match[2] === "pin") {
@@ -213,7 +213,7 @@ async function handleThreadPinRoute(request, env, url, path, method) {
     ).bind(now, threadId).run();
     if (Number(result.meta?.changes) !== 1) {
       if (!(await db.prepare("SELECT id FROM posts WHERE id = ? LIMIT 1").bind(threadId).first())) {
-        throw new HttpError(404, "Thread not found.");
+        throw new HttpError(404, "That post could not be found.");
       }
       throw new HttpError(409, "This thread is already pinned.");
     }
@@ -225,7 +225,7 @@ async function handleThreadPinRoute(request, env, url, path, method) {
   if (Number(result.meta?.changes) !== 1) {
     // Same 0-change ambiguity as the pin above.
     if (!(await db.prepare("SELECT id FROM posts WHERE id = ? LIMIT 1").bind(threadId).first())) {
-      throw new HttpError(404, "Thread not found.");
+      throw new HttpError(404, "That post could not be found.");
     }
     throw new HttpError(409, "This thread is not pinned.");
   }

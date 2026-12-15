@@ -123,10 +123,10 @@ export async function handleThreadSummaryRoutes(request, env, url, path, method)
   if (!Number.isSafeInteger(postId) || postId < 1) throw notFound();
   const post = await viewableRoot(env, postId, user);
   if (post.parent_id !== null && post.parent_id !== undefined) {
-    throw new HttpError(400, "Only a thread's first post can have a TL;DR.");
+    throw new HttpError(400, "Only a post can have a TL;DR, not a reply.");
   }
   if (Number(post.author_id) !== Number(user.id) && !isStaff(user)) {
-    throw new HttpError(403, "Only the thread's author or staff can change its TL;DR.");
+    throw new HttpError(403, "Only the post's author or staff can change its TL;DR.");
   }
   if (method === "PUT") return writeSummary(request, env, postId, user);
   await env.FORUM_DB.prepare(SUMMARY_DELETE_SQL).bind(postId).run();

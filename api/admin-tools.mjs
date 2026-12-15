@@ -41,7 +41,7 @@ import { HttpError, json, rateLimit, readJson, requiredText } from "./core/http.
 export const MEMBER_NOTE_MAX = 500;
 export const MEMBER_NOTES_LIMIT = 50;
 export const SLOW_MODE_CHOICES = Object.freeze([30, 60, 300, 900]);
-export const SLOW_MODE_REFUSAL = "Slow mode is on in this thread. Wait a little before replying again.";
+export const SLOW_MODE_REFUSAL = "Slow mode is on for this post. Wait a little before replying again.";
 
 const NOTES_ROUTE = /^\/api\/admin\/members\/([0-9]{1,15})\/notes$/;
 const NOTE_ROUTE = /^\/api\/admin\/members\/([0-9]{1,15})\/notes\/([0-9]{1,15})$/;
@@ -98,9 +98,9 @@ async function setSlowMode(request, env, postId, session) {
   }
   const db = env.FORUM_DB;
   const thread = await db.prepare("SELECT id, parent_id FROM posts WHERE id = ? LIMIT 1").bind(postId).first();
-  if (!thread) throw new HttpError(404, "Thread not found.");
+  if (!thread) throw new HttpError(404, "That post could not be found.");
   if (thread.parent_id !== null && thread.parent_id !== undefined) {
-    throw new HttpError(400, "Only thread roots can have slow mode.");
+    throw new HttpError(400, "Only a post can have slow mode, not a reply.");
   }
   await db.prepare(
     "INSERT INTO thread_slowmode (post_id, seconds, set_by, set_at) VALUES (?, ?, ?, ?) " +
@@ -111,7 +111,7 @@ async function setSlowMode(request, env, postId, session) {
 
 async function clearSlowMode(env, postId) {
   const removed = await env.FORUM_DB.prepare("DELETE FROM thread_slowmode WHERE post_id = ?").bind(postId).run();
-  if (Number(removed.meta?.changes) < 1) throw new HttpError(409, "Slow mode is not on for this thread.");
+  if (Number(removed.meta?.changes) < 1) throw new HttpError(409, "Slow mode is not on for this post.");
   return json({ ok: true, slowModeSeconds: null });
 }
 

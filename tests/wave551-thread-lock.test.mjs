@@ -272,7 +272,7 @@ test("POST_SELECT gains only a bind-free `locked` subquery; its bind count stays
 
 test("the 423 status and the thread_locked code are pinned", () => {
   assert.equal(THREAD_LOCK_STATUS, 423);
-  assert.equal(ERROR_CODES.thread_locked, "This thread is locked. Only staff can reply.");
+  assert.equal(ERROR_CODES.thread_locked, "This post is locked. Only staff can reply.");
 });
 
 // ---------------------------------------------------------------- cascades

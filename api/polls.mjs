@@ -109,7 +109,7 @@ async function pollForWrite(request, env, path) {
   const post = await postById(env, postId, session.user.id);
   if (!(await canViewPost(env, post, session.user))) throw new HttpError(404, "Post not found.");
   const poll = await env.FORUM_DB.prepare(POLL_BY_POST_SQL).bind(postId).first();
-  if (!poll) throw new HttpError(404, "That thread has no poll.");
+  if (!poll) throw new HttpError(404, "That post has no poll.");
   return { session, post, poll };
 }
 
@@ -186,13 +186,13 @@ async function handlePollCreateRoute(request, env, url, path, method) {
     if (!(await canViewPost(env, post, session.user))) throw new HttpError(404, "Post not found.");
     // Root-only: a poll lives on the thread root, like boards and pins.
     if (post.parent_id !== null && post.parent_id !== undefined) {
-      throw new HttpError(400, "Only thread roots can carry a poll.");
+      throw new HttpError(400, "Only a post can carry a poll, not a reply.");
     }
     if (Number(post.author_id) !== session.user.id) {
-      throw new HttpError(403, "Only the author can add a poll to this thread.");
+      throw new HttpError(403, "Only the author can add a poll to this post.");
     }
     const existing = await db.prepare(POLL_BY_POST_SQL).bind(postId).first();
-    if (existing) throw new HttpError(409, "This thread already has a poll.");
+    if (existing) throw new HttpError(409, "This post already has a poll.");
     const body = await readJson(request);
     if (!Array.isArray(body.options)) {
       throw new HttpError(400, "Enter the poll options as a list.");
@@ -250,7 +250,7 @@ async function handlePollVoteRoute(request, env, url, path, method) {
     const post = await postById(env, postId, session.user.id);
     if (!(await canViewPost(env, post, session.user))) throw new HttpError(404, "Post not found.");
     const poll = await db.prepare(POLL_BY_POST_SQL).bind(postId).first();
-    if (!poll) throw new HttpError(404, "That thread has no poll.");
+    if (!poll) throw new HttpError(404, "That post has no poll.");
     await assertPollOpen(db, poll, postId);
     const body = await readJson(request);
     const optionId = Number(body.optionId);
