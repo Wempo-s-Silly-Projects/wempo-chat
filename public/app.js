@@ -37,7 +37,6 @@ const T = {
   signOut: "sign out",
   ssoSignIn: "employee? sign in with Wempo Accounts",
   doorText: "you're reading along. sign in to chat :3",
-  newHere: "new here? make an account",
   username: "username",
   password: "password",
   passwordHint: "12 characters or more",
@@ -249,7 +248,8 @@ function renderWho() {
   const who = $("who");
   if (!state.me) {
     who.replaceChildren(
-      h("button", { type: "button", class: "secondary", onclick: () => signDialog("signin") }, T.signIn),
+      h("button", { type: "button", class: "primary", onclick: () => signDialog("signin") }, T.signIn),
+      h("button", { type: "button", onclick: () => signDialog("signup") }, T.signUp),
     );
     return;
   }
@@ -427,7 +427,8 @@ function renderRoomHead() {
   door.hidden = Boolean(state.me);
   if (!state.me) {
     door.replaceChildren(h("span", {}, T.doorText),
-      h("button", { type: "button", class: "link", onclick: () => signDialog("signup") }, T.newHere));
+      h("button", { type: "button", class: "primary", onclick: () => signDialog("signin") }, T.signIn),
+      h("button", { type: "button", onclick: () => signDialog("signup") }, T.signUp));
   }
 }
 
