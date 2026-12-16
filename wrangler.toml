@@ -6,7 +6,11 @@
 name = "wempos-chat-beta"
 main = "src/worker.mjs"
 compatibility_date = "2026-12-01"
-workers_dev = true
+# Home: chat.wempos-forum.com (Cloudflare custom domain, same account).
+workers_dev = false
+routes = [
+  { pattern = "chat.wempos-forum.com", custom_domain = true },
+]
 
 [assets]
 directory = "public"
