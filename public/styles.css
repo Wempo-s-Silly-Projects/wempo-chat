@@ -130,6 +130,8 @@ button:hover:not(:disabled) { background: var(--quiet-hover); transform: transla
 button:disabled { cursor: not-allowed; opacity: 0.62; }
 button[type="submit"], button.primary { border-color: var(--ink); color: white; background: var(--green); }
 button[type="submit"]:hover:not(:disabled), button.primary:hover:not(:disabled) { background: var(--green-dark); }
+button.secondary { border-color: var(--ink); color: var(--on-yellow); background: var(--yellow); }
+button.secondary:hover:not(:disabled) { background: var(--yellow-hover); }
 button.danger { border-color: var(--ink); color: white; background: var(--coral); }
 button.danger:hover:not(:disabled) { background: var(--coral-dark); }
 button.link {
