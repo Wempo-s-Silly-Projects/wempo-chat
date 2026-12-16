@@ -752,7 +752,7 @@ test("forum link: start, come back with a code, and the link is made", async () 
 
   const start = await post(env, "/api/link/forum", c.alice);
   const state = new URL(start.body.url).searchParams.get("state");
-  assert.match(start.body.url, /^https:\/\/forum\.example\/link\/wempo-chat\?state=/);
+  assert.match(start.body.url, /^https:\/\/forum\.example\/api\/chat-link\/start\?state=/);
   assert.equal((await env.CHAT_DB.prepare("SELECT COUNT(*) AS n FROM link_states WHERE state_hash = ?").bind(state).first()).n, 0, "only the hash is stored");
 
   // Someone else can't spend alice's state, and a bad code burns it.

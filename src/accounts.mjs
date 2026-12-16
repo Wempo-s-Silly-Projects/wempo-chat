@@ -109,7 +109,7 @@ async function rename(request, env) {
 
 // ---- linking a Wempo's Forum account (optional, one to one, undoable) ----
 // 1. POST /api/link/forum makes a one-time state and answers the forum URL
-//    to visit. 2. The forum (signed in there) asks "link?", then sends the
+//    to visit. 2. The forum checks who's signed in there, then sends the
 //    browser back to the callback with a one-time code. 3. The callback
 //    trades state + code with the forum, server to server, for the forum
 //    user id. Linking is what claims imported history; no row is rewritten.
@@ -128,7 +128,7 @@ async function startForumLink(request, env) {
     env.CHAT_DB.prepare("INSERT INTO link_states (state_hash, account_id, expires_at) VALUES (?, ?, ?)")
       .bind(await sha256Hex(state), account.id, now + LINK_STATE_TTL_SECONDS),
   ]);
-  return json({ url: `${env.FORUM_ORIGIN}/link/wempo-chat?state=${state}` });
+  return json({ url: `${env.FORUM_ORIGIN}/api/chat-link/start?state=${state}` });
 }
 
 // The server-to-server leg. A service binding (FORUM) is used when there is

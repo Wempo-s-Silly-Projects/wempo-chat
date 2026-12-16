@@ -101,6 +101,8 @@ const T = {
     failed: "couldn't link that forum account. try again?",
     signed_out: "sign in to Wempo Chat first, then link.",
     off: "forum linking isn't set up here yet.",
+    forum_signed_out: "you're not signed in on Wempo's Forum. sign in there, then come back and link again.",
+    forum_refused: "the forum said no for that account (banned, or it still needs Accounts v2).",
   },
 };
 
