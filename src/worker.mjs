@@ -19,12 +19,12 @@
 // SPDX-FileCopyrightText: 2026 ItsWempo
 
 import { handleAccountRoutes } from "./accounts.mjs";
-import { handleDmRoutes, handleLobbyRoutes } from "./chat.mjs";
+import { handleChatRoutes } from "./chat.mjs";
 import { errorResponse, json } from "./core.mjs";
 // Wempo Chat Worker entry: /api/* goes to the route modules, everything else
 // is served from public/ by the ASSETS binding.
 
-const ROUTES = [handleAccountRoutes, handleLobbyRoutes, handleDmRoutes];
+const ROUTES = [handleAccountRoutes, handleChatRoutes];
 
 export async function handleApi(request, env) {
   const url = new URL(request.url);
