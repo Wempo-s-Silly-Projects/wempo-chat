@@ -75,7 +75,7 @@ const T = {
   unnamedGroup: "group chat",
   delete: "delete",
   older: "load older messages",
-  emptyRoom: "nothing here yet. say hi!",
+  emptyRoom: "nothing here yet. say hi :3",
   fromForum: "from the forum",
   forumSomeone: "someone from the forum",
   owner: "owner",
