@@ -184,12 +184,13 @@ async function unlinkForum(request, env) {
 // ---- employees: sign in with Wempo Accounts ----
 // Wempo Accounts sends the browser back with ?wt=<one-time code>; the page
 // posts it here and this trades it, over the ACCOUNTS_WORKER binding, for
-// { userId, username, role }. Wempo Accounts' roles are the forum's stored
-// ones: 'admin' is the owner, 'moderator' is an admin. Anyone else isn't an
+// { userId, username, role }. Wempo Accounts answers with the PUBLIC role
+// names (its api/core/roles.mjs publicRole): 'owner', 'admin' or 'user', not
+// the forum's stored ones. Only these two exact names count; anyone else isn't an
 // employee, so they don't get in this way (and an account that used to be
 // one drops back to member).
 
-const SSO_ROLES = { admin: "owner", moderator: "admin" };
+const SSO_ROLES = Object.freeze({ owner: "owner", admin: "admin" });
 const SSO_REFUSED = new HttpError(401, "sso_refused", "that sign-in link has expired. sign in again?");
 
 async function redeemSsoCode(env, code) {
@@ -228,7 +229,7 @@ async function ssoSignIn(request, env) {
   if (typeof wt !== "string" || !/^[0-9a-f]{64}$/i.test(wt)) throw SSO_REFUSED;
   const employee = await redeemSsoCode(env, wt.toLowerCase());
   if (!employee) throw SSO_REFUSED;
-  const role = SSO_ROLES[employee.role] ?? "member";
+  const role = Object.hasOwn(SSO_ROLES, employee.role) ? SSO_ROLES[employee.role] : "member";
   const subject = `wempo-accounts:${employee.userId}`;
   const db = env.CHAT_DB;
   let row = await db.prepare("SELECT * FROM accounts WHERE sso_subject = ?").bind(subject).first();

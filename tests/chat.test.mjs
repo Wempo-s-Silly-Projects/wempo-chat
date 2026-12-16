@@ -816,10 +816,10 @@ const ticket = (letter) => letter.repeat(64);
 
 test("sso: employees get an admin account, the owner gets owner, and it follows Wempo Accounts", async () => {
   const tickets = {
-    [ticket("a")]: { userId: 1, username: "wempo", role: "admin" },
-    [ticket("b")]: { userId: 2, username: "helper", role: "moderator" },
-    [ticket("c")]: { userId: 3, username: "rando", role: "member" },
-    [ticket("d")]: { userId: 2, username: "helper", role: "member" },
+    [ticket("a")]: { userId: 1, username: "wempo", role: "owner" },
+    [ticket("b")]: { userId: 2, username: "helper", role: "admin" },
+    [ticket("c")]: { userId: 3, username: "rando", role: "user" },
+    [ticket("d")]: { userId: 2, username: "helper", role: "user" },
   };
   const env = ssoEnv(tickets);
   await signUp(env, "helper"); // the name is already taken by a normal account
