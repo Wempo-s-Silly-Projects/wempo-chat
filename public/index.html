@@ -1,14 +1,53 @@
 <!doctype html>
+<!--
+  SPDX-FileCopyrightText: 2026 ItsWempo
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Wempo Chat</title>
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/app.js"></script>
 </head>
 <body>
-<main>
-<h1>Wempo Chat</h1>
-<p>coming soon :3</p>
-</main>
+<header class="top">
+  <button id="menu" class="icon" type="button" aria-label="conversations" aria-controls="side">☰</button>
+  <h1>Wempo Chat <span class="beta">beta</span></h1>
+  <div id="who" class="who"></div>
+</header>
+
+<div class="shell">
+  <nav id="side" class="side" aria-label="conversations">
+    <ul id="rooms" class="rooms"></ul>
+    <section class="online" aria-labelledby="online-title">
+      <h2 id="online-title">who's online</h2>
+      <ul id="online"></ul>
+    </section>
+  </nav>
+
+  <main class="main">
+    <header class="room-head">
+      <h2 id="room-title"></h2>
+      <div id="room-actions" class="actions"></div>
+    </header>
+    <ol id="messages" class="messages" aria-live="polite"></ol>
+    <form id="composer" class="composer" hidden>
+      <label class="icon attach" id="attach" hidden>
+        <span aria-hidden="true">🖼</span><span class="sr">send a picture</span>
+        <input id="file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+      </label>
+      <textarea id="text" rows="1" aria-label="message"></textarea>
+      <button type="submit">send</button>
+    </form>
+    <section id="door" class="door" hidden></section>
+  </main>
+</div>
+
+<dialog id="dialog"><form method="dialog" class="dialog-close"><button class="icon" aria-label="close">✕</button></form><div id="dialog-body"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript><p class="door">Wempo Chat needs JavaScript, sorry :(</p></noscript>
 </body>
 </html>

@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 ItsWempo
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The one-off forum -> Wempo Chat import runner (src/import.mjs), BETA.
+# It only reads FORUM_DB and only INSERT OR IGNOREs into CHAT_DB. Put it up
+# for the run, then take it down again:
+#   pnpm run import:deploy
+#   pnpm exec wrangler secret put IMPORT_TOKEN -c wrangler.import.toml   (stdin, 32+ characters)
+#   POST https://wempos-chat-import-beta.<you>.workers.dev/run with
+#     "Authorization: Bearer <token>"; repeat with the body {"next": ...} it
+#     answered until it says "done": true
+#   pnpm exec wrangler delete -c wrangler.import.toml
+name = "wempos-chat-import-beta"
+main = "src/import.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "CHAT_DB"
+database_name = "wempo-chat-data-beta"
+database_id = "ea52f7cf-1bff-473d-8f6d-f925056ee6c5"
+
+[[d1_databases]]
+binding = "FORUM_DB"
+database_name = "wempo-forum-data-beta"
+database_id = "f823b616-2352-4e14-8298-d98e64097574"

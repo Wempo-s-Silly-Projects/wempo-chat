@@ -19,5 +19,50 @@ database_name = "wempo-chat-data-beta"
 database_id = "ea52f7cf-1bff-473d-8f6d-f925056ee6c5"
 migrations_dir = "migrations"
 
+[vars]
+# Where "link my forum account" sends people, and who answers the redeem.
+FORUM_ORIGIN = "https://beta.wempos-forum.com"
+# Employee sign-in. It stays switched off until RELAY_TOKEN is set (below).
+ACCOUNTS_ORIGIN = "https://accounts.wempos-forum.com"
+RELAY_WORKER_NAME = "wempos-chat-beta"
+
+# Worker-to-worker doors: the forum (forum-account linking) and Wempo
+# Accounts (employee sign-in).
+[[services]]
+binding = "FORUM"
+service = "wempos-forum-beta"
+
+[[services]]
+binding = "ACCOUNTS_WORKER"
+service = "accounts"
+
+# Sign up / sign in / link, per IP.
+[[ratelimits]]
+name = "AUTH_RATE_LIMITER"
+namespace_id = "614202610144001"
+[ratelimits.simple]
+limit = 10
+period = 60
+
+# Messages, reactions, new groups, per account.
+[[ratelimits]]
+name = "SEND_RATE_LIMITER"
+namespace_id = "614202610144002"
+[ratelimits.simple]
+limit = 30
+period = 60
+
+# Pictures and reports, per account.
+[[ratelimits]]
+name = "UPLOAD_RATE_LIMITER"
+namespace_id = "614202610144003"
+[ratelimits.simple]
+limit = 5
+period = 60
+
 # Secrets (set with `wrangler secret put`, stdin only, never committed):
 #   PASSWORD_PEPPER   own pepper, NOT the forum's
+#   CHAT_LINK_TOKEN   shared with the forum Worker (same value on both), for
+#                     forum-account linking
+#   RELAY_TOKEN       Wempo Accounts' relay token; employee sign-in is off
+#                     until this is set and Wempo Accounts knows this Worker

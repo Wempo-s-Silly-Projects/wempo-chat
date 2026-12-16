@@ -890,3 +890,119 @@ test("display names can be changed", async () => {
   assert.equal(res.body.account.displayName, "Wempo's biggest fan");
   assert.equal((await call(env, "/api/me", { method: "PATCH", cookie, body: { displayName: "" } })).body.error, "bad_name");
 });
+
+// ---- the forum import ----
+
+// Just the forum tables the import reads, with the forum's own column names
+// (wempos-forum migrations 0001, 0022, 0032, 0040, 0044, 0060, 0070).
+const FORUM_SCHEMA = `
+  CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT NOT NULL);
+  CREATE TABLE bans (id INTEGER PRIMARY KEY, user_id INTEGER, expires_at INTEGER, revoked_at INTEGER);
+  CREATE TABLE revoked_attachment_hashes (hash TEXT PRIMARY KEY);
+  CREATE TABLE chat_messages (id INTEGER PRIMARY KEY, user_id INTEGER, body TEXT, created_at INTEGER);
+  CREATE TABLE dm_threads (id INTEGER PRIMARY KEY, user_a INTEGER, user_b INTEGER, created_at INTEGER, unread_a INTEGER DEFAULT 0, unread_b INTEGER DEFAULT 0);
+  CREATE TABLE dm_messages (id INTEGER PRIMARY KEY, thread_id INTEGER, user_id INTEGER, body TEXT, created_at INTEGER);
+  CREATE TABLE dm_groups (id INTEGER PRIMARY KEY, creator_id INTEGER, name TEXT, created_at INTEGER);
+  CREATE TABLE dm_group_members (group_id INTEGER, user_id INTEGER, joined_at INTEGER, unread INTEGER DEFAULT 0, PRIMARY KEY (group_id, user_id));
+  CREATE TABLE dm_group_messages (id INTEGER PRIMARY KEY, group_id INTEGER, user_id INTEGER, body TEXT, created_at INTEGER);
+  CREATE TABLE dm_images (id TEXT PRIMARY KEY, uploader_id INTEGER, thread_id INTEGER, group_id INTEGER, mime TEXT, hash TEXT, created_at INTEGER);
+  CREATE TABLE dm_image_chunks (image_id TEXT, seq INTEGER, data BLOB, PRIMARY KEY (image_id, seq));
+  CREATE TABLE dm_message_reactions (message_id INTEGER, user_id INTEGER, emoji TEXT, created_at INTEGER, PRIMARY KEY (message_id, user_id));
+  CREATE TABLE dm_reports (id INTEGER PRIMARY KEY, thread_id INTEGER, reporter_id INTEGER, reason TEXT, status TEXT, created_at INTEGER, resolved_at INTEGER);
+  CREATE TABLE blocks (blocker_id INTEGER, blocked_id INTEGER, created_at INTEGER, PRIMARY KEY (blocker_id, blocked_id));
+`;
+const IMG_OK = "11111111-1111-4111-8111-111111111111";
+const IMG_REVOKED = "22222222-2222-4222-8222-222222222222";
+
+function makeForum() {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(FORUM_SCHEMA);
+  sqlite.exec(`
+    INSERT INTO users VALUES (10, 'old_alice'), (11, 'old_bob'), (12, 'old_banned'), (13, 'lurker');
+    INSERT INTO bans VALUES (1, 12, NULL, NULL), (2, 11, 5, NULL), (3, 10, NULL, 7);
+    INSERT INTO chat_messages VALUES (1, 10, 'lobby one', 100), (2, 12, 'lobby from banned', 101);
+    INSERT INTO dm_threads (id, user_a, user_b, created_at) VALUES (5, 10, 11, 100);
+    INSERT INTO dm_messages VALUES (7, 5, 10, 'dm hello', 102), (8, 5, 11, '[img:${IMG_OK}]', 103), (9, 5, 11, '[img:${IMG_REVOKED}]', 104);
+    INSERT INTO dm_groups VALUES (3, 10, 'forum group', 100);
+    INSERT INTO dm_group_members (group_id, user_id, joined_at) VALUES (3, 10, 100), (3, 11, 100), (3, 12, 100);
+    INSERT INTO dm_group_messages VALUES (4, 3, 11, 'group hello', 105);
+    INSERT INTO dm_images VALUES ('${IMG_OK}', 11, 5, NULL, 'image/png', 'hash-ok', 103), ('${IMG_REVOKED}', 11, 5, NULL, 'image/png', 'hash-bad', 104);
+    INSERT INTO revoked_attachment_hashes VALUES ('hash-bad');
+    INSERT INTO dm_message_reactions VALUES (7, 11, 'like', 106);
+    INSERT INTO dm_reports VALUES (1, 5, 10, 'old report', 'resolved', 107, 108);
+    INSERT INTO blocks VALUES (10, 12, 109);
+  `);
+  const insertChunk = sqlite.prepare("INSERT INTO dm_image_chunks VALUES (?, ?, ?)");
+  insertChunk.run(IMG_OK, 0, new Uint8Array(PNG_CLEAN.slice(0, 20)));
+  insertChunk.run(IMG_OK, 1, new Uint8Array(PNG_CLEAN.slice(20)));
+  insertChunk.run(IMG_REVOKED, 0, new Uint8Array(PNG_CLEAN));
+  return new D1Database(sqlite);
+}
+
+const tableCounts = async (env) => env.CHAT_DB.prepare(
+  `SELECT (SELECT COUNT(*) FROM legacy_forum_users) AS users, (SELECT COUNT(*) FROM lobby_messages) AS lobby,
+          (SELECT COUNT(*) FROM dm_threads) AS threads, (SELECT COUNT(*) FROM dm_messages) AS dms,
+          (SELECT COUNT(*) FROM dm_groups) AS groups, (SELECT COUNT(*) FROM dm_group_members) AS members,
+          (SELECT COUNT(*) FROM dm_group_messages) AS gmsgs, (SELECT COUNT(*) FROM dm_images) AS images,
+          (SELECT COUNT(*) FROM dm_image_chunks) AS chunks, (SELECT COUNT(*) FROM dm_message_reactions) AS reactions,
+          (SELECT COUNT(*) FROM dm_reports) AS reports, (SELECT COUNT(*) FROM legacy_blocks) AS blocks`,
+).first();
+
+test("import: forum chat lands as legacy rows, hides what the forum hides, and re-runs change nothing", async () => {
+  const { importForumChat } = await import("../src/import.mjs");
+  const forum = makeForum();
+  const env = makeEnv();
+  // A tiny budget forces the resume path: keep calling with `next`.
+  let run = await importForumChat(forum, env.CHAT_DB, { budget: 2, now: 50 });
+  let calls = 1;
+  while (!run.done) {
+    run = await importForumChat(forum, env.CHAT_DB, { budget: 2, now: 50, from: run.next });
+    calls += 1;
+  }
+  assert.ok(calls > 3, "it really did stop and resume");
+  const expected = { users: 3, lobby: 2, threads: 1, dms: 3, groups: 1, members: 3, gmsgs: 1, images: 1, chunks: 2, reactions: 1, reports: 1, blocks: 1 };
+  assert.deepEqual(await tableCounts(env), expected);
+  // Active bans only: 12 (permanent). 11's expired, 10's was revoked. 13 never chatted.
+  assert.deepEqual((await env.CHAT_DB.prepare("SELECT forum_user_id, hidden FROM legacy_forum_users ORDER BY 1").all()).results,
+    [{ forum_user_id: 10, hidden: 0 }, { forum_user_id: 11, hidden: 0 }, { forum_user_id: 12, hidden: 1 }]);
+
+  const again = await importForumChat(forum, env.CHAT_DB, { budget: 1000, now: 50 });
+  assert.equal(again.done, true);
+  assert.deepEqual(Object.entries(again.counts).filter(([k, v]) => k !== "users" && v !== 0), [], "second run inserts nothing");
+  assert.deepEqual(await tableCounts(env), expected);
+
+  // Nobody linked: the lobby shows forum names, minus the banned member.
+  const lobby = await call(env, "/api/lobby");
+  assert.deepEqual(lobby.body.messages.map((m) => [m.author.forumUsername, m.body]), [["old_alice", "lobby one"]]);
+
+  // Link both sides and the DM is theirs, picture included; the revoked one stays gone.
+  const c = await people(env, "alice", "bob_b", "carol");
+  await link(env, "alice", 10);
+  await link(env, "bob_b", 11);
+  const tid = (await call(env, "/api/dms", { cookie: c.alice })).body.threads[0].id;
+  const read = await call(env, `/api/dms/${tid}/messages`, { cookie: c.alice });
+  assert.deepEqual(read.body.messages.map((m) => m.author.username), ["alice", "bob_b", "bob_b"]);
+  assert.deepEqual(read.body.messages[0].reactions, { like: 1, dislike: 0, mine: null });
+  const picture = await handleApi(req(`/api/images/${IMG_OK}`, { cookie: c.alice }), env);
+  assert.deepEqual([...new Uint8Array(await picture.arrayBuffer())], PNG_CLEAN);
+  assert.equal((await handleApi(req(`/api/images/${IMG_REVOKED}`, { cookie: c.alice }), env)).status, 404);
+  assert.equal((await handleApi(req(`/api/images/${IMG_OK}`, { cookie: c.carol }), env)).status, 404);
+  assert.equal((await call(env, "/api/groups", { cookie: c.bob_b })).body.groups[0].name, "forum group");
+
+  // New forum messages arrive on a later run without touching the old ones.
+  await forum.exec("INSERT INTO chat_messages VALUES (3, 11, 'later', 200)");
+  const later = await importForumChat(forum, env.CHAT_DB, { budget: 1000, now: 50 });
+  assert.equal(later.counts.lobby, 1);
+});
+
+test("import runner: needs its token", async () => {
+  const runner = (await import("../src/import.mjs")).default;
+  const env = { ...makeEnv(), FORUM_DB: makeForum(), IMPORT_TOKEN: "i".repeat(40) };
+  const run = (token) => runner.fetch(new Request("https://import.example/run", { method: "POST", headers: token ? { authorization: `Bearer ${token}` } : {} }), env);
+  assert.equal((await run()).status, 403);
+  assert.equal((await run("wrong")).status, 403);
+  const ok = await run("i".repeat(40));
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).done, true);
+  assert.equal((await runner.fetch(new Request("https://import.example/run"), env)).status, 404);
+});

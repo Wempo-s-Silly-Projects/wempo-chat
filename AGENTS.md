@@ -14,5 +14,12 @@ Same house rules as Wempo's Forum (see its AGENTS.md), in short:
 - Production needs the owner's OK. Beta is fine.
 - Write the failing test first, then the fix. `pnpm test` must pass.
 - Keep it lean on files: `src/core.mjs` (shared helpers), `src/accounts.mjs`,
-  `src/chat.mjs`, `src/worker.mjs`, one test file. Add to an existing module
-  before making a new one; a new file needs a real reason.
+  `src/chat.mjs`, `src/worker.mjs`, `src/import.mjs` (the one-off forum
+  import, its own Worker), one test file, and `public/` (`index.html`,
+  `app.js`, `styles.css`). Add to an existing module before making a new one;
+  a new file needs a real reason.
+- Imported forum rows are read through the `v_*` views (migration 0003), which
+  resolve owners through `forum_links` at read time. Query the views, not the
+  base tables, and never UPDATE or DELETE a row that has a `legacy_*` id
+  except to set a soft marker (`left_at`, `removed_at`).
+- User text goes into the page with `textContent`, never `innerHTML`.
