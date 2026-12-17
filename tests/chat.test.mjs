@@ -1006,3 +1006,56 @@ test("import runner: needs its token", async () => {
   assert.equal((await ok.json()).done, true);
   assert.equal((await runner.fetch(new Request("https://import.example/run"), env)).status, 404);
 });
+
+// ---- client polling pace (public/app.js) ----
+// app.js needs a DOM to import, so pull just the pure pace helpers out of
+// the source and run them on their own.
+function loadPace() {
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../public/app.js"), "utf8");
+  const start = src.indexOf("const POLL_PACE");
+  const end = src.indexOf("let lastActivity");
+  assert.ok(start > 0 && end > start, "pace block found in app.js");
+  return new Function(`${src.slice(start, end)}; return { POLL_PACE, SIDE_MAX_MS, pollDelay, jitter, sideDue };`)();
+}
+
+test("polling is fast while chatting, eases off, then stops", () => {
+  const { pollDelay } = loadPace();
+  assert.equal(pollDelay(0), 4000);
+  assert.equal(pollDelay(59_000), 4000);
+  assert.equal(pollDelay(90_000), 10_000);
+  assert.equal(pollDelay(150_000), 20_000);
+  assert.equal(pollDelay(240_000), 40_000);
+  assert.equal(pollDelay(500_000), 60_000);
+  assert.equal(pollDelay(600_000), null);
+});
+
+test("jitter only nudges the slow steps, within 10%", () => {
+  const { jitter } = loadPace();
+  assert.equal(jitter(4000, () => 0), 4000);
+  assert.equal(jitter(60_000, () => 0), 54_000);
+  assert.equal(jitter(60_000, () => 1), 66_000);
+});
+
+test("the sidebar heartbeat keeps a quiet tab inside the 3-minute presence window", () => {
+  const { pollDelay, sideDue } = loadPace();
+  // Walk a tab that never gets touched and record when the sidebar refreshes.
+  let now = 0;
+  let lastSide = 0;
+  let longestGap = 0;
+  let requests = 0;
+  for (;;) {
+    const delay = pollDelay(now);
+    if (delay === null) break;
+    now += delay * 1.1; // worst-case jitter
+    requests += 1;
+    if (sideDue(now - lastSide, delay)) {
+      longestGap = Math.max(longestGap, now - lastSide);
+      lastSide = now;
+      requests += 3;
+    }
+  }
+  assert.ok(longestGap < 180_000, `longest heartbeat gap ${longestGap} ms`);
+  // The old flat 4 s pace cost ~1,800 requests per open hour; a tab left
+  // alone now spends a few hundred and then nothing.
+  assert.ok(requests < 400, `quiet tab spent ${requests} requests`);
+});

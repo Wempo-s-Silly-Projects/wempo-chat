@@ -76,6 +76,7 @@ const T = {
   delete: "delete",
   older: "load older messages",
   emptyRoom: "nothing here yet. say hi :3",
+  paused: "chat is paused to save requests. tap or press any key to catch up :3",
   fromForum: "from the forum",
   forumSomeone: "someone from the forum",
   owner: "owner",
@@ -178,6 +179,7 @@ const state = {
   online: [],
   invisible: false,
   markedRead: 0,
+  newestSeen: 0,
 };
 
 const isStaff = () => state.me?.role === "admin" || state.me?.role === "owner";
@@ -386,6 +388,10 @@ async function poll() {
   for (const message of page) state.messages.set(message.id, message);
   renderMessages();
   const newest = page.at(-1)?.id ?? 0;
+  if (newest > state.newestSeen) {
+    if (state.newestSeen) lastActivity = Date.now();
+    state.newestSeen = newest;
+  }
   if (view.kind !== "lobby" && newest > state.markedRead && !document.hidden) {
     state.markedRead = newest;
     await attempt(() => api(`${viewPath(view)}/read`, { method: "POST", body: { lastId: newest } }));
@@ -437,6 +443,7 @@ async function openView(view) {
   state.messages = new Map();
   state.rendered = "";
   state.markedRead = 0;
+  state.newestSeen = 0;
   location.hash = view.kind === "lobby" ? "" : `${view.kind}-${view.id}`;
   $("side").classList.remove("open");
   renderRoomHead();
@@ -722,18 +729,96 @@ async function start() {
   await openView(viewFromHash());
 }
 
-let tick = 0;
-setInterval(() => {
+// ---- polling pace ----
+// The free plan gives the whole Cloudflare account (forum included) 100k
+// Worker requests a day, and every poll is one (a sidebar refresh is three).
+// A tab polling flat out costs ~1,800 an hour, so: poll fast only while
+// someone's actually chatting, ease off as it goes quiet, stop after a long
+// quiet spell until they're back. Hidden tabs never poll.
+const POLL_PACE = [[60_000, 4000], [120_000, 10_000], [180_000, 20_000], [300_000, 40_000], [600_000, 60_000]];
+const SIDE_MIN_MS = 12_000;
+// Under PRESENCE_WINDOW_SECONDS (180 s) with room to spare, so an open,
+// quiet tab stays in Who's Online until the pause.
+const SIDE_MAX_MS = 90_000;
+
+// How long to wait before the next poll after quietMs without activity, or
+// null once it's been quiet long enough to stop.
+function pollDelay(quietMs) {
+  for (const [under, delay] of POLL_PACE) if (quietMs < under) return delay;
+  return null;
+}
+
+// ±10% on the slower steps so quiet tabs don't all poll in lockstep.
+function jitter(delay, random = Math.random) {
+  return delay < 10_000 ? delay : Math.round(delay * (0.9 + random() * 0.2));
+}
+
+// The sidebar rides along with polls, roughly every third one.
+function sideDue(sinceSideMs, delay) {
+  return sinceSideMs >= Math.min(SIDE_MAX_MS, Math.max(SIDE_MIN_MS, delay * 3));
+}
+
+let lastActivity = Date.now();
+let lastSide = Date.now();
+let pollTimer = 0;
+let napping = false;
+let lastCatchUp = 0;
+const CATCH_UP_GAP_MS = 2000;
+
+function setNapping(on) {
+  napping = on;
+  $("paused").textContent = T.paused;
+  $("paused").hidden = !on;
+}
+
+function schedulePoll() {
+  clearTimeout(pollTimer);
   if (document.hidden) return;
-  tick += 1;
-  poll();
-  if (tick % 3 === 0) refreshSide();
-}, 4000);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
-    poll();
-    refreshSide();
+  const delay = pollDelay(Date.now() - lastActivity);
+  if (delay === null) {
+    setNapping(true);
+    return;
   }
+  pollTimer = setTimeout(async () => {
+    try {
+      await poll();
+      if (sideDue(Date.now() - lastSide, delay)) {
+        lastSide = Date.now();
+        await refreshSide();
+      }
+    } finally {
+      schedulePoll();
+    }
+  }, jitter(delay));
+}
+
+function catchUp() {
+  setNapping(false);
+  // Flicking between tabs shouldn't fire a burst of refreshes.
+  if (Date.now() - lastCatchUp < CATCH_UP_GAP_MS) {
+    schedulePoll();
+    return;
+  }
+  lastCatchUp = Date.now();
+  lastSide = Date.now();
+  poll();
+  refreshSide();
+  schedulePoll();
+}
+
+function noteActivity() {
+  lastActivity = Date.now();
+  if (napping) catchUp();
+}
+
+for (const type of ["pointerdown", "keydown", "focus"]) window.addEventListener(type, noteActivity, { passive: true });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    clearTimeout(pollTimer);
+    return;
+  }
+  lastActivity = Date.now();
+  catchUp();
 });
 
 $("composer").addEventListener("submit", send);
@@ -752,3 +837,4 @@ $("menu").addEventListener("click", () => $("side").classList.toggle("open"));
 
 await handleReturn();
 await attempt(start);
+schedulePoll();

@@ -300,6 +300,7 @@ dialog::backdrop { background: rgb(36 54 74 / 55%); }
   }
   .side.open { transform: none; }
 }
+.paused { margin: 0; padding: 0.4rem 1rem; color: var(--muted); font-size: 0.9rem; text-align: center; border-top: 1px dashed var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   .side { transition: none; }
   button:hover:not(:disabled) { transform: none; }
