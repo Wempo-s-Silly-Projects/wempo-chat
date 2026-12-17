@@ -12,7 +12,7 @@
 #   pnpm exec wrangler delete -c wrangler.import.toml
 name = "wempos-chat-import-beta"
 main = "src/import.mjs"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-12-08"
 workers_dev = true
 
 [[d1_databases]]
