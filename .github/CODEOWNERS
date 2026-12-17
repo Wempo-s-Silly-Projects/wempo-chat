@@ -1,0 +1,12 @@
+# Code owners (https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
+# Changes to these paths ask Wempo for review: they decide what runs in CI,
+# what gets installed, what ships and what touches the database.
+
+/.github/               @ItsWempo
+/package.json           @ItsWempo
+/pnpm-lock.yaml         @ItsWempo
+/pnpm-workspace.yaml    @ItsWempo
+/wrangler.toml          @ItsWempo
+/wrangler.import.toml   @ItsWempo
+/migrations/            @ItsWempo
+/src/import.mjs         @ItsWempo

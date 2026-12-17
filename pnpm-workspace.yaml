@@ -1,31 +1,34 @@
-# pnpm settings for Wempo Chat, matching Wempo's Forum and Xload (pnpm 12).
-# See the forum's pnpm-workspace.yaml for the reasoning behind each setting.
-
+# Supply-chain settings, the same as Wempo's Forum; tests/pnpm-policy.test.mjs
+# guards them.
 # Refuse npm and yarn, and pnpm versions outside package.json "engines".
 engineStrict: true
-updateNotifier: false
-strictPeerDependencies: true
-# Every package with an install script must be listed in allowBuilds.
+# Every package with an install script must be listed in allowBuilds, each
+# with a reason.
 strictDepBuilds: true
 allowBuilds:
   esbuild: true # downloads its platform binary; wrangler bundles the Worker with it
-  fsevents: true # macOS-only native file watcher used by dev tooling
   workerd: true # downloads the workerd runtime that wrangler dev runs on
 # Don't resolve versions published less than 7 days ago (minutes).
 minimumReleaseAge: 10080
+# A version whose registry metadata has no publish time fails the install
+# instead of skipping the age check (pnpm's default is to skip it).
 minimumReleaseAgeIgnoreMissingTime: false
-# Exact pins only, same as the forum; pruned once they age past 7 days.
+# Exceptions: few, one exact name@version each. These match the forum's
+# (wrangler 4.173.1 and what it brings); prune drops each once the lockfile
+# moves past it.
 minimumReleaseAgeExclude:
   - '@cloudflare/workers-utils@0.64.0'
-  - '@types/node@26.6.12' # comes with wrangler 4.173.1
+  - '@types/node@26.6.12'
   - miniflare@5.20261208.1
   - wrangler@4.173.1
 minimumReleaseAgeExcludePrune: true
-# Fail an install if a package's publish trust drops (stolen-token sign).
+# Fail an install if a package's publish trust drops (provenance before, none
+# now): the classic sign of a stolen token. Versions older than 30 days
+# (minutes) are skipped, so an old release re-pulled from a compromised
+# account isn't caught here; the 7-day rule and the lockfile pins cover that.
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 43200
 trustPolicyExcludePrune: true
-
-# Agents here run unattended, so no dependency-shipped agent skills load.
+# Only skills we write ourselves load into .claude/skills.
 skills:
   dirs: []

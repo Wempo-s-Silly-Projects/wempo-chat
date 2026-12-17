@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: Tests
 
-# Runs the node:test suite on every push to main and every pull request.
+# Verified install + node:test suite on every push to main and every PR.
 # Hardened per https://docs.github.com/en/actions/reference/security/secure-use:
 # actions pinned to full commit SHAs, read-only token, credentials not kept.
 on:
@@ -25,8 +25,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-      # The suite only uses node:test and the code under src/, so no install step.
+      - name: pnpm matches package.json packageManager
+        run: |
+          want=$(node -p "require('./package.json').packageManager.replace(/^pnpm@/, '')")
+          have=$(pnpm --version)
+          echo "packageManager pnpm@$want, running pnpm@$have"
+          test "$want" = "$have"
+      # trust-lockfile=false re-checks every lockfile entry against
+      # pnpm-workspace.yaml (age, trust policy, allowed build scripts).
+      - run: pnpm install --frozen-lockfile --config.trust-lockfile=false
       - run: node --test
