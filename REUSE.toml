@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 ItsWempo
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version = 1
+
+# Files that can't carry (or don't yet carry) an SPDX header.
+[[annotations]]
+path = [".gitattributes", ".gitignore", ".github/**", "AGENTS.md", "README.md", "SECURITY.md", "docs/**", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "t.png"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 ItsWempo"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Tests that match SPDX lines in a regex: REUSE would read the regex as a tag.
+[[annotations]]
+path = "tests/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 ItsWempo"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
