@@ -25,7 +25,7 @@ migrations_dir = "migrations"
 
 [vars]
 # Where "link my forum account" sends people, and who answers the redeem.
-FORUM_ORIGIN = "https://beta.wempos-forum.com"
+FORUM_ORIGIN = "https://wempos-forum.com"
 # Employee sign-in. It stays switched off until RELAY_TOKEN is set (below).
 ACCOUNTS_ORIGIN = "https://accounts.wempos-forum.com"
 RELAY_WORKER_NAME = "wempos-chat-beta"
@@ -34,7 +34,7 @@ RELAY_WORKER_NAME = "wempos-chat-beta"
 # Accounts (employee sign-in).
 [[services]]
 binding = "FORUM"
-service = "wempos-forum-beta"
+service = "wempos-forum"
 
 [[services]]
 binding = "ACCOUNTS_WORKER"
