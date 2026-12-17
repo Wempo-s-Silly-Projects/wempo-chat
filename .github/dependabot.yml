@@ -5,6 +5,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Same 7-day wait as npm: GitHub's default is 3 days (blog, 2026-07-23).
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "ci"
   - package-ecosystem: "npm"
