@@ -28,7 +28,7 @@ persist = true
 [observability.traces]
 enabled = false
 
-[observability.issue_detection]
+[observability.issues]
 enabled = true
 
 [assets]
