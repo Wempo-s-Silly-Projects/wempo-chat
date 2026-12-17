@@ -1,0 +1,32 @@
+# Supply-chain settings, the same as Wempo's Forum; tests/pnpm-policy.test.mjs
+# guards them.
+# Every package with an install script must be listed in allowBuilds, each
+# with a reason.
+strictDepBuilds: true
+allowBuilds:
+  esbuild: true # downloads its platform binary; wrangler bundles the Worker with it
+  workerd: true # downloads the workerd runtime that wrangler dev runs on
+# Don't resolve versions published less than 7 days ago (minutes).
+minimumReleaseAge: 10080
+# A version whose registry metadata has no publish time fails the install
+# instead of skipping the age check (pnpm's default is to skip it).
+minimumReleaseAgeIgnoreMissingTime: false
+# Exceptions: few, one exact name@version each. These match the forum's
+# (wrangler 4.173.1 and what it brings); prune drops each once the lockfile
+# moves past it.
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-utils@0.64.0'
+  - '@types/node@26.6.12'
+  - miniflare@5.20261208.1
+  - wrangler@4.173.1
+minimumReleaseAgeExcludePrune: true
+# Fail an install if a package's publish trust drops (provenance before, none
+# now): the classic sign of a stolen token. Versions older than 30 days
+# (minutes) are skipped, so an old release re-pulled from a compromised
+# account isn't caught here; the 7-day rule and the lockfile pins cover that.
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 43200
+trustPolicyExcludePrune: true
+# Only skills we write ourselves load into .claude/skills.
+skills:
+  dirs: []
