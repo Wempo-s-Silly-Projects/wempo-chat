@@ -7,6 +7,9 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "ci"
+    # Dependabot's own default is 3 days; match the npm/pnpm 7-day wait.
+    cooldown:
+      default-days: 7
   - package-ecosystem: "npm"
     directory: "/"
     schedule:

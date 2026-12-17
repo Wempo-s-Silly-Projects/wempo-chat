@@ -6,6 +6,8 @@
 name = "wempos-chat-beta"
 main = "src/worker.mjs"
 compatibility_date = "2026-12-08"
+# Original line numbers in Workers Logs and Issues (free).
+upload_source_maps = true
 # Home: chat.wempos-forum.com (Cloudflare custom domain, same account).
 workers_dev = false
 routes = [
