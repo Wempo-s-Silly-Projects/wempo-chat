@@ -1,0 +1,14 @@
+# Line endings (https://docs.github.com/en/get-started/git-basics/configuring-git-to-handle-line-endings).
+# Store and check out every text file with LF on every OS.
+* text=auto eol=lf
+
+# Binary assets: never convert or diff them as text.
+*.png   binary
+*.jpg   binary
+*.webp  binary
+*.ico   binary
+*.woff2 binary
+*.wasm  binary
+
+# Collapse the lockfile in PR diffs.
+pnpm-lock.yaml linguist-generated=true
