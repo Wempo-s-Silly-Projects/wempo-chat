@@ -1,8 +1,10 @@
 # SPDX-FileCopyrightText: 2026 ItsWempo
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Wempo Chat, BETA config. Production config comes later, with the owner's
-# OK, the same way the forum splits beta and release.
+# Wempo Chat, the live config (out of beta since 2026-12-19, owner's ask).
+# The Worker and database keep their "-beta" names on purpose: renaming them
+# would break the Workers Builds trigger, the secrets and the Wempo Accounts
+# allowlist, and it changes nothing people see.
 name = "wempos-chat-beta"
 main = "src/worker.mjs"
 compatibility_date = "2026-12-08"

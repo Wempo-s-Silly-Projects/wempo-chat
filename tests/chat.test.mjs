@@ -1059,3 +1059,79 @@ test("the sidebar heartbeat keeps a quiet tab inside the 3-minute presence windo
   // alone now spends a few hundred and then nothing.
   assert.ok(requests < 400, `quiet tab spent ${requests} requests`);
 });
+
+// ---- the forum's admin panel door (/api/forum-mod/*) ----
+const MOD_TOKEN = "chat-link-token-0123456789abcdef0123456789abcdef";
+
+function modReq(path, { method = "GET", body, token = MOD_TOKEN, role = "admin" } = {}) {
+  const headers = {};
+  if (body !== undefined) headers["content-type"] = "application/json";
+  if (token !== null) headers["x-chat-mod-token"] = token;
+  if (role !== null) headers["x-forum-role"] = role;
+  return { request: new Request(`${ORIGIN}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }) };
+}
+
+function modEnv() {
+  return { ...makeEnv(), CHAT_LINK_TOKEN: MOD_TOKEN };
+}
+
+test("forum-mod: wrong, missing or unset token reads as nothing here", async () => {
+  const env = modEnv();
+  assert.equal((await call(env, "", modReq("/api/forum-mod/lobby", { token: "nope" }))).status, 404);
+  assert.equal((await call(env, "", modReq("/api/forum-mod/lobby", { token: null }))).status, 404);
+  assert.equal((await call(makeEnv(), "", modReq("/api/forum-mod/lobby", { token: "" }))).status, 404);
+  assert.equal((await call(env, "", modReq("/api/forum-mod/lobby", { role: "member" }))).status, 403);
+  assert.equal((await call(env, "", modReq("/api/forum-mod/lobby"))).status, 200);
+});
+
+test("forum-mod: admins read the lobby and remove a message without an Origin", async () => {
+  const env = modEnv();
+  const alice = await signUp(env, "alice");
+  const { body } = await call(env, "/api/lobby", { method: "POST", cookie: alice.cookie, body: { body: "hello" } });
+  const lobby = await call(env, "", modReq("/api/forum-mod/lobby"));
+  assert.equal(lobby.body.messages[0].body, "hello");
+  assert.equal((await call(env, "", modReq(`/api/forum-mod/lobby/${body.id}`, { method: "DELETE" }))).status, 200);
+  assert.equal((await call(env, "", modReq(`/api/forum-mod/lobby/${body.id}`, { method: "DELETE" }))).status, 404);
+  assert.equal((await call(env, "/api/lobby")).body.messages.length, 0);
+});
+
+test("forum-mod: reports list, read and resolve", async () => {
+  const env = modEnv();
+  const alice = await signUp(env, "alice");
+  await signUp(env, "bob_b");
+  const open = await call(env, "/api/dms", { method: "POST", cookie: alice.cookie, body: { username: "bob_b" } });
+  const { threadId } = open.body;
+  await call(env, `/api/dms/${threadId}/messages`, { method: "POST", cookie: alice.cookie, body: { body: "hi bob" } });
+  assert.equal((await call(env, `/api/dms/${threadId}/report`, { method: "POST", cookie: alice.cookie, body: { reason: "rude" } })).status, 201);
+  const list = await call(env, "", modReq("/api/forum-mod/reports"));
+  assert.equal(list.body.reports.length, 1);
+  const id = list.body.reports[0].id;
+  const read = await call(env, "", modReq(`/api/forum-mod/reports/${id}/messages`));
+  assert.equal(read.body.messages[0].body, "hi bob");
+  assert.equal((await call(env, "", modReq(`/api/forum-mod/reports/${id}/resolve`, { method: "POST" }))).status, 200);
+  assert.equal((await call(env, "", modReq("/api/forum-mod/reports"))).body.reports.length, 0);
+  const row = await env.CHAT_DB.prepare("SELECT status, resolved_by FROM dm_reports WHERE id = ?").bind(id).first();
+  assert.deepEqual({ ...row }, { status: "resolved", resolved_by: null });
+});
+
+test("forum-mod: account search and switch off/on follow the rank rule", async () => {
+  const env = modEnv();
+  const alice = await signUp(env, "alice");
+  await signUp(env, "chatadmin");
+  await env.CHAT_DB.prepare("UPDATE accounts SET role = 'admin' WHERE username = 'chatadmin'").run();
+  const found = await call(env, "", modReq("/api/forum-mod/accounts?q=ali"));
+  assert.deepEqual(found.body.accounts.map((a) => a.username), ["alice"]);
+  assert.equal((await call(env, "", modReq("/api/forum-mod/accounts?q=%25"))).body.accounts.length, 0);
+
+  const off = await call(env, "", modReq("/api/forum-mod/accounts", { method: "POST", body: { username: "alice", disabled: true } }));
+  assert.equal(off.body.account.disabled, true);
+  assert.equal((await call(env, "/api/me", { cookie: alice.cookie })).body.account, null);
+  const on = await call(env, "", modReq("/api/forum-mod/accounts", { method: "POST", body: { username: "alice", disabled: false } }));
+  assert.equal(on.body.account.disabled, false);
+
+  const adminVsAdmin = await call(env, "", modReq("/api/forum-mod/accounts", { method: "POST", body: { username: "chatadmin", disabled: true } }));
+  assert.equal(adminVsAdmin.status, 403);
+  const ownerVsAdmin = await call(env, "", modReq("/api/forum-mod/accounts", { method: "POST", role: "owner", body: { username: "chatadmin", disabled: true } }));
+  assert.equal(ownerVsAdmin.status, 200);
+  assert.equal((await call(env, "", modReq("/api/forum-mod/accounts", { method: "POST", body: { username: "ghost", disabled: true } }))).status, 404);
+});

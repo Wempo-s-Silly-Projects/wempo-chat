@@ -11,7 +11,11 @@ Same house rules as Wempo's Forum (see its AGENTS.md), in short:
 - Cloudflare D1 (and R2 for images later) only, no KV.
 - Free-software browsers only for testing (Firefox, Chromium, WebKit).
 - Never delete or rewrite imported forum chat data without the owner's OK.
-- Production needs the owner's OK. Beta is fine.
+- Wempo Chat is out of beta (2026-12-19): a push to `main` deploys the live
+  chat at chat.wempos-forum.com, so treat it as a production push (owner's OK).
+- Moderation happens in the forum's admin panel (admin.wempos-forum.com),
+  through the `/api/forum-mod/*` door in `src/chat.mjs` (token-gated, forum
+  service binding only). Keep chat's own `/api/admin/*` routes working too.
 - Write the failing test first, then the fix. `pnpm test` must pass.
 - Keep it lean on files: `src/core.mjs` (shared helpers), `src/accounts.mjs`,
   `src/chat.mjs`, `src/worker.mjs`, `src/import.mjs` (the one-off forum

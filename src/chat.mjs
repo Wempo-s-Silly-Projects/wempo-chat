@@ -25,7 +25,7 @@
 // imported forum row's owner through forum_links at read time. That is how
 // linking a forum account "claims" old history without rewriting a row.
 import {
-  HttpError, IMAGE_CHUNK_BYTES, blobToBytes, currentAccount, imageResponse, isStaff, json,
+  HttpError, IMAGE_CHUNK_BYTES, blobToBytes, currentAccount, equalConstantTime, imageResponse, isStaff, json,
   nowSeconds, rateLimit, readImageUpload, readJson, requireAccount, requireSameOrigin,
 } from "./core.mjs";
 
@@ -419,6 +419,10 @@ async function requireStaff(env, request) {
 
 async function listReports(request, env) {
   await requireStaff(env, request);
+  return json({ reports: await openReports(env) });
+}
+
+async function openReports(env) {
   const rows = await env.CHAT_DB.prepare(
     `SELECT r.id, r.thread_id, r.reason, r.created_at, rep.username AS reporter,
             pa.username AS name_a, pb.username AS name_b, t.legacy_name_a, t.legacy_name_b
@@ -429,16 +433,14 @@ async function listReports(request, env) {
        LEFT JOIN accounts pa ON pa.id = t.a LEFT JOIN accounts pb ON pb.id = t.b
       WHERE r.status = 'open' ORDER BY r.created_at ASC, r.id ASC LIMIT ?`,
   ).bind(LIST_LIMIT).all();
-  return json({
-    reports: rows.results.map((row) => ({
-      id: row.id,
-      threadId: row.thread_id,
-      reporter: row.reporter ?? null,
-      between: [row.name_a ?? row.legacy_name_a ?? null, row.name_b ?? row.legacy_name_b ?? null],
-      reason: row.reason,
-      createdAt: iso(row.created_at),
-    })),
-  });
+  return rows.results.map((row) => ({
+    id: row.id,
+    threadId: row.thread_id,
+    reporter: row.reporter ?? null,
+    between: [row.name_a ?? row.legacy_name_a ?? null, row.name_b ?? row.legacy_name_b ?? null],
+    reason: row.reason,
+    createdAt: iso(row.created_at),
+  }));
 }
 
 async function openReport(env, reportId) {
@@ -458,10 +460,16 @@ async function readReport(request, env, url, reportId) {
 
 async function resolveReport(request, env, reportId) {
   const account = await requireStaff(env, request);
+  return markResolved(env, reportId, account.id);
+}
+
+// resolvedBy is NULL when a forum admin resolves it from the admin panel;
+// the forum's own mod log records who did it.
+async function markResolved(env, reportId, resolvedBy) {
   await openReport(env, reportId);
   await env.CHAT_DB.prepare(
     "UPDATE dm_reports SET status = 'resolved', resolved_at = ?, resolved_by = ? WHERE id = ? AND status = 'open'",
-  ).bind(nowSeconds(), account.id, reportId).run();
+  ).bind(nowSeconds(), resolvedBy, reportId).run();
   return json({ ok: true });
 }
 
@@ -681,7 +689,111 @@ const ROUTES = [
   ["POST", new RegExp(`^/api/admin/reports/${ID}/resolve$`), (c, id) => resolveReport(c.request, c.env, id)],
 ];
 
+// ---- the forum's admin panel (admin.wempos-forum.com) ----
+// Chat is moderated from the forum's admin panel. The forum Worker calls
+// these routes over its service binding and proves itself with the
+// CHAT_LINK_TOKEN both Workers already share, plus the forum role of the
+// admin acting. A wrong or missing token reads as "nothing here", so the door
+// stays invisible to everyone else. No same-origin check: service-binding
+// calls carry no Origin, and the token is the proof instead.
+
+const FORUM_MOD_PREFIX = "/api/forum-mod/";
+const FORUM_ROLES = new Set(["admin", "owner"]);
+
+function forumModRole(request, env) {
+  const token = request.headers.get("x-chat-mod-token") ?? "";
+  if (!env.CHAT_LINK_TOKEN || !equalConstantTime(token, env.CHAT_LINK_TOKEN)) {
+    throw new HttpError(404, "not_found", "nothing here");
+  }
+  const role = request.headers.get("x-forum-role");
+  if (!FORUM_ROLES.has(role)) throw new HttpError(403, "forbidden", "that's admins only");
+  return role;
+}
+
+// The newest lobby page as an admin sees it: no block filter, removed
+// messages left out.
+async function modLobby(env, url) {
+  const rows = await messagePage(env, "v_lobby", null, 0, url);
+  return json({ messages: rows.map((row) => messageShape(row, null)) });
+}
+
+async function modDeleteLobby(env, id) {
+  const result = await env.CHAT_DB.prepare(
+    "UPDATE lobby_messages SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL",
+  ).bind(nowSeconds(), id).run();
+  if (result.meta.changes !== 1) throw new HttpError(404, "not_found", "that message is gone");
+  return json({ ok: true });
+}
+
+const modAccountShape = (row) => ({
+  username: row.username,
+  displayName: row.display_name,
+  role: row.role,
+  disabled: row.disabled_at !== null,
+  createdAt: iso(row.created_at),
+  forumUsername: row.forum_username ?? null,
+});
+
+// ?q= matches the start of a chat username or a linked forum username.
+async function modAccounts(env, url) {
+  const q = (url.searchParams.get("q") ?? "").trim().slice(0, 32).replace(/[%_\\]/g, "\\$&");
+  const rows = await env.CHAT_DB.prepare(
+    `SELECT a.username, a.display_name, a.role, a.disabled_at, a.created_at, fl.forum_username
+       FROM accounts a LEFT JOIN forum_links fl ON fl.account_id = a.id
+      WHERE ?1 = '' OR a.username LIKE ?1 || '%' ESCAPE '\\' OR fl.forum_username LIKE ?1 || '%' ESCAPE '\\'
+      ORDER BY a.created_at DESC, a.id DESC LIMIT ?2`,
+  ).bind(q, PAGE_SIZE).all();
+  return json({ accounts: rows.results.map(modAccountShape) });
+}
+
+// Same rank rule as chat's own admins: a forum admin acts on members, the
+// forum owner on members and chat admins. Nobody acts on the owner.
+async function modSetDisabled(request, env, role) {
+  const body = await readJson(request);
+  if (typeof body.disabled !== "boolean") throw new HttpError(400, "bad_body", "say disabled: true or false");
+  const target = await findAccount(env, body.username, { includeDisabled: true });
+  if (!target) throw new HttpError(404, "no_such_user", "couldn't find that person");
+  const outranks = role === "owner" ? target.role !== "owner" : target.role === "member";
+  if (!outranks) throw new HttpError(403, "forbidden", "you can't change that account");
+  const db = env.CHAT_DB;
+  await db.batch([
+    db.prepare("UPDATE accounts SET disabled_at = ? WHERE id = ?").bind(body.disabled ? nowSeconds() : null, target.id),
+    db.prepare("DELETE FROM sessions WHERE account_id = ? AND ? = 1").bind(target.id, Number(body.disabled)),
+  ]);
+  const row = await db.prepare(
+    `SELECT a.username, a.display_name, a.role, a.disabled_at, a.created_at, fl.forum_username
+       FROM accounts a LEFT JOIN forum_links fl ON fl.account_id = a.id WHERE a.id = ?`,
+  ).bind(target.id).first();
+  return json({ account: modAccountShape(row) });
+}
+
+const FORUM_MOD_ROUTES = [
+  ["GET", /^\/api\/forum-mod\/reports$/, async (c) => json({ reports: await openReports(c.env) })],
+  ["GET", new RegExp(`^/api/forum-mod/reports/${ID}/messages$`), async (c, id) => {
+    const report = await openReport(c.env, id);
+    const rows = await messagePage(c.env, "v_dm_messages", null, report.thread_id, c.url);
+    return json({ messages: rows.map((row) => messageShape(row, null)) });
+  }],
+  ["POST", new RegExp(`^/api/forum-mod/reports/${ID}/resolve$`), (c, id) => markResolved(c.env, id, null)],
+  ["GET", /^\/api\/forum-mod\/lobby$/, (c) => modLobby(c.env, c.url)],
+  ["DELETE", new RegExp(`^/api/forum-mod/lobby/${ID}$`), (c, id) => modDeleteLobby(c.env, id)],
+  ["GET", /^\/api\/forum-mod\/accounts$/, (c) => modAccounts(c.env, c.url)],
+  ["POST", /^\/api\/forum-mod\/accounts$/, (c) => modSetDisabled(c.request, c.env, c.role)],
+];
+
+async function handleForumMod(request, env, url, path, method) {
+  const role = forumModRole(request, env);
+  for (const [verb, pattern, handler] of FORUM_MOD_ROUTES) {
+    if (verb !== method) continue;
+    const match = pattern.exec(path);
+    if (!match) continue;
+    return handler({ request, env, url, role }, ...match.slice(1).map(Number));
+  }
+  throw new HttpError(404, "not_found", "nothing here");
+}
+
 export async function handleChatRoutes(request, env, url, path, method) {
+  if (path.startsWith(FORUM_MOD_PREFIX)) return handleForumMod(request, env, url, path, method);
   for (const [verb, pattern, handler] of ROUTES) {
     if (verb !== method) continue;
     const match = pattern.exec(path);

@@ -173,13 +173,6 @@ input, textarea {
   font-family: Georgia, serif; font-size: 1.25rem; letter-spacing: 0;
   transform: rotate(-5deg);
 }
-.beta {
-  font-family: "Trebuchet MS", "Segoe UI", sans-serif; letter-spacing: 0;
-  font-size: 0.7rem; font-weight: 700;
-  color: var(--on-yellow); background: var(--yellow);
-  border: 2px solid var(--on-yellow); border-radius: var(--button-radius);
-  padding: 0 0.4rem; transform: rotate(3deg);
-}
 .who { display: flex; align-items: center; gap: 0.5rem; }
 #menu { display: none; }
 
@@ -290,7 +283,6 @@ dialog::backdrop { background: rgb(36 54 74 / 55%); }
 @media (max-width: 720px) {
   #menu { display: inline-flex; }
   .top { padding-inline: 0.5rem; gap: 0.4rem; }
-  .beta { display: none; }
   .who button { max-width: 8.5rem; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .shell { padding: 0.5rem; }
   .side {
